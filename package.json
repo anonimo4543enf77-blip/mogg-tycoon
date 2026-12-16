@@ -1,0 +1,10 @@
+{
+  "name": "mogg-tycoon-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web y servidor online de Mogg Tycoon",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "8.23.3" }
+}
