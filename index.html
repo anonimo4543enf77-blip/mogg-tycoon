@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mogg Tycoon</title>
 <meta name="description" content="Empiezas horrible. Click a click, asciendes. Juega gratis en el navegador, guarda tus personajes en tu cuenta y pelea online contra cualquiera.">
@@ -17,7 +18,7 @@
 @font-face{font-family:Rubik;font-weight:400;src:url(/fuentes/rubik-400.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Rubik;font-weight:500;src:url(/fuentes/rubik-500.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Rubik;font-weight:700;src:url(/fuentes/rubik-700.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light;--ink:#15131f;--blue:#2747f5;--deep:#1730b8;--red:#ff3b57;--sun:#ffd338;--wine:#3a0f22;--mute:#565470}
+:root{color-scheme:only light;--ink:#15131f;--blue:#2747f5;--deep:#1730b8;--red:#ff3b57;--sun:#ffd338;--wine:#3a0f22;--mute:#565470}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -41,17 +42,18 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 #hero>*{position:relative}
 #hero nav{display:flex;gap:6px 26px;justify-content:center;flex-wrap:wrap;padding:18px 16px 0;font-weight:700}
 #hero nav a{text-decoration:none;padding:8px 2px}#hero nav a:hover{text-decoration:underline;text-underline-offset:5px}
-#hero h1{font-size:clamp(46px,12vw,148px);text-shadow:0 8px 0 var(--ink);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;padding:clamp(18px,3vw,34px) 10px 0}
+#hero h1{font-size:clamp(46px,12vw,148px);text-shadow:1.5px 0.0px 0 var(--ink),-1.5px 0.0px 0 var(--ink),0.0px 1.5px 0 var(--ink),0.0px -1.5px 0 var(--ink),1.0px 1.0px 0 var(--ink),-1.0px 1.0px 0 var(--ink),1.0px -1.0px 0 var(--ink),-1.0px -1.0px 0 var(--ink),1.4px 0.6px 0 var(--ink),-1.4px 0.6px 0 var(--ink),1.4px -0.6px 0 var(--ink),-1.4px -0.6px 0 var(--ink),0.6px 1.4px 0 var(--ink),-0.6px 1.4px 0 var(--ink),0.6px -1.4px 0 var(--ink),-0.6px -1.4px 0 var(--ink),0 8px 0 var(--ink);padding:clamp(18px,3vw,34px) 10px 0}
 #hero p{font-size:clamp(18px,2.4vw,24px);font-weight:500;margin-top:16px;padding:0 16px}
 .cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:26px 16px 0}
 #hero img{width:min(1240px,168vw);max-width:none;margin:clamp(14px,3vw,34px) 50% 0;transform:translateX(-50%)}
+@media(max-width:640px){#hero img{width:100%;margin:22px 0 0;transform:none}#hero nav{gap:2px 18px;font-size:16px}}
 </style>
 <header id="hero">
   <nav aria-label="Secciones"><a href="#arquetipos">Arquetipos</a><a href="#batallas">Batallas</a><a href="#cuenta">Tu cuenta</a><a href="#preguntas">Preguntas</a></nav>
   <h1>Mogg Tycoon</h1>
   <p>Empiezas horrible. Click a click, asciendes.</p>
   <div class="cta"><a class="btn sun" href="/jugar">Jugar gratis</a><a class="btn" href="/jugar#cuenta">Crear cuenta</a></div>
-  <img src="/img/todos.svg" width="1440" height="440" alt="Los siete personajes del juego, de un chud recién creado a un jock al máximo">
+  <picture><source media="(max-width:640px)" srcset="/img/todos-movil.svg" width="760" height="544"><img src="/img/todos.svg" width="1440" height="440" alt="Los siete personajes del juego, de un chud recién creado a un jock al máximo"></picture>
 </header>
 
 <style>
@@ -61,7 +63,7 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 .how{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(40px,6vw,72px)}
 .shot{border:5px solid var(--ink);border-radius:18px;width:100%;height:auto}.tall{border-radius:30px;border-width:9px}
 .how ul{margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 28px}.how li b{display:block;font-size:19px}
-@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}.tall{max-width:270px;margin:0 auto}.stages{grid-template-columns:repeat(3,minmax(0,1fr))}.stages figure:nth-child(2),.stages figure:nth-child(4){display:none}}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}.tall{max-width:270px;margin:0 auto}.stages{grid-template-columns:repeat(6,minmax(0,1fr))}.stages figure{grid-column:span 2}.stages figure:nth-child(n+4){grid-column:span 3}.stages figure:nth-child(n+4) img{width:74%;margin:0 auto}}
 </style>
 <section><div class="in">
   <h2>De Sub 5 a Chad</h2>
@@ -74,9 +76,9 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
     <figure><img src="/img/etapa4.svg" width="344" height="500" alt=""><figcaption>Chad</figcaption></figure>
   </div>
   <div class="how"><div>
-    <img class="shot" src="/img/juego-gym.webp" width="1500" height="960" loading="lazy" alt="Pantalla del gym, con el personaje levantando una barra y sus mejoras al lado">
+    <img class="shot" src="/img/juego-gym.webp" width="1500" height="960" alt="Pantalla del gym, con el personaje levantando una barra y sus mejoras al lado">
     <ul><li><b>Seis cosas que mejorar</b>Cara, piel, pelo, comida, gym y altura, cada una con sus propios clicks.</li><li><b>Descansa o paga</b>Si te exiges de más, te lesionas y el hospital cobra. Si no duermes, te desmayas.</li><li><b>Atajos con dinero</b>Sube selfies, junta plata y pide péptidos desde el celular.</li></ul>
-  </div><img class="shot tall" src="/img/juego-pelo.webp" width="585" height="1170" loading="lazy" alt="El juego en un teléfono, en la sección de pelo y barba"></div>
+  </div><img class="shot tall" src="/img/juego-pelo.webp" width="585" height="1170" alt="El juego en un teléfono, en la sección de pelo y barba"></div>
 </div></section>
 
 <style>
@@ -98,14 +100,14 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 .duo h3{font-size:26px;color:var(--sun)}.duo p{margin:8px 0 24px}
 .tw{margin-top:44px;background:#8e1030;border:4px solid var(--ink);border-radius:20px;overflow:hidden}.tw img{width:100%;padding:18px 10px 0}
 .tw ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;padding:0;list-style:none;background:var(--ink);font-weight:700;text-align:center;font-size:clamp(13px,1.8vw,19px)}.tw li{padding:10px 2px}
-@media(max-width:560px){.kinds{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kind div+div{padding:10px 12px 14px}.kind h3{font-size:18px}.kind p{font-size:15px}}
+@media(max-width:560px){.kinds{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kind div+div{padding:10px 12px 14px}.kind h3{font-size:18px}.kind p{font-size:15px}.kind:last-child{grid-column:1/-1;flex-direction:row}.kind:last-child .p{border-bottom:0;border-right:4px solid var(--ink);flex:0 0 44%;display:flex;align-items:flex-end}.kind:last-child div+div{align-self:center}}
 @media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="batallas"><div class="in">
   <h2>Móggealos a todos</h2>
-  <div class="duo"><img class="shot" src="/img/juego-pelea.webp" width="1500" height="960" loading="lazy" alt="Una pelea: dos personajes frente a frente y dos barras que se llenan con clicks">
+  <div class="duo"><img class="shot" src="/img/juego-pelea.webp" width="1500" height="960" alt="Una pelea: dos personajes frente a frente y dos barras que se llenan con clicks">
   <div><h3>Online entre celular y computador</h3><p>Todos entran a la misma sala. Da lo mismo si tu rival está en el teléfono y tú en el computador.</p><h3>PSL o appeal</h3><p>En PSL ganas a puro click, y el más guapo avanza más rápido. En appeal, un jurado mira a los dos y decide.</p><h3>Un nombre, un jugador</h3><p style="margin-bottom:0">Le pones nombre y apellido a tu personaje, y nadie más lo puede usar en las batallas.</p></div></div>
-  <div class="tw"><img src="/img/torre.svg" width="1130" height="440" loading="lazy" alt="Los cinco rivales de la torre"><ol><li>Sub 5</li><li>MTN</li><li>HTN</li><li>Chad</li><li>True Adam</li></ol></div>
+  <div class="tw"><img src="/img/torre.svg" width="1130" height="440" alt="Los cinco rivales de la torre"><ol><li>Sub 5</li><li>MTN</li><li>HTN</li><li>Chad</li><li>True Adam</li></ol></div>
   <p class="lead">¿Nadie conectado? Sube la torre: cinco rivales y tres dificultades.</p>
 </div></section>
 
@@ -156,7 +158,7 @@ const K=[
 const R=document.getElementById('rank'),say=t=>{const p=document.createElement('p');p.textContent=t;R.replaceChildren(p)};
 fetch('/api/ranking').then(x=>x.ok?x.json():Promise.reject()).then(d=>{const l=(d.l||[]).slice(0,5);if(!l.length)return say('Todavía nadie ha ganado online. El primer lugar está libre.');
   R.replaceChildren(...l.map((x,i)=>{const e=document.createElement('div');e.className='rk';for(const [t,v] of [['b',i+1],['b',x.u],['span',x.w==1?'1 victoria':x.w+' victorias']]){const c=document.createElement(t);c.textContent=v;e.append(c)}return e}))}).catch(()=>say('El ranking no está disponible ahora.'));
-document.getElementById('kinds').innerHTML=K.map(k=>`<article class="kind"><div class="p" style="--c:${k[4]}"><img src="/img/${k[0]}.svg" width="336" height="350" loading="lazy" alt="${k[1]}"></div><div><h3>${k[1]}</h3><span>${k[2]}, ${k[3]}</span><p>${k[5]}</p></div></article>`).join('');
+document.getElementById('kinds').innerHTML=K.map(k=>`<article class="kind"><div class="p" style="--c:${k[4]}"><img src="/img/${k[0]}.svg" width="336" height="350" alt="${k[1]}"></div><div><h3>${k[1]}</h3><span>${k[2]}, ${k[3]}</span><p>${k[5]}</p></div></article>`).join('');
 }
 </script>
 </body>
