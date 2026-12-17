@@ -1,0 +1,129 @@
+// Cuentas de jugador: registro, sesion, partidas guardadas, nombres y record.
+// Necesita DATABASE_URL (Postgres). Sin ella el juego funciona igual, pero sin cuentas.
+const crypto = require('crypto');
+const { nkey, rude } = require('./nombres.js');
+const URL_DB = process.env.DATABASE_URL || '';
+const on = !!URL_DB;
+let pool = null, ready = false;
+const names = new Map(), sess = new Map();
+const q = (t, v) => pool.query(t, v);
+const sha = x => crypto.createHash('sha256').update(x).digest('hex');
+const DAYS = 90;
+
+async function boot() {
+  if (!pool) {
+    const { Pool } = require('pg');
+    pool = new Pool({ connectionString: URL_DB, max: 5, idleTimeoutMillis: 10000, connectionTimeoutMillis: 15000 });
+    pool.on('error', e => console.error('Base de datos:', e.message));
+  }
+  try {
+    await q(`create table if not exists jugadores(id text primary key, usuario text not null, clave text unique not null, pass text not null, rec text not null,
+      partida text, rev int not null default 0, gana int not null default 0, pierde int not null default 0, creado timestamptz not null default now())`);
+    await q('create table if not exists sesiones(tok text primary key, jugador text not null references jugadores(id) on delete cascade, vence timestamptz not null)');
+    await q('create table if not exists nombres(clave text primary key, jugador text not null references jugadores(id) on delete cascade)');
+    await q('create index if not exists sesiones_j on sesiones(jugador)');
+    await q('delete from sesiones where vence < now()');
+    names.clear(); for (const r of (await q('select clave, jugador from nombres')).rows) names.set(r.clave, r.jugador);
+    ready = true; console.log('Cuentas activas');
+  } catch (e) { console.error('No pude conectar la base de datos:', e.message); setTimeout(boot, 10000).unref(); }
+}
+if (on) boot();
+
+/* ---------- contraseñas ---------- */
+let busy = 0; const line = [];
+async function scrypt(p, salt) { // de a pocas a la vez, porque cada una usa 32 MB
+  if (busy >= 3) { if (line.length > 60) throw new Fail(503, 'Hay mucha gente entrando. Intenta en un minuto.'); await new Promise(k => line.push(k)); }
+  busy++;
+  try { return await new Promise((ok, no) => crypto.scrypt(p, salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => e ? no(e) : ok(k))); } finally { busy--; line.shift()?.(); }
+}
+const hash = async p => { const s = crypto.randomBytes(16); return s.toString('hex') + ':' + (await scrypt(p, s)).toString('hex'); };
+const FAKE = '00'.repeat(16) + ':' + '00'.repeat(32);
+const check = async (p, h) => { const [s, k] = h.split(':'); return crypto.timingSafeEqual(await scrypt(p, Buffer.from(s, 'hex')), Buffer.from(k, 'hex')); };
+const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.randomBytes(16); return [...b].map(x => A[x % 32]).join('').replace(/(.{4})(?=.)/g, '$1-'); };
+const codeHash = c => sha(String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+
+/* ---------- limites de intentos ---------- */
+class Fail extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+const hits = new Map();
+function limit(k, max, min) { const n = Date.now(), a = (hits.get(k) || []).filter(t => n - t < min * 60000); if (a.length >= max) throw new Fail(429, 'Demasiados intentos. Espera unos minutos.'); a.push(n); hits.set(k, a); }
+setInterval(() => { const n = Date.now(); for (const [k, a] of hits) if (n - a[a.length - 1] > 3600000) hits.delete(k); for (const [k, s] of sess) if (n - s.at > 300000) sess.delete(k); }, 60000).unref();
+
+/* ---------- sesion ---------- */
+const cookie = req => /(?:^|;\s*)mogg=([a-f0-9]{64})/.exec(req.headers.cookie || '')?.[1];
+async function who(req) {
+  const c = cookie(req); if (!ready || !c) return null; const t = sha(c), m = sess.get(t); if (m && Date.now() - m.at < 300000) return m.id;
+  const r = (await q('select jugador from sesiones where tok=$1 and vence > now()', [t])).rows[0]; if (!r) return null; sess.set(t, { id: r.jugador, at: Date.now() }); return r.jugador;
+}
+const setCookie = (req, res, v, age) => res.setHeader('set-cookie', `mogg=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`);
+async function login(req, res, id) { const t = crypto.randomBytes(32).toString('hex'); await q(`insert into sesiones values($1,$2,now()+interval '${DAYS} days')`, [sha(t), id]); setCookie(req, res, t, DAYS * 86400); }
+const drop = id => { for (const [k, s] of sess) if (s.id === id) sess.delete(k); };
+
+const ukey = u => String(u).toLowerCase();
+function badUser(u) { if (typeof u !== 'string' || !/^[A-Za-z0-9_]{3,16}$/.test(u)) return 'El usuario lleva de 3 a 16 letras, números o guion bajo.'; if (rude(u)) return 'Elige otro usuario.'; return ''; }
+function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La contraseña necesita 8 caracteres o más.'; if (p.length > 100) return 'La contraseña es muy larga.'; if (ukey(p) === ukey(u) || /^(.)\1+$/.test(p) || /^(12345678|123456789|1234567890|password|contraseña|contrasena|qwertyui|qwerty123|abcd1234|moggtycoon)$/i.test(p)) return 'Esa contraseña es muy fácil de adivinar.'; return ''; }
+
+const API = {
+  async 'GET yo'(c) { const r = c.id && (await q('select usuario, partida, rev, gana, pierde from jugadores where id=$1', [c.id])).rows[0]; return r ? { cuentas: true, u: r.usuario, rev: r.rev, w: r.gana, l: r.pierde, save: c.rev === r.rev ? undefined : r.partida } : { cuentas: true }; },
+  async 'POST registro'(c) {
+    const { u, p } = c.b, e = badUser(u) || badPass(p, u); if (e) throw new Fail(400, e); limit('reg' + c.ip, 6, 60);
+    if ((await q('select 1 from jugadores where clave=$1', [ukey(u)])).rowCount) throw new Fail(409, 'Ese usuario ya existe. Prueba con otro.');
+    const id = crypto.randomBytes(12).toString('hex'), code = newCode();
+    const r = await q('insert into jugadores(id,usuario,clave,pass,rec) values($1,$2,$3,$4,$5) on conflict(clave) do nothing', [id, u, ukey(u), await hash(p), codeHash(code)]);
+    if (!r.rowCount) throw new Fail(409, 'Ese usuario ya existe. Prueba con otro.');
+    await login(c.req, c.res, id); return { u, code, rev: 0, w: 0, l: 0, save: null };
+  },
+  async 'POST entrar'(c) {
+    const { u, p } = c.b; if (typeof u !== 'string' || typeof p !== 'string' || u.length > 40 || p.length > 100) throw new Fail(400, 'Escribe tu usuario y tu contraseña.');
+    limit('ip' + c.ip, 30, 15); limit('u' + ukey(u), 10, 15);
+    const r = (await q('select * from jugadores where clave=$1', [ukey(u)])).rows[0], ok = await check(p, r ? r.pass : FAKE);
+    if (!r || !ok) throw new Fail(401, 'El usuario o la contraseña no coinciden.');
+    hits.delete('u' + ukey(u)); await login(c.req, c.res, r.id); return { u: r.usuario, rev: r.rev, w: r.gana, l: r.pierde, save: r.partida };
+  },
+  async 'POST recuperar'(c) {
+    const { u, code, p } = c.b; if (typeof u !== 'string' || typeof code !== 'string' || u.length > 40 || code.length > 60) throw new Fail(400, 'Escribe tu usuario y tu código.');
+    const e = badPass(p, u); if (e) throw new Fail(400, e); limit('ip' + c.ip, 30, 15); limit('rec' + ukey(u), 8, 60);
+    const r = (await q('select * from jugadores where clave=$1 and rec=$2', [ukey(u), codeHash(code)])).rows[0]; if (!r) throw new Fail(401, 'El usuario o el código no coinciden.');
+    const next = newCode(); await q('update jugadores set pass=$2, rec=$3 where id=$1', [r.id, await hash(p), codeHash(next)]); await q('delete from sesiones where jugador=$1', [r.id]); drop(r.id);
+    await login(c.req, c.res, r.id); return { u: r.usuario, code: next, rev: r.rev, w: r.gana, l: r.pierde, save: r.partida };
+  },
+  async 'POST salir'(c) { const t = cookie(c.req); if (t) { await q('delete from sesiones where tok=$1', [sha(t)]); sess.delete(sha(t)); } setCookie(c.req, c.res, '', 0); return {}; },
+  async 'POST partida'(c) {
+    if (!c.id) throw new Fail(401, 'Tu sesión terminó. Entra de nuevo.'); limit('save' + c.id, 60, 5);
+    const { save, rev } = c.b; if (typeof save !== 'string' || save.length > 60000 || !Number.isInteger(rev)) throw new Fail(400, 'Partida no válida.'); try { if (!JSON.parse(save).slots) throw 0; } catch { throw new Fail(400, 'Partida no válida.'); }
+    const r = (await q('update jugadores set partida=$2, rev=rev+1 where id=$1 and rev=$3 returning rev', [c.id, save, rev])).rows[0]; if (r) return { rev: r.rev };
+    const o = (await q('select partida, rev from jugadores where id=$1', [c.id])).rows[0]; if (!o) throw new Fail(401, 'Tu sesión terminó. Entra de nuevo.'); return { conflict: true, save: o.partida, rev: o.rev };
+  },
+  async 'POST borrar'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('del' + c.id, 6, 15); const r = (await q('select pass from jugadores where id=$1', [c.id])).rows[0];
+    if (!r || typeof c.b.p !== 'string' || c.b.p.length > 100 || !await check(c.b.p, r.pass)) throw new Fail(401, 'La contraseña no coincide.');
+    await q('delete from jugadores where id=$1', [c.id]); drop(c.id); for (const [k, v] of names) if (v === c.id) names.delete(k); setCookie(c.req, c.res, '', 0); return {};
+  },
+  async 'GET ranking'() { if (!rank.l || Date.now() - rank.at > 30000) rank = { at: Date.now(), l: (await q('select usuario u, gana w, pierde l from jugadores where gana > 0 order by gana desc, pierde asc, creado asc limit 20')).rows }; return { l: rank.l }; }
+};
+let rank = { at: 0, l: null };
+
+async function api(req, res, path, ip) {
+  const out = (code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(JSON.stringify(o)); };
+  try {
+    if (!on) return out(200, { cuentas: false, l: [] }); if (!ready) return out(503, { error: 'Las cuentas están despertando. Intenta en unos segundos.' });
+    const f = API[req.method + ' ' + path]; if (!f || !Object.hasOwn(API, req.method + ' ' + path)) return out(404, { error: 'No encontrado' });
+    let b = {}, u = new URL(req.url, 'http://x');
+    if (req.method === 'POST') {
+      // solo se aceptan pedidos hechos desde la propia pagina
+      const o = req.headers.origin; if (!/^application\/json/.test(req.headers['content-type'] || '') || o && new URL(o).host !== req.headers.host) return out(403, { error: 'No permitido' });
+      let n = 0; const a = []; for await (const x of req) { n += x.length; if (n > 130000) { out(413, { error: 'Muy grande' }); return req.destroy(); } a.push(x); }
+      try { b = JSON.parse(Buffer.concat(a)); } catch { b = null; } if (!b || typeof b !== 'object') return out(400, { error: 'No se entiende el pedido.' });
+    }
+    out(200, await f({ req, res, b, ip, id: await who(req), rev: +(u.searchParams.get('rev') ?? -1) }));
+  } catch (e) { if (e instanceof Fail) return out(e.code, { error: e.message }); console.error('api', path, e.message); if (!res.headersSent) out(500, { error: 'Algo falló. Intenta de nuevo.' }); }
+}
+
+/* ---------- nombres de personaje y resultados ---------- */
+function claim(id, k) { const o = names.get(k); if (o) return o === id ? 'ok' : 'taken'; let m = 0; for (const v of names.values()) if (v === id) m++; if (m >= 10) return 'bad'; names.set(k, id); q('insert into nombres values($1,$2) on conflict do nothing', [k, id]).catch(e => { names.delete(k); console.error('nombre', e.message); }); return 'ok'; }
+function free(id, k) { if (names.get(k) === id) { names.delete(k); q('delete from nombres where clave=$1 and jugador=$2', [k, id]).catch(e => console.error('nombre', e.message)); } }
+const pairs = new Map();
+function result(win, lose) { // maximo 10 victorias al dia entre las mismas dos personas
+  if (win === lose) return false; const k = new Date().toISOString().slice(0, 10) + [win, lose].sort().join(), n = pairs.get(k) || 0; if (n >= 10) return false; if (pairs.size > 20000) pairs.clear(); pairs.set(k, n + 1);
+  q('update jugadores set gana=gana+(id=$1)::int, pierde=pierde+(id=$2)::int where id in ($1,$2)', [win, lose]).catch(e => console.error('resultado', e.message)); return true;
+}
+module.exports = { on, isReady: () => ready, api, who, claim, free, names, result };

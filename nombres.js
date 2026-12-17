@@ -8,4 +8,5 @@ function badName(x){const t=String(x??'').replace(/\s+/g,' ').trim();if(!t)retur
     if(k.length<2||k.length>14||!/[aeiouy]/.test(k)&&k!='ng'||/(.)\1\1/.test(k)||/[^aeiouy]{5}/.test(k)||/asdf|sdfg|qwer|zxcv|hjkl|wasd/.test(k)||/^(ja|je|ji|ha|he|lo)\1+$/.test(k)||/^(ja|je|ha){2,}j?$/.test(k))return `"${q}" no parece un nombre real.`}
   return ''}
 const niceName=x=>String(x).replace(/\s+/g,' ').trim().split(' ').map((q,i)=>i&&PART.includes(fold(q))?q.toLowerCase():q.toLowerCase().replace(/(^|[-'])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())).join(' ');
-module.exports={badName,niceName,nkey};
+const rude=x=>{const k=fold(x).replace(/[^a-z]/g,'');return /mierd|culia|conchat|pendej|porno|hitler|fuck|nigg|fagg|pedofil|violador|nazi|maricon|^put[ao]s?$/.test(k)||['admin','administrador','moderador','mogg','moggtycoon','soporte'].includes(k)};
+module.exports={badName,niceName,nkey,rude};

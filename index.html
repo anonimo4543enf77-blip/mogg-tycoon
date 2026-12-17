@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mogg Tycoon</title>
-<meta name="description" content="Empiezas horrible. Click a click, asciendes. Juega gratis en el navegador, en Windows o en Android, y pelea online contra cualquiera.">
+<meta name="description" content="Empiezas horrible. Click a click, asciendes. Juega gratis en el navegador, guarda tus personajes en tu cuenta y pelea online contra cualquiera.">
 <meta property="og:title" content="Mogg Tycoon">
 <meta property="og:description" content="Empiezas horrible. Click a click, asciendes.">
 <meta property="og:image" content="/img/portada.png">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#2747f5">
-<link rel="icon" href="/img/icono.png">
+<link rel="icon" href="/img/icono.png"><link rel="apple-touch-icon" href="/img/icono.png"><link rel="manifest" href="/app.webmanifest">
 <link rel="preload" href="/fuentes/bowlby.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Bowlby One";src:url(/fuentes/bowlby.woff2) format("woff2");font-display:swap}
@@ -47,10 +47,10 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 #hero img{width:min(1240px,168vw);max-width:none;margin:clamp(14px,3vw,34px) 50% 0;transform:translateX(-50%)}
 </style>
 <header id="hero">
-  <nav aria-label="Secciones"><a href="#arquetipos">Arquetipos</a><a href="#batallas">Batallas</a><a href="#descargar">Descargar</a><a href="#preguntas">Preguntas</a></nav>
+  <nav aria-label="Secciones"><a href="#arquetipos">Arquetipos</a><a href="#batallas">Batallas</a><a href="#cuenta">Tu cuenta</a><a href="#preguntas">Preguntas</a></nav>
   <h1>Mogg Tycoon</h1>
   <p>Empiezas horrible. Click a click, asciendes.</p>
-  <div class="cta"><a class="btn sun" href="/jugar">Jugar en el navegador</a><a class="btn" href="/descargar/windows">Descargar para Windows</a><a class="btn" href="/descargar/android">Descargar para Android</a></div>
+  <div class="cta"><a class="btn sun" href="/jugar">Jugar gratis</a><a class="btn" href="/jugar#cuenta">Crear cuenta</a></div>
   <img src="/img/todos.svg" width="1440" height="440" alt="Los siete personajes del juego, de un chud recién creado a un jock al máximo">
 </header>
 
@@ -104,26 +104,25 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 <section id="batallas"><div class="in">
   <h2>Móggealos a todos</h2>
   <div class="duo"><img class="shot" src="/img/juego-pelea.webp" width="1500" height="960" loading="lazy" alt="Una pelea: dos personajes frente a frente y dos barras que se llenan con clicks">
-  <div><h3>Online entre web, Windows y Android</h3><p>Todos entran a la misma sala. Da lo mismo si tu rival está en el teléfono y tú en el computador.</p><h3>PSL o appeal</h3><p>En PSL ganas a puro click, y el más guapo avanza más rápido. En appeal, un jurado mira a los dos y decide.</p><h3>Un nombre, un jugador</h3><p style="margin-bottom:0">Le pones nombre y apellido a tu personaje, y nadie más lo puede usar en las batallas.</p></div></div>
+  <div><h3>Online entre celular y computador</h3><p>Todos entran a la misma sala. Da lo mismo si tu rival está en el teléfono y tú en el computador.</p><h3>PSL o appeal</h3><p>En PSL ganas a puro click, y el más guapo avanza más rápido. En appeal, un jurado mira a los dos y decide.</p><h3>Un nombre, un jugador</h3><p style="margin-bottom:0">Le pones nombre y apellido a tu personaje, y nadie más lo puede usar en las batallas.</p></div></div>
   <div class="tw"><img src="/img/torre.svg" width="1130" height="440" loading="lazy" alt="Los cinco rivales de la torre"><ol><li>Sub 5</li><li>MTN</li><li>HTN</li><li>Chad</li><li>True Adam</li></ol></div>
-  <p class="lead">¿Sin internet? Sube la torre: cinco rivales y tres dificultades.</p>
+  <p class="lead">¿Nadie conectado? Sube la torre: cinco rivales y tres dificultades.</p>
 </div></section>
 
 <style>
-#descargar{background:var(--red);border-block:5px solid var(--ink)}#descargar h2{color:#fff;text-shadow:0 4px 0 var(--ink)}
-.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:34px}
-.dl>div{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:24px;display:flex;flex-direction:column}
-.dl h3{font-size:28px}.dl .s{color:var(--mute);font-size:15px;margin:6px 0 18px}.dl ol{margin:20px 0 0;padding-left:22px;font-size:16px}.dl li{margin-bottom:8px}.dl .btn{width:100%}.dl>div>p:last-child{margin-top:20px;font-size:16px}
+#cuenta{background:var(--red);border-block:5px solid var(--ink)}#cuenta h2,#cuenta .lead{color:#fff}#cuenta h2{text-shadow:0 4px 0 var(--ink)}#cuenta .lead{font-weight:500}
+.ac{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;margin-top:34px}
+.ac>div{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:24px;display:flex;flex-direction:column}
+.ac h3{font-size:26px;margin-bottom:10px}.ac ol,.ac ul{margin:8px 0 22px;padding-left:22px}.ac li{margin-bottom:8px}.ac .btn{width:100%;margin-top:auto}
+.rk{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:3px solid #e8ecff}.rk b{overflow-wrap:anywhere}.rk b:first-child{font:400 19px "Bowlby One",Impact,sans-serif}
 </style>
-<section id="descargar"><div class="in">
-  <h2>Juega donde quieras, gratis</h2>
-  <div class="dl">
-    <div><h3>Windows</h3><p class="s">Windows 10 u 11 de 64 bits, 92 MB</p><a class="btn sun" href="/descargar/windows">Descargar instalador</a>
-      <ol><li>Abre el archivo descargado.</li><li>Si Windows muestra un aviso azul, es porque el programa es nuevo y no tiene firma pagada. Toca Más información y luego Ejecutar de todas formas.</li><li>Sigue los pasos. Queda un acceso directo en el escritorio.</li></ol></div>
-    <div><h3>Android</h3><p class="s">Android 7 o superior, menos de 1 MB</p><a class="btn sun" href="/descargar/android">Descargar APK</a>
-      <ol><li>Abre el archivo desde tus descargas.</li><li>Android te pedirá permiso para instalar apps desde el navegador. Actívalo solo para esta vez.</li><li>Toca Instalar.</li></ol></div>
-    <div><h3>Navegador</h3><p class="s">Computador, teléfono o tablet</p><a class="btn sun" href="/jugar">Jugar ahora</a>
-      <p>No instalas nada. Tu partida queda guardada en ese navegador, y con un código la puedes pasar a la versión de Windows o Android.</p></div>
+<section id="cuenta"><div class="in">
+  <h2>Tu personaje te sigue a todos lados</h2>
+  <p class="lead">Empieza en el computador y sigue en el celular. No hay nada que instalar.</p>
+  <div class="ac">
+    <div><h3>Crea tu cuenta</h3><ul><li>Solo usuario y contraseña, sin correo.</li><li>Tus cinco personajes se guardan solos.</li><li>Los que ya hiciste sin cuenta se agregan al entrar.</li></ul><a class="btn sun" href="/jugar#cuenta">Crear cuenta</a></div>
+    <div><h3>Ponlo en tu celular</h3><ol><li>Abre el juego en el navegador.</li><li>En Android, abre el menú de tres puntos y toca Agregar a la pantalla principal.</li><li>En iPhone, toca Compartir y luego Agregar a inicio.</li></ol><a class="btn sun" href="/jugar">Abrir el juego</a></div>
+    <div><h3>Los que más ganan</h3><div id="rank" aria-live="polite"><p>Cargando el ranking…</p></div></div>
   </div>
 </div></section>
 
@@ -136,10 +135,11 @@ footer{background:var(--ink);color:#d9d8e6;font-size:15px}footer .in{padding-blo
 </style>
 <section id="preguntas"><div class="in" style="max-width:900px">
   <h2 style="margin-bottom:26px">Preguntas</h2>
-  <details open><summary>¿Cómo paso mi personaje del computador al teléfono?</summary><p>En Ajustes, elige el personaje y toca Copiar código. Pégalo en los Ajustes del otro equipo y toca Cargar código. Entra en un espacio vacío, sin borrar nada.</p></details>
+  <details open><summary>¿Tengo que crear una cuenta?</summary><p>Para jugar, no. Sin cuenta tus personajes quedan solo en ese navegador. Con cuenta los tienes en todos tus equipos, y la necesitas para pelear online.</p></details>
+  <details><summary>Olvidé mi contraseña, ¿qué hago?</summary><p>Al crear la cuenta te damos un código de recuperación. En Entrar, toca Olvidé mi contraseña y úsalo para poner una nueva. Como no pedimos correo, sin ese código no podemos recuperar la cuenta.</p></details>
   <details><summary>¿Cómo peleo con un amigo?</summary><p>Los dos entran a Batalla y luego a Online. Cuando aparezca en la lista, elige PSL o Appeal y espera a que acepte.</p></details>
   <details><summary>El online se demora en conectar, ¿es normal?</summary><p>Sí, si nadie ha jugado hace un rato. El servidor se duerme y puede tardar cerca de un minuto en despertar.</p></details>
-  <details><summary>¿Necesito una cuenta?</summary><p>No. Tus partidas se guardan en tu equipo. Para el online, el servidor solo usa el nombre y el aspecto de tu personaje, más una clave al azar que reserva ese nombre para ti.</p></details>
+  <details><summary>¿Qué datos guardan?</summary><p>Tu usuario, tu contraseña cifrada, tus personajes y tus resultados online. Los demás jugadores ven el nombre y el aspecto de tu personaje, y tu usuario si apareces en el ranking. Puedes borrar tu cuenta con todo adentro desde el juego.</p></details>
 </div></section>
 <footer><div class="in"><p><strong>Mogg Tycoon</strong> es un juego de humor. En la vida real, golpearse la cara solo lesiona, la leche cruda puede enfermarte y los péptidos de internet no son seguros.</p></div></footer>
 
@@ -153,6 +153,9 @@ const K=[
 ['prince','Prince','Épico','5,8 %','#d58cf0','Parte con $1.000. Crecer y entrenar le cuesta el doble.'],
 ['heroico','Heroico','Épico','4,1 %','#d58cf0','Ojos brillantes, espalda ancha y porte de protagonista.'],
 ['jock','Jock','Legendario','1,7 %','#ffb52e','El único que llega a Chad. También el que más se lesiona.']];
+const R=document.getElementById('rank'),say=t=>{const p=document.createElement('p');p.textContent=t;R.replaceChildren(p)};
+fetch('/api/ranking').then(x=>x.ok?x.json():Promise.reject()).then(d=>{const l=(d.l||[]).slice(0,5);if(!l.length)return say('Todavía nadie ha ganado online. El primer lugar está libre.');
+  R.replaceChildren(...l.map((x,i)=>{const e=document.createElement('div');e.className='rk';for(const [t,v] of [['b',i+1],['b',x.u],['span',x.w==1?'1 victoria':x.w+' victorias']]){const c=document.createElement(t);c.textContent=v;e.append(c)}return e}))}).catch(()=>say('El ranking no está disponible ahora.'));
 document.getElementById('kinds').innerHTML=K.map(k=>`<article class="kind"><div class="p" style="--c:${k[4]}"><img src="/img/${k[0]}.svg" width="336" height="350" loading="lazy" alt="${k[1]}"></div><div><h3>${k[1]}</h3><span>${k[2]}, ${k[3]}</span><p>${k[5]}</p></div></article>`).join('');
 }
 </script>

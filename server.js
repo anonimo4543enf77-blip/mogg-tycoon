@@ -3,25 +3,24 @@
 //   PORT                puerto; el hosting lo pone solo
 //   ANTHROPIC_API_KEY   opcional: si esta, una IA decide el modo appeal. Sin ella decide un jurado automatico
 //   IA_MODELO, IA_MAX_DIA   opcionales: modelo y maximo de veredictos de IA por dia
-//   REPO                opcional: usuario/repositorio de GitHub donde estan los instaladores
+//   DATABASE_URL        base de datos Postgres: activa las cuentas de jugador
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 const { badName, niceName, nkey } = require('./nombres.js');
+const acc = require('./cuentas.js');
 
 const PORT = process.env.PORT || 3000, PUB = path.join(__dirname, 'public'), DATA = path.join(__dirname, 'datos');
-const REPO = /^[\w.-]+\/[\w.-]+$/.test(process.env.REPO || process.env.RENDER_GIT_REPO_SLUG || '') ? (process.env.REPO || process.env.RENDER_GIT_REPO_SLUG) : '';
-const FILES = { windows: 'MoggTycoon-Windows.exe', android: 'MoggTycoon-Android.apk' };
 const MAX_CONN = 800, MAX_IP = 20, MAX_MSG = 6000, VERSION = 1;
 
 /* ---------- pagina web ---------- */
-const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.exe': 'application/octet-stream', '.apk': 'application/vnd.android.package-archive' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8', '.exe': 'application/octet-stream', '.apk': 'application/vnd.android.package-archive' };
 const cache = new Map();
 function add(url, full) {
   const ext = path.extname(full), body = fs.readFileSync(full), zip = /html|css|js|svg|txt/.test(ext) ? zlib.gzipSync(body) : null;
   cache.set(url, { body, zip, type: TYPE[ext], tag: '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"' });
 }
 // archivos sueltos junto a server.js: solo paginas, imagenes y fuentes (nunca codigo del servidor)
-const LOOSE = { '.html': '/', '.svg': '/img/', '.webp': '/img/', '.png': '/img/', '.woff2': '/fuentes/' };
+const LOOSE = { '.html': '/', '.svg': '/img/', '.webp': '/img/', '.png': '/img/', '.woff2': '/fuentes/', '.webmanifest': '/' };
 for (const f of fs.readdirSync(__dirname)) { const d = LOOSE[path.extname(f)], full = path.join(__dirname, f); if (d && fs.statSync(full).isFile()) add(d + f, full); }
 // si existe la carpeta public, manda ella
 if (fs.existsSync(PUB)) for (const f of fs.readdirSync(PUB, { recursive: true })) {
@@ -30,21 +29,15 @@ if (fs.existsSync(PUB)) for (const f of fs.readdirSync(PUB, { recursive: true })
 }
 if (!cache.has('/index.html') || !cache.has('/jugar.html')) console.error('Faltan archivos: no encuentro index.html o jugar.html');
 const HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN' };
+// direccion real del visitante: el hosting la pone en estos encabezados
+const ipOf = req => String(req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket.remoteAddress || '').trim().slice(0, 60);
 const server = http.createServer((req, res) => {
   const end = (code, text, h) => { res.writeHead(code, { ...HEAD, 'content-type': 'text/plain; charset=utf-8', ...h }); res.end(req.method === 'HEAD' ? undefined : text); };
-  if (req.method !== 'GET' && req.method !== 'HEAD') return end(405, 'No permitido');
   let p; try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { return end(400, 'Direccion no valida'); }
+  if (p.startsWith('/api/')) return void acc.api(req, res, p.slice(5), ipOf(req));
+  if (req.method !== 'GET' && req.method !== 'HEAD') return end(405, 'No permitido');
   if (p === '/salud') return end(200, 'ok');
-  const d = /^\/descargar\/(windows|android)$/.exec(p);
-  if (d) {
-    const name = FILES[d[1]], local = path.join(PUB, 'descargas', name);
-    if (fs.existsSync(local)) {
-      res.writeHead(200, { ...HEAD, 'content-type': TYPE[path.extname(name)], 'content-length': fs.statSync(local).size, 'content-disposition': `attachment; filename="${name}"` });
-      return req.method === 'HEAD' ? res.end() : fs.createReadStream(local).on('error', () => res.destroy()).pipe(res);
-    }
-    if (REPO) return end(302, '', { location: `https://github.com/${REPO}/releases/latest/download/${name}` });
-    return end(404, 'El instalador todavia no esta disponible. Vuelve pronto.');
-  }
+  if (p.startsWith('/descargar')) return end(302, '', { location: '/' });
   if (p === '/') p = '/index.html'; else if (p === '/jugar') p = '/jugar.html';
   const f = cache.get(p); if (!f) return end(404, 'No encontrado');
   const h = { ...HEAD, 'content-type': f.type, etag: f.tag, 'cache-control': p.endsWith('.html') ? 'no-cache' : 'public, max-age=86400', vary: 'accept-encoding' };
@@ -61,12 +54,13 @@ let saveT = null;
 const saveNames = () => { saveT ??= setTimeout(() => { saveT = null; try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(NF + '.tmp', JSON.stringify(Object.fromEntries(names))); fs.renameSync(NF + '.tmp', NF); } catch (e) { console.error('No pude guardar los nombres:', e.message); } }, 1500); };
 function claim(who, n) {
   if (typeof n !== 'string' || n.length > 40 || badName(n)) return 'bad';
+  if (acc.on) return acc.claim(who, nkey(n));
   const k = nkey(n), o = names.get(k); if (o) return o === who ? 'ok' : 'taken';
   let mine = 0; for (const v of names.values()) if (v === who) mine++;
   if (mine >= 10 || names.size >= 50000) return 'bad';
   names.set(k, who); saveNames(); return 'ok';
 }
-const free = (who, n) => { const k = nkey(String(n).slice(0, 40)); if (names.get(k) === who) { names.delete(k); saveNames(); } };
+const free = (who, n) => { const k = nkey(String(n).slice(0, 40)); if (acc.on) return acc.free(who, k); if (names.get(k) === who) { names.delete(k); saveNames(); } };
 
 /* ---------- jurado del modo appeal ---------- */
 const num = (x, a, b) => typeof x === 'number' && isFinite(x) ? Math.max(a, Math.min(b, x)) : a;
@@ -99,12 +93,14 @@ async function jury(a, b) {
 const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MSG }), room = new Map(), ips = new Map();
 const send = (c, o) => { if (c.ws.readyState === 1 && c.ws.bufferedAmount < 5e5) c.ws.send(JSON.stringify(o)); };
 const all = (o, but) => { const s = JSON.stringify(o); for (const c of room.values()) if (c !== but && c.ready && c.ws.readyState === 1 && c.ws.bufferedAmount < 5e5) c.ws.send(s); };
+// la sesion solo cuenta si la conexion viene de la propia pagina
+const sameSite = req => { try { return new URL(req.headers.origin).host === req.headers.host; } catch { return false; } };
 const DENY = new Set(['__proto__', 'constructor', 'prototype']);
 server.on('upgrade', (req, sock, head) => {
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',').pop().trim();
+  const ip = ipOf(req);
   if (!/^\/sala\/?(\?|$)/.test(req.url) || room.size >= MAX_CONN || (ips.get(ip) || 0) >= MAX_IP) { sock.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'); return sock.destroy(); }
   wss.handleUpgrade(req, sock, head, ws => {
-    const c = { ws, id: crypto.randomBytes(8).toString('hex'), p: {}, who: '', ready: false, alive: true, tok: 60, at: Date.now(), judging: false, pair: null, ip };
+    const c = { ws, id: crypto.randomBytes(8).toString('hex'), p: {}, who: '', ready: false, alive: true, tok: 60, at: Date.now(), judging: false, pair: null, ip, req: { headers: { cookie: sameSite(req) ? req.headers.cookie : '' } } };
     room.set(c.id, c); ips.set(ip, (ips.get(ip) || 0) + 1);
     ws.on('pong', () => c.alive = true); ws.on('error', () => {});
     ws.on('message', (m, bin) => { if (!bin) handle(c, m).catch(e => console.error(e.message)); });
@@ -118,7 +114,9 @@ async function handle(c, raw) {
   if (m.t === 'hi' && !c.ready) {
     if (typeof m.tok !== 'string' || m.tok.length < 20 || m.tok.length > 100) return c.ws.close();
     if (m.v !== VERSION) { send(c, { t: 'old' }); return c.ws.close(); }
-    c.who = crypto.createHash('sha256').update(m.tok).digest('hex').slice(0, 32); c.ready = true;
+    if (acc.on) { c.who = await acc.who(c.req).catch(() => null); if (!c.who) { send(c, { t: 'login' }); return c.ws.close(); } if (c.ready || c.ws.readyState !== 1) return; }
+    else c.who = crypto.createHash('sha256').update(m.tok).digest('hex').slice(0, 32);
+    c.ready = true;
     const mine = {}; if (Array.isArray(m.names)) for (const n of m.names.slice(0, 5)) if (typeof n === 'string' && n.length <= 40) mine[nkey(n)] = claim(c.who, n);
     send(c, { t: 'yo', id: c.id, ia: !!KEY, names: mine, all: [...room.values()].filter(o => o !== c && o.ready).map(o => [o.id, o.p]) });
     return all({ t: 'u', id: c.id, p: {} }, c);
@@ -128,18 +126,27 @@ async function handle(c, raw) {
     const was = c.p.m?.id, p = { ...c.p };
     for (const [k, v] of Object.entries(m.d).slice(0, 10)) { if (DENY.has(k) || k.length > 12) continue; if (v === null) delete p[k]; else p[k] = v; }
     // nadie puede mostrarse con un nombre que es de otra persona
-    if (p.card) { const n = p.card.n; if (typeof n !== 'string' || badName(n)) delete p.card; else { const o = names.get(nkey(n)); if (o && o !== c.who) delete p.card; else p.card = { ...p.card, n: niceName(n) }; } }
+    if (p.card) { const n = p.card.n; if (typeof n !== 'string' || badName(n)) delete p.card; else { const o = (acc.on ? acc.names : names).get(nkey(n)); if (o && o !== c.who) delete p.card; else p.card = { ...p.card, n: niceName(n) }; } }
     if (JSON.stringify(p).length > 4096) return;
     c.p = p;
-    if (p.ac) for (const o of room.values()) if (o !== c && o.p.ch?.to === c.id && o.p.ch.id === p.ac) { c.pair = o.id; o.pair = c.id; }
+    if (p.ac) for (const o of room.values()) if (o !== c && o.p.ch?.to === c.id && o.p.ch.id === p.ac) { c.pair = o.id; o.pair = c.id; if (!games.has(p.ac)) games.set(p.ac, { a: c.id, b: o.id, who: { [c.id]: c.who, [o.id]: o.who }, at: now, said: {} }); }
     // en plena pelea, los clicks viajan solo al rival
     const o = p.m && was === p.m.id && Object.keys(m.d).length === 1 && m.d.m ? room.get(c.pair) : null;
     return o ? send(o, { t: 'u', id: c.id, p }) : all({ t: 'u', id: c.id, p }, c);
   }
   if (m.t === 'claim') return send(c, { t: 'r', q: m.q, r: claim(c.who, m.n) });
   if (m.t === 'free') return free(c.who, m.n);
+  if (m.t === 'fin') { const g = typeof m.id === 'string' && games.get(m.id); if (!g || !g.who[c.id] || c.id in g.said || now - g.at < 3000) return; g.said[c.id] = !!m.win; return score(m.id, g); }
   if (m.t === 'judge') { if (c.judging || now - (c.judgedAt || 0) < 3000) return send(c, { t: 'r', q: m.q, r: null }); c.judging = true; c.judgedAt = now; try { send(c, { t: 'r', q: m.q, r: await jury(m.a, m.b) }); } finally { c.judging = false; } }
 }
+/* ---------- resultados: cuentan cuando los dos jugadores dicen lo mismo, o si el perdedor se fue ---------- */
+const games = new Map();
+function score(id, g) {
+  const x = g.said[g.a], y = g.said[g.b], gone = k => !room.has(k);
+  const win = x === true && (y === false || y === undefined && gone(g.b)) ? g.a : y === true && (x === false || x === undefined && gone(g.a)) ? g.b : null;
+  if (win) { games.delete(id); if (acc.on) acc.result(g.who[win], g.who[win === g.a ? g.b : g.a]); } else if (x !== undefined && y !== undefined) games.delete(id);
+}
+setInterval(() => { for (const [k, g] of games) if (Date.now() - g.at > 900000) games.delete(k); }, 60000).unref();
 setInterval(() => { for (const c of room.values()) { if (!c.alive || (!c.ready && Date.now() - c.at > 15000)) { c.ws.terminate(); continue; } c.alive = false; c.ws.ping(); } }, 25000).unref();
 server.listen(PORT, () => console.log(`Mogg Tycoon listo en http://localhost:${PORT}`));
 module.exports = { server };
