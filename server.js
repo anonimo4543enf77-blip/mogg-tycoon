@@ -16,12 +16,19 @@ const MAX_CONN = 800, MAX_IP = 20, MAX_MSG = 6000, VERSION = 1;
 /* ---------- pagina web ---------- */
 const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.exe': 'application/octet-stream', '.apk': 'application/vnd.android.package-archive' };
 const cache = new Map();
-for (const f of fs.readdirSync(PUB, { recursive: true })) {
-  const full = path.join(PUB, f), st = fs.statSync(full), ext = path.extname(f);
-  if (!st.isFile() || !TYPE[ext] || ext === '.exe' || ext === '.apk') continue;
-  const body = fs.readFileSync(full), zip = /html|css|js|svg|txt/.test(ext) ? zlib.gzipSync(body) : null;
-  cache.set('/' + f.split(path.sep).join('/'), { body, zip, type: TYPE[ext], tag: '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"' });
+function add(url, full) {
+  const ext = path.extname(full), body = fs.readFileSync(full), zip = /html|css|js|svg|txt/.test(ext) ? zlib.gzipSync(body) : null;
+  cache.set(url, { body, zip, type: TYPE[ext], tag: '"' + crypto.createHash('sha1').update(body).digest('hex').slice(0, 16) + '"' });
 }
+// archivos sueltos junto a server.js: solo paginas, imagenes y fuentes (nunca codigo del servidor)
+const LOOSE = { '.html': '/', '.svg': '/img/', '.webp': '/img/', '.png': '/img/', '.woff2': '/fuentes/' };
+for (const f of fs.readdirSync(__dirname)) { const d = LOOSE[path.extname(f)], full = path.join(__dirname, f); if (d && fs.statSync(full).isFile()) add(d + f, full); }
+// si existe la carpeta public, manda ella
+if (fs.existsSync(PUB)) for (const f of fs.readdirSync(PUB, { recursive: true })) {
+  const full = path.join(PUB, f), ext = path.extname(f);
+  if (TYPE[ext] && ext !== '.exe' && ext !== '.apk' && fs.statSync(full).isFile()) add('/' + f.split(path.sep).join('/'), full);
+}
+if (!cache.has('/index.html') || !cache.has('/jugar.html')) console.error('Faltan archivos: no encuentro index.html o jugar.html');
 const HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN' };
 const server = http.createServer((req, res) => {
   const end = (code, text, h) => { res.writeHead(code, { ...HEAD, 'content-type': 'text/plain; charset=utf-8', ...h }); res.end(req.method === 'HEAD' ? undefined : text); };
