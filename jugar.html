@@ -285,7 +285,7 @@ textarea{width:100%;font:13px/1.4 monospace;border:3px solid var(--ink);border-r
 <dialog id="accD" aria-labelledby="accT"><h2 id="accT"></h2><div id="accB"></div></dialog>
 <dialog id="rankD" aria-labelledby="rankH"><h2 id="rankH">Ranking online</h2><p class="sub">Cuentan las victorias contra otros jugadores.</p><div id="rankL" style="margin-top:12px"></div><div class="row"><button class="btn hot" id="rankX">Cerrar</button></div></dialog>
 <dialog id="nameD" aria-labelledby="nameT"><h2 id="nameT">¿Cómo se llama?</h2><p>Con este nombre vas a pelear en las batallas. Escribe nombre y apellido, de persona, y que no lo tenga nadie más.</p>
-  <input type="text" id="nameI" maxlength="28" autocomplete="off" spellcheck="false" placeholder="Fareck Dieck" aria-label="Nombre y apellido" aria-describedby="nameM"><p id="nameM" aria-live="polite"></p>
+  <input type="text" id="nameI" maxlength="28" autocomplete="off" spellcheck="false" placeholder="Juanito Pérez" aria-label="Nombre y apellido" aria-describedby="nameM"><p id="nameM" aria-live="polite"></p>
   <div class="row"><button class="btn hot" id="nameOk">Guardar nombre</button><button class="btn" id="nameNo">Ahora no</button></div></dialog>
 <div id="toast" role="status"></div>
 
@@ -524,7 +524,7 @@ function migrate(d){ // partida de la primera version: pasa al espacio 1
 const PART=['de','del','la','las','los','da','di','do','dos','van','von','y'],fold=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),nkey=x=>fold(x).replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 const BAN=new Set('anonimo anonima anonymous anon jugador jugadora player user usuario usuaria username admin administrador moderador mod test testing prueba probando invitado guest nadie nobody alguien null undefined none bot robot noob pro gamer personaje nombre apellido name chud normie vampiro vampire chad gigachad sigma mogg mogger tycoon rival hola hello hp xd puta puto putas putos caca teta tetas pene verga polla zorra perra marica maricon maraco weon hueon aweonao ctm ql qlo cabron culo sexo nazi shit bitch pussy cunt whore penis porn sexy'.split(' ')),BAD=/^(mierd|culia|conchat|pendej|porno|hitler|fuck|nigg|fagg|pedofil|violador)/;
 function badName(x){const t=String(x??'').replace(/\s+/g,' ').trim();if(!t)return 'Escribe un nombre y un apellido.';if(!/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(t))return 'Usa solo letras, sin números ni símbolos.';
-  const w=t.split(' '),m=w.filter(q=>!PART.includes(fold(q)));if(m.length<2)return 'Falta el apellido. Por ejemplo: Fareck Dieck.';if(w.length>5||t.length>28)return 'Es muy largo. Deja un nombre y un apellido.';
+  const w=t.split(' '),m=w.filter(q=>!PART.includes(fold(q)));if(m.length<2)return 'Falta el apellido. Por ejemplo: Juanito Pérez.';if(w.length>5||t.length>28)return 'Es muy largo. Deja un nombre y un apellido.';
   if(new Set(m.map(fold)).size<m.length)return 'El nombre y el apellido tienen que ser distintos.';
   for(const q of m){const k=fold(q).replace(/[^a-z]/g,'');if(BAN.has(k)||BAD.test(k))return `"${q}" no sirve como nombre de persona.`;
     if(k.length<2||k.length>14||!/[aeiouy]/.test(k)&&k!='ng'||/(.)\1\1/.test(k)||/[^aeiouy]{5}/.test(k)||/asdf|sdfg|qwer|zxcv|hjkl|wasd/.test(k)||/^(ja|je|ji|ha|he|lo)\1+$/.test(k)||/^(ja|je|ha){2,}j?$/.test(k))return `"${q}" no parece un nombre real.`}
