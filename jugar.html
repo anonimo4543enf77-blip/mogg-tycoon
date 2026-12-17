@@ -49,12 +49,37 @@ svg{display:block}
 @media(max-width:520px){#menu .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}#menu .row .btn{min-width:0;font-size:18px;padding:8px 6px}#menu footer{padding:16px 14px 20px}}
 [hidden]{display:none!important}
 #goAcc{position:absolute;right:14px;top:14px;z-index:2;min-height:44px;padding:6px 16px;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:1000px){#goAcc:not([hidden])~header{padding-top:72px}}
+@media(max-width:1099px){#goAcc:not([hidden])~header,#fsB:not([hidden])~header{padding-top:72px}}
+#city{position:absolute;left:0;right:0;bottom:0;width:100%;height:62%}
+#fsB{position:absolute;left:14px;top:14px;z-index:3;width:48px;min-height:44px;padding:0;display:grid;place-items:center}#fsB svg{width:24px;height:24px}
+#scene{position:absolute;inset:0 0 auto 0;pointer-events:none;overflow:hidden}
+#lineup .ch{cursor:pointer}#lineup .ch>g{animation:bob 2.6s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:50% 100%}
+#lineup .ch:nth-child(2n)>g{animation-delay:-1.1s;animation-duration:3.1s}#lineup .ch:nth-child(3n)>g{animation-delay:-2s}
+@media(hover:hover){#lineup .ch:hover>g{animation:none;transform:scale(1.05)}}
+@keyframes bob{to{transform:scaleY(1.014)}}
+#say{position:absolute;z-index:4;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:7px 14px;font-weight:700;font-size:17px;line-height:1.25;width:max-content;max-width:min(240px,60vw);text-align:center;transform:translate(-50%,-100%);pointer-events:none;visibility:hidden}
+#say::after{content:"";position:absolute;left:calc(50% - 8px);bottom:-10px;width:14px;height:14px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.mc{display:none}
+@media(min-width:1100px) and (min-height:560px){
+ #menu h1{font-size:min(6.8vw,19vh,178px)}#menu header p{font-size:clamp(18px,1.4vw,25px)}#menu header{padding-top:clamp(16px,3.4vh,40px)}
+ #lineup{width:min(100%,calc((100vh - 270px)*2.72));flex-basis:200px}
+ .mc{display:block;position:absolute;z-index:2;top:clamp(76px,10vh,104px);width:clamp(210px,17vw,320px);background:#fff;border:4px solid var(--ink);border-radius:18px;overflow:hidden}
+ #mcL{left:clamp(14px,2vw,40px)}#mcR{right:clamp(14px,2vw,40px)}
+ .mc h2{font-size:clamp(17px,1.35vw,24px);padding:11px 14px 0}.mc p{padding:3px 14px 0;color:var(--mute);font-size:15px}
+ .mc .pic{background:var(--sun);border-bottom:4px solid var(--ink);height:clamp(112px,18vh,210px);padding-top:6px}.mc .pic svg{width:100%;height:100%}
+ .mc .meter{margin:9px 14px 0;height:20px}.mc .btn{display:block;width:calc(100% - 28px);margin:12px 14px 17px;min-height:44px;padding:6px}
+ #col{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 14px 15px}#col div{border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--sun);aspect-ratio:1}
+ #col svg{width:100%;height:100%}#col .no{background:var(--soft)}#col .no svg{filter:brightness(0);opacity:.28}
+}
+@media(max-height:680px) and (min-width:1100px){.mc .pic{height:96px}.mc p.x{display:none}.mc .btn{margin:9px 14px 13px}}
 #trophies{font-weight:700;margin-bottom:12px}#trophies:empty{display:none}
 </style>
 <main id="menu" class="screen on">
   <svg class="rays" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="rays" fill="#1730b8"></g></svg>
+  <svg id="city" viewBox="-800 0 1600 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <button class="btn" id="fsB" hidden aria-label="Pantalla completa" title="Pantalla completa (F11)"></button>
   <button class="btn" id="goAcc" hidden></button>
+  <section class="mc" id="mcL" aria-label="Seguir jugando"></section><section class="mc" id="mcR" aria-label="Tu colección"></section><div id="say" aria-live="polite"></div>
   <header><h1>Mogg Tycoon</h1><p>Empiezas horrible. Click a click, asciendes.</p></header>
   <div id="lineup" aria-hidden="true"></div>
   <footer>
@@ -239,6 +264,7 @@ textarea{width:100%;font:13px/1.4 monospace;border:3px solid var(--ink);border-r
 <dialog id="setD" aria-labelledby="setT">
   <h2 id="setT">Ajustes</h2>
   <label class="set">Volumen <input id="vol" type="range" min="0" max="100"></label>
+  <label class="set" id="fsS" hidden><span>Pantalla completa al abrir el juego<br><span class="sub" id="fsT">También puedes cambiarla con F11.</span></span><input id="fsC" type="checkbox"></label>
   <label class="set">Números y movimiento al hacer click <input id="fx" type="checkbox"></label>
   <div class="set"><span>Borrar las 5 partidas</span><button class="btn danger" id="wipe">Borrar</button></div>
   <p class="sub" id="wipeMsg" aria-live="polite"></p>
@@ -881,9 +907,27 @@ async function judge(){const f=F;if(!f||f.judging)return;f.judging=true;panelEnd
 
 /* ---------- pantallas ---------- */
 function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id==id);if(id=='menu')menu();if(id=='slots')drawSlots();if(id=='battle'){netSig='';battle()}if(id=='game'){last=Date.now();drawStage(1);render()}}
-function menu(){$('trophies').textContent=meta.won.length?`Ascendidos: ${meta.won.map(k=>TYPES[k].n).join(', ')}`:'';}
+function menu(){$('trophies').textContent=meta.won.length?`Ascendidos: ${meta.won.map(k=>TYPES[k].n).join(', ')}`:'';drawCards()}
+function drawCards(){const seen=new Set([...(Array.isArray(meta.seen)?meta.seen:[]),...meta.won,...slots.filter(Boolean).map(x=>x.type)].filter(k=>TYPES[k]));if(seen.size)meta.seen=[...seen];
+  const keep=S,i=slots[cur]?cur:slots.findIndex(Boolean),x=slots[i];let h;
+  if(x){S=x;const pc=Math.round(KEYS.reduce((a,k)=>a+done(k),0)/6*100);h=`<div class="pic">${bust(x.type,look())}</div><h2 style="overflow-wrap:anywhere">${esc(x.nm||'Sin nombre')}</h2><p>${TYPES[x.type].n}, ${rank()}</p><div class="meter"><i style="width:${pc}%"></i></div><p class="x">Avance ${pc}%</p><button class="btn hot" id="mcGo" data-i="${i}">Seguir</button>`;S=keep}
+  else h=`<div class="pic" style="display:grid;place-items:center"><svg viewBox="-200 -200 400 400" style="height:88%">${$('wheel').innerHTML}</svg></div><h2>Tu primer personaje</h2><p>Gira la ruleta y descubre quién te toca.</p><button class="btn hot" id="mcGo" data-i="-1">Girar la ruleta</button>`;
+  $('mcL').innerHTML=h;
+  $('mcR').innerHTML=`<h2>Tu colección</h2><p>${seen.size} de ${KIND.length} arquetipos</p><div id="col">${KIND.map(k=>`<div class="${seen.has(k)?'':'no'}" title="${seen.has(k)?TYPES[k].n:'Todavía no te toca'}">${bust(k,vals(k,1))}</div>`).join('')}</div>`}
+$('mcL').onclick=e=>{const b=e.target.closest('#mcGo');if(!b)return;const i=+b.dataset.i;if(i<0){cur=0;S=null;toSpin()}else withName(i,()=>{cur=i;S=slots[i];readyN=0;combo=0;show('game')})};
+// ciudad del fondo
+$('city').innerHTML=(()=>{let o='',q=7;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
+  for(const [c,lo,hi,w0,win] of [['#1c3ad0',330,490,74,0],['#10238f',170,395,104,1]]){let x=-830;while(x<830){const w=w0+rnd()*56|0,h=lo+rnd()*(hi-lo)|0,y=520-h,t=rnd();o+=`<path d="M${x},520V${y}${t<.3?`h${w*.3|0}v-26h${w*.4|0}v26`:t<.5?`l${w/2},-30`:''}${t<.3?`H${x+w}`:t<.5?`L${x+w},${y}`:`H${x+w}`}V520Z" fill="${c}"/>`;
+    if(win)for(let a=x+14;a<x+w-20;a+=24)for(let b=y+18;b<500;b+=32)if(rnd()<.36)o+=`<rect x="${a}" y="${b}" width="12" height="17" fill="${rnd()<.75?'#ffd338':'#5d7bff'}"/>`;x+=w+(win?6:0)}}
+  return o})();
 $('rays').innerHTML=Array.from({length:14},(_,i)=>{const a=i/14*6.283,b=a+.22;return `<path d="M400,380L${400+900*Math.cos(a)},${380+900*Math.sin(a)}L${400+900*Math.cos(b)},${380+900*Math.sin(b)}Z"/>`}).join('');
-$('lineup').innerHTML=`<svg viewBox="-450 0 900 420" preserveAspectRatio="xMidYMax meet">${[['chud',-318,.78,0],['jock',318,.8,1],['prince',-168,.86,1],['pretty',168,.86,1],['vampiro',0,.96,1]].map(([k,x,z,f])=>`<g transform="translate(${x},${430-440*z}) scale(${z})">${figure(k,vals(k,f))}</g>`).join('')}</svg>`;
+const PH={chud:['Mañana empiezo.','¿Tienes wifi?','Yo soy así de nacimiento.'],normie:['Con un corte de pelo la hago.','Hoy toca gym. O mañana.','Tranqui, voy de a poco.'],pretty:['No me toques el pelo.','Es la luz, siempre es la luz.','¿Otra selfie?'],vampiro:['Yo no salgo de día.','Llevo 300 años en esto.','¿Alguien dijo sangre?'],prince:['Un príncipe no transpira.','Mi barbero es de la corte.','Con permiso.'],heroico:['Alguien tiene que salvar el día.','La mandíbula ya venía así.','¿Necesitas ayuda?'],jock:['¡Una repetición más!','¿Hoy era pierna?','Pásame la leche.']};
+let wide=null;const bigQ=matchMedia('(min-width:760px)');
+function drawLine(){if(wide===bigQ.matches)return;wide=bigQ.matches;const l=wide?[['chud',-590,.78,0],['normie',-402,.84,1],['heroico',402,.9,1],['jock',590,.88,1],['prince',-212,.94,1],['pretty',212,.92,1],['vampiro',0,1.04,1]]:[['chud',-318,.78,0],['jock',318,.8,1],['prince',-168,.86,1],['pretty',168,.86,1],['vampiro',0,.96,1]];
+  $('lineup').innerHTML=`<svg viewBox="${wide?'-745 -20 1490 460':'-450 0 900 420'}" preserveAspectRatio="xMidYMax meet">${l.map(([k,x,z,f])=>`<g class="ch" data-k="${k}" transform="translate(${x},${(wide?450:430)-440*z}) scale(${z})"><g>${figure(k,vals(k,f))}</g></g>`).join('')}</svg>`}
+drawLine();bigQ.addEventListener('change',drawLine);
+let sayT,sayN=Math.random()*3|0;
+$('lineup').addEventListener('click',e=>{const c=e.target.closest('.ch');if(!c)return;const R=c.getBoundingClientRect(),m=$('menu').getBoundingClientRect(),b=$('say'),k=c.dataset.k;b.textContent=PH[k][sayN++%3];const w=b.offsetWidth/2+8;b.style.left=C(R.left+R.width/2-m.left,w,m.width-w)+'px';b.style.top=Math.max(R.top-m.top+$('menu').scrollTop-12,60)+'px';b.style.visibility='visible';snd(k=='chud'?190:330,k=='chud'?140:520,.12,'triangle',.25);clearTimeout(sayT);sayT=setTimeout(()=>b.style.visibility='hidden',2600)});
 let armDel=-1;
 function drawSlots(){const keep=S;$('slotL').innerHTML=slots.map((x,i)=>{if(!x)return `<div class="slot free"><div class="pic">${i+1}</div><div class="in"><h3>Espacio ${i+1}</h3><p>Vacío</p><button class="btn hot" data-new="${i}" id="new-${i}">Girar ruleta</button></div></div>`;
   S=x;const pc=Math.round(KEYS.reduce((a,k)=>a+done(k),0)/6*100);return `<div class="slot"><div class="pic"><svg viewBox="-150 0 300 300" preserveAspectRatio="xMidYMin slice">${figure(x.type,look())}</svg></div><div class="in"><h3>${esc(x.nm||'Sin nombre')}</h3><p><b>${TYPES[x.type].n}</b>, ${RAR[TYPES[x.type].rar][0].toLowerCase()}</p><p>Categoría ${rank()}</p><p>${mts(cmNow())}, avance ${pc}%</p>${x.torre?`<p>Torre ganada: ${DIF[x.torre-1].n}</p>`:''}<button class="btn hot" data-play="${i}" id="go-${i}">Jugar</button><button class="btn ${armDel==i?'danger':''}" data-del="${i}" id="del-${i}">${armDel==i?'Sí, borrar':'Borrar'}</button></div></div>`}).join('');S=keep}
@@ -930,6 +974,24 @@ $('panel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retu
 addEventListener('pagehide',()=>{save();push(1)});document.addEventListener('visibilitychange',()=>{if(document.hidden){save();push(1)}});
 for(const e of ['pointerdown','keydown','change'])addEventListener(e,()=>dirty=true,true);
 
+/* ---------- pantalla completa ---------- */
+// el navegador solo la permite despues de un toque: se activa con el primero
+const FS={el:()=>document.fullscreenElement||document.webkitFullscreenElement,ok:!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!matchMedia('(display-mode: standalone)').matches,at:0,tried:false,
+  nat:()=>!FS.el()&&matchMedia('(display-mode: fullscreen)').matches,
+  get want(){try{return localStorage.getItem('mogg-pantalla')!='normal'}catch{return true}},set want(v){try{localStorage.setItem('mogg-pantalla',v?'completa':'normal')}catch{}},
+  async on(){const d=document.documentElement;try{await(d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen())}catch{}},
+  off(){try{const p=(document.exitFullscreen||document.webkitExitFullscreen).call(document);p?.catch?.(()=>{})}catch{}},
+  flip(){if(FS.nat()){toast('Presiona F11 para salir de pantalla completa');return}FS.tried=true;FS.want=!FS.el();FS.el()?FS.off():FS.on()},
+  draw(){const f=!!FS.el()||FS.nat(),b=$('fsB');b.hidden=$('fsS').hidden=!FS.ok;b.setAttribute('aria-label',f?'Salir de pantalla completa':'Pantalla completa');b.title=b.getAttribute('aria-label')+' (F11)';$('fsC').checked=FS.want;
+    b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#15131f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="${f?'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6':'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6'}"/></svg>`}};
+if(matchMedia('(pointer:coarse)').matches)$('fsT').hidden=true;
+FS.draw();
+document.addEventListener('click',e=>{if(FS.tried||!FS.ok)return;if(e.target.closest?.('#fsB,#fsS')){FS.tried=true;return}FS.tried=true;if(FS.want&&!FS.el()&&!FS.nat())FS.on()},true);
+$('fsB').onclick=()=>FS.flip();$('fsC').onchange=e=>{FS.tried=true;FS.want=e.target.checked;if(e.target.checked!=!!FS.el())e.target.checked?FS.on():FS.off()};
+addEventListener('keydown',e=>{if(e.key!='F11'||!FS.ok||FS.nat())return;e.preventDefault();if(!e.repeat&&Date.now()-FS.at>500)FS.flip()},true);
+for(const n of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{FS.at=Date.now();if(!FS.el()&&!document.hidden)FS.want=false;else if(FS.el())FS.want=true;FS.draw()});
+addEventListener('resize',()=>FS.draw());
+
 /* ---------- partida en la cuenta ---------- */
 const score=d=>(d?.meta?.asc||0)*1e7+(d?.slots||[d?.S]).reduce((a,x)=>a+(x?.taps||0),0);
 function adopt(d){if(spinning||sleeping||$('fight').classList.contains('on')||$('battle').classList.contains('on')||document.querySelector('dialog[open]'))return false;const id=document.querySelector('.screen.on').id;load(d);dirty=false;readyN=0;try{localStorage.setItem(skey(),JSON.stringify(store()))}catch{}
@@ -953,7 +1015,7 @@ async function api(path,body,o={}){let x;try{x=await fetch('/api/'+path,{method:
 const read=x=>{try{const d=JSON.parse(x);return d?.O?d:null}catch{return null}};
 const same=(a,b)=>a&&b&&a.type==b.type&&nkey(a.nm)==nkey(b.nm);
 // une dos copias: por personaje gana la que tiene mas avance y ninguno se pierde si hay espacio
-function blend(d){const l=(d.slots||[]).map(tidy);l.forEach((b,i)=>{if(!b)return;const j=slots.findIndex(a=>same(a,b));if(j>=0){if(b.taps>slots[j].taps)slots[j]=b;return}const k=!slots[i]?i:slots.indexOf(null);if(k>=0)slots[k]=b});uniq();meta.asc=Math.max(meta.asc,+d.meta?.asc||0);S=slots[cur]}
+function blend(d){const l=(d.slots||[]).map(tidy);l.forEach((b,i)=>{if(!b)return;const j=slots.findIndex(a=>same(a,b));if(j>=0){if(b.taps>slots[j].taps)slots[j]=b;return}const k=!slots[i]?i:slots.indexOf(null);if(k>=0)slots[k]=b});uniq();meta.asc=Math.max(meta.asc,+d.meta?.asc||0);if(Array.isArray(d.meta?.seen))meta.seen=[...new Set([...(meta.seen||[]),...d.meta.seen])];S=slots[cur]}
 const CL={set:async x=>{const u=AK;let j=x.json;for(let i=0;i<3;i++){let a;try{a=await api('partida',{save:j,rev},{keepalive:j.length<5e4})}catch(e){if(e.code==401&&AK==u){ME={cuentas:true};cloud=null;accBtn();toast('Tu sesión terminó. Entra de nuevo para guardar en tu cuenta.')}throw e}
   if(AK!=u)return;rev=a.rev;if(!a.conflict)return;
   // otro equipo guardo antes: se juntan las dos copias y se guarda de nuevo
