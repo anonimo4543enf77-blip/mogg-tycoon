@@ -669,10 +669,10 @@ function hurt(d){const [t,m,c,w]=HURT[d];S.f[d]=100;S.lock[d]=Date.now()+w*1e3;c
 const CPS=15;
 // tope de clicks por segundo y aviso si los clicks son demasiado parejos (autoclicker)
 const AC={t:[],gap:[],until:0,warn:0};
-function human(){const n=performance.now();if(n<AC.until){if(n-AC.warn>1500){AC.warn=n;toast('Autoclicker detectado: espera unos segundos.')}return false}
-  AC.t=AC.t.filter(t=>n-t<1000);if(AC.t.length>=CPS){if(n-AC.warn>1500){AC.warn=n;toast(`¡Más lento! Máximo ${CPS} clicks por segundo. Nada de autoclicker.`);snd(220,160,.12,'square',.15)}return false}
-  const l=AC.t[AC.t.length-1];AC.t.push(n);if(l!=null&&n-l<400){AC.gap.push(n-l);if(AC.gap.length>30)AC.gap.shift()}else AC.gap=[];
-  if(AC.gap.length>=30&&AC.t.some(t=>t%1)){const m=AC.gap.reduce((a,b)=>a+b)/30,v=Math.sqrt(AC.gap.reduce((a,b)=>a+(b-m)**2,0)/30);if(v<2.5){AC.gap=[];AC.t=[];AC.until=n+8000;AC.warn=n;toast('Autoclicker detectado: tus clicks no cuentan por 8 segundos.');snd(200,90,.4,'sawtooth',.2);return false}}
+function human(ev){const n=performance.now(),pt=ev?.pointerType||'key',ts=ev?.timeStamp||n;if(n<AC.until){if(n-AC.warn>1500){AC.warn=n;toast('Autoclicker detectado: espera unos segundos.')}return false}
+  AC.t=AC.t.filter(t=>n-t<1000);if(AC.t.length>=CPS){if(n-AC.warn>1500){AC.warn=n;toast(pt=='touch'||pt=='pen'?`¡Más lento! Máximo ${CPS} toques por segundo.`:`¡Más lento! Máximo ${CPS} clicks por segundo.`);snd(220,160,.12,'square',.15)}return false}
+  AC.t.push(n);if(pt=='touch'||pt=='pen'){AC.gap=[];AC.last=null;return true}const l=AC.last;AC.last=ts;AC.ts=AC.ts||[];if(l!=null&&ts-l<400&&ts>l){AC.gap.push(ts-l);AC.ts.push(ts);if(AC.gap.length>30){AC.gap.shift();AC.ts.shift()}}else{AC.gap=[];AC.ts=[]}
+  if(AC.gap.length>=30&&AC.ts.some(t=>t%1)){const m=AC.gap.reduce((a,b)=>a+b)/30,v=Math.sqrt(AC.gap.reduce((a,b)=>a+(b-m)**2,0)/30);if(v<1.5){AC.gap=[];AC.ts=[];AC.t=[];AC.until=n+8000;AC.warn=n;toast('Autoclicker detectado: tus clicks no cuentan por 8 segundos.');snd(200,90,.4,'sawtooth',.2);return false}}
   return true}
 let tt;function toast(m){const e=$('toast');e.textContent=m;e.style.visibility='visible';clearTimeout(tt);tt=setTimeout(()=>e.style.visibility='hidden',2800)}
 function progress(d,a){ // suma avance y paga dinero cada 25%
@@ -682,7 +682,7 @@ function progress(d,a){ // suma avance y paga dinero cada 25%
 }
 function tap(ev){
   if(!S||sleeping)return;const p=S.place;
-  if(p!='phone'&&!locked(p)&&!human())return;
+  if(p!='phone'&&!locked(p)&&!human(ev))return;
   if(p=='phone'){toast('Estás en el celular. Elige un lugar para seguir mejorando.');return}
   if(locked(p)){toast(`${HURT[p][0]}: espera ${Math.ceil((S.lock[p]-Date.now())/1e3)} s o cambia de actividad`);return}
   combo=Math.min(50,combo+1);comboAt=Date.now();
@@ -820,7 +820,7 @@ function startFight(o){F={r:1,ph:'cuenta',w:[0,0],p:0,q:0,until:Date.now()+3200,
   const fig=x=>`<svg viewBox="-150 0 300 440" preserveAspectRatio="xMidYMax meet">${figure(x.t,x.v)}</svg>`;$('fA').innerHTML=fig(F.me);$('fB').innerHTML=fig(F.op);
   $('fBars').style.display=F.mode=='appeal'?'none':'';set('fHint',matchMedia('(pointer:coarse)').matches?'¡Toca la pantalla lo más rápido que puedas!':'Haz click lo más rápido que puedas. También sirve la barra espaciadora.');drawFight()}
 $('arBg').innerHTML=`<rect width="800" height="500" fill="#8e1030"/><path d="M0,0H800V90H0Z" fill="#5c0a20"/>${Array.from({length:9},(_,i)=>`<path d="M${i*100-20},90h60v260h-60Z" fill="#a81a3e"/>`).join('')}<circle cx="400" cy="190" r="120" fill="#ffd338"/><path d="M0,350H800V500H0Z" fill="#3b1524"/><path d="M0,350H800" stroke="#15131f" stroke-width="8"/><ellipse cx="400" cy="440" rx="380" ry="46" fill="#5a2438"/>`;
-function hit(ev){if(!F||F.ph!='lucha'||ev&&ev.isTrusted===false&&!window.__t)return;if(!(ev&&ev.isTrusted===false&&window.__t)&&!human())return;const n=Date.now();F.hits=F.hits.filter(t=>n-t<1000);if(F.hits.length>=CPS)return;F.hits.push(n);
+function hit(ev){if(!F||F.ph!='lucha'||ev&&ev.isTrusted===false&&!window.__t)return;if(!human(ev))return;const n=Date.now();F.hits=F.hits.filter(t=>n-t<1000);if(F.hits.length>=CPS)return;F.hits.push(n);
   F.p=Math.min(100,F.p+gain(F.me.x));if(S){S.en=Math.max(5,S.en-.05);S.taps++}snd(170+F.p*3,90,.06,'square',.12);if(O.fx)$('fA').animate([{transform:'scale(1.06,.95) translateX(8px)'},{transform:'none'}],{duration:130});drawFight()}
 $('arena').addEventListener('pointerdown',e=>{if(!e.button)hit(e)});$('arena').addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!e.repeat)hit(e)}});
 function roundOver(){const a=F.p>=F.q?0:1;F.w[a]++;F.lastW=a;F.ph='pausa';F.until=Date.now()+2300;if(!a)win();else snd(300,80,.4,'sawtooth',.18)}
