@@ -4,6 +4,7 @@
 //   ANTHROPIC_API_KEY   opcional: si esta, una IA decide el modo appeal. Sin ella decide un jurado automatico
 //   IA_MODELO, IA_MAX_DIA   opcionales: modelo y maximo de veredictos de IA por dia
 //   DATABASE_URL        base de datos Postgres: activa las cuentas de jugador
+//   ADMIN_USUARIO       tu usuario del juego: solo esa cuenta puede abrir /admin
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 const { badName, niceName, nkey } = require('./nombres.js');
@@ -29,6 +30,7 @@ if (fs.existsSync(PUB)) for (const f of fs.readdirSync(PUB, { recursive: true })
 }
 if (!cache.has('/index.html') || !cache.has('/jugar.html')) console.error('Faltan archivos: no encuentro index.html o jugar.html');
 const HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'SAMEORIGIN' };
+const NOINDEX = { '/admin.html': 1 };
 // direccion real del visitante: el hosting la pone en estos encabezados
 const ipOf = req => String(req.headers['cf-connecting-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket.remoteAddress || '').trim().slice(0, 60);
 const server = http.createServer((req, res) => {
@@ -38,9 +40,9 @@ const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return end(405, 'No permitido');
   if (p === '/salud') return end(200, 'ok');
   if (p.startsWith('/descargar')) return end(302, '', { location: '/' });
-  if (p === '/') p = '/index.html'; else if (p === '/jugar') p = '/jugar.html';
+  if (p === '/') p = '/index.html'; else if (p === '/jugar') p = '/jugar.html'; else if (p === '/admin') p = '/admin.html';
   const f = cache.get(p); if (!f) return end(404, 'No encontrado');
-  const h = { ...HEAD, 'content-type': f.type, etag: f.tag, 'cache-control': p.endsWith('.html') ? 'no-cache' : 'public, max-age=86400', vary: 'accept-encoding' };
+  const h = { ...HEAD, ...(NOINDEX[p] ? { 'x-robots-tag': 'noindex' } : {}), 'content-type': f.type, etag: f.tag, 'cache-control': p.endsWith('.html') ? 'no-cache' : 'public, max-age=86400', vary: 'accept-encoding' };
   if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, h); return res.end(); }
   const z = f.zip && /\bgzip\b/.test(req.headers['accept-encoding'] || ''), body = z ? f.zip : f.body;
   if (z) h['content-encoding'] = 'gzip';

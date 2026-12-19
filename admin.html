@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mogg Tycoon · Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="/img/icono.png">
+<style>
+@font-face{font-family:"Bowlby One";src:url(/fuentes/bowlby.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:400;src:url(/fuentes/rubik-400.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:500;src:url(/fuentes/rubik-500.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:700;src:url(/fuentes/rubik-700.woff2) format("woff2")}
+:root{color-scheme:only light;--ink:#15131f;--blue:#2747f5;--deep:#1730b8;--sun:#ffd338;--red:#ff3b57;--soft:#e8ecff;--mute:#565470}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--blue);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;min-height:100vh}
+h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+header{color:#fff;padding:22px 20px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1200px;margin:0 auto}
+header h1{font-size:clamp(28px,5vw,44px);text-shadow:0 4px 0 var(--ink)}
+header span{background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:700}
+header a{margin-left:auto;color:#fff;font-weight:700}
+main{max-width:1200px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:18px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:16px 18px 18px}
+.card h2{font-size:22px;margin-bottom:10px}
+.sub{color:var(--mute);font-size:14px}
+input,select,textarea{font:500 16px Rubik,sans-serif;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;min-height:46px;width:100%;background:#fff}
+.btn{font:700 16px Rubik,sans-serif;min-height:46px;padding:8px 18px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);cursor:pointer;color:var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.hot{background:var(--sun)}.danger{background:var(--red);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#list{margin-top:12px;display:grid;gap:10px}
+.pl{border:3px solid var(--ink);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start}
+.pl.on{background:var(--soft)}
+.pl input{width:24px;height:24px;min-height:0;margin-top:3px;accent-color:var(--blue)}
+.pl b{font-size:17px}.pl .meta{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:700 13px Rubik,sans-serif;color:var(--ink);background:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sun)}.chip.e{background:#f3f3f7;color:#8a89a0;border-style:dashed;cursor:default}
+.pend{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.grid6 label,.tog{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:46px}
+.grid6 input,.tog input{width:22px;height:22px;min-height:0;accent-color:var(--blue)}
+.grid6 label:has(input:checked),.tog:has(input:checked){background:var(--sun)}
+.f{margin-top:14px}.f>b{display:block;margin-bottom:4px}
+#who{background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:700}
+#msg{min-height:24px;margin-top:12px;font-weight:700}
+#gate{max-width:560px;margin:40px auto;text-align:center}
+#gate p{margin:10px 0 16px}
+</style>
+</head>
+<body>
+<header><h1>Panel de admin</h1><span>Mogg Tycoon</span><a href="/jugar">Ir al juego</a></header>
+
+<div id="gate" class="card" hidden><h2>Solo para el admin</h2><p id="gateP">Revisando…</p><a class="btn hot" href="/jugar" style="display:inline-block;text-decoration:none">Ir al juego</a></div>
+
+<main id="app" hidden>
+  <section class="card">
+    <h2>Jugadores</h2>
+    <p class="sub">Solo aparecen los que tienen cuenta. Marca a quién le quieres dar algo.</p>
+    <div class="row" style="margin-top:10px"><input id="q" placeholder="Buscar por usuario" autocomplete="off" style="flex:1 1 200px"><button class="btn" id="qB">Buscar</button></div>
+    <div id="list"><p class="sub">Cargando…</p></div>
+  </section>
+
+  <section class="card" style="position:sticky;top:12px">
+    <h2>Regalo</h2>
+    <div id="who">Elige uno o más jugadores.</div>
+    <div class="f"><b>¿A qué personaje?</b><select id="nm"><option value="*">A todos sus personajes</option></select>
+      <p class="sub">Con un solo jugador marcado puedes elegir un personaje. También puedes tocar su nombre en la lista.</p></div>
+    <div class="f"><b>Subir al máximo</b>
+      <div class="grid6">
+        <label><input type="checkbox" value="bone">Cara</label><label><input type="checkbox" value="skin">Piel</label><label><input type="checkbox" value="hair">Pelo</label>
+        <label><input type="checkbox" value="food">Comida</label><label><input type="checkbox" value="gym">Gym</label><label><input type="checkbox" value="alt">Altura</label>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="all" type="button">Marcar todo</button><button class="btn" id="none" type="button">Quitar todo</button></div>
+      <p class="sub">Cada personaje llega al máximo de su arquetipo. Si queda todo al máximo, asciende.</p></div>
+    <div class="f"><b>Dinero</b><input id="cash" type="number" min="0" max="1000000000" step="100" placeholder="0"></div>
+    <div class="f"><b>Personaje nuevo</b><select id="tipo"><option value="">Ninguno</option><option value="chud">Chud</option><option value="normie">Normie</option><option value="pretty">Pretty Boy</option><option value="vampiro">Vampiro</option><option value="prince">Prince</option><option value="heroico">Heroico</option><option value="jock">Jock</option></select>
+      <p class="sub">Entra en un espacio libre. Si el jugador tiene los 5 llenos, no entra.</p></div>
+    <label class="tog f"><input type="checkbox" id="rest">Energía llena y sin cansancio</label>
+    <div class="f"><b>Mensaje (opcional)</b><input id="note" maxlength="120" placeholder="¡Felicidades por ganar el torneo!"></div>
+    <div class="row f"><button class="btn hot" id="send">Enviar regalo</button></div>
+    <p id="msg" aria-live="polite"></p>
+    <p class="sub">El regalo le llega al jugador la próxima vez que abra el juego con su cuenta, o en menos de un minuto si ya está jugando.</p>
+  </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N={chud:'Chud',normie:'Normie',pretty:'Pretty Boy',vampiro:'Vampiro',prince:'Prince',heroico:'Heroico',jock:'Jock','?':'?'};
+let L=[],pick=new Set(),pickNm='*';
+async function api(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',credentials:'same-origin',headers:b?{'content-type':'application/json'}:{},body:b?JSON.stringify(b):undefined});let j=null;try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j?.error||'Algo falló. Intenta de nuevo.'),{code:r.status});return j}
+async function boot(){try{await api('admin-yo');$('app').hidden=false;load()}catch(e){$('gate').hidden=false;$('gateP').textContent=e.code==404||e.code==401?'Esta página es solo para el admin. Entra al juego con tu cuenta de admin y vuelve aquí.':e.message}}
+async function load(){$('list').innerHTML='<p class="sub">Cargando…</p>';try{L=(await api('admin-jugadores?q='+encodeURIComponent($('q').value.trim()))).l;draw()}catch(e){$('list').innerHTML=`<p>${esc(e.message)}</p>`}}
+function draw(){
+  $('list').innerHTML=L.length?L.map(p=>`<div class="pl ${pick.has(p.u)?'on':''}"><input type="checkbox" data-u="${esc(p.u)}" ${pick.has(p.u)?'checked':''} aria-label="Elegir a ${esc(p.u)}">
+    <div><b>${esc(p.u)}</b><div class="meta">${p.w} ganadas, ${p.l} perdidas · desde ${new Date(p.creado).toLocaleDateString('es-CL')}</div>
+    <div class="chips">${p.pj.map(x=>x?`<button class="chip" data-u="${esc(p.u)}" data-nm="${esc(x.nm)}" aria-pressed="${pick.size==1&&pick.has(p.u)&&pickNm==x.nm}">${esc(x.nm||'Sin nombre')} · ${N[x.t]}</button>`:'<span class="chip e">Vacío</span>').join('')||'<span class="sub">Sin personajes todavía</span>'}</div></div>
+    <div style="text-align:right">${p.pend?`<span class="pend">${p.pend} sin entregar</span><br><button class="btn" style="margin-top:6px;min-height:36px;padding:2px 10px;font-size:13px" data-cancel="${esc(p.u)}">Cancelar</button>`:''}</div></div>`).join(''):'<p class="sub">No hay jugadores con ese usuario.</p>';
+  side()}
+function side(){const l=[...pick];$('who').textContent=l.length?(l.length==1?'Para: ':`Para ${l.length} jugadores: `)+l.join(', '):'Elige uno o más jugadores.';
+  const p=l.length==1&&L.find(x=>x.u==l[0]);if(!p)pickNm='*';
+  $('nm').innerHTML='<option value="*">A todos sus personajes</option>'+(p?p.pj.filter(x=>x&&x.nm).map(x=>`<option value="${esc(x.nm)}">${esc(x.nm)} (${N[x.t]})</option>`).join(''):'');$('nm').value=pickNm;if($('nm').value!==pickNm){pickNm='*';$('nm').value='*'}$('nm').disabled=!p}
+$('list').onclick=async e=>{const c=e.target.closest('input[data-u]'),ch=e.target.closest('.chip[data-nm]'),x=e.target.closest('[data-cancel]');
+  if(c){c.checked?pick.add(c.dataset.u):pick.delete(c.dataset.u);if(pick.size!=1)pickNm='*';draw()}
+  else if(ch){pick=new Set([ch.dataset.u]);pickNm=ch.dataset.nm||'*';draw()}
+  else if(x){x.disabled=true;try{await api('admin-cancelar',{u:x.dataset.cancel});load()}catch(er){say(er.message,1)}}};
+$('nm').onchange=()=>{pickNm=$('nm').value;draw()};
+$('qB').onclick=load;$('q').onkeydown=e=>{if(e.key=='Enter')load()};
+const boxes=()=>[...document.querySelectorAll('.grid6 input')];
+$('all').onclick=()=>boxes().forEach(b=>b.checked=true);$('none').onclick=()=>boxes().forEach(b=>b.checked=false);
+function say(t,bad){$('msg').textContent=t;$('msg').style.color=bad?'#c01433':'#1f7a3a'}
+$('send').onclick=async()=>{const u=[...pick];if(!u.length)return say('Primero marca al menos un jugador.',1);
+  const g={u,nm:u.length==1?pickNm:'*',max:boxes().filter(b=>b.checked).map(b=>b.value),dinero:+$('cash').value||0,tipo:$('tipo').value,descanso:$('rest').checked,msg:$('note').value.trim()};
+  if(!g.max.length&&!g.dinero&&!g.tipo&&!g.descanso)return say('El regalo está vacío: elige algo para dar.',1);
+  $('send').disabled=true;say('Enviando…');try{const r=await api('admin-regalo',g);say(`Listo: regalo enviado a ${r.n} ${r.n==1?'jugador':'jugadores'}.`);boxes().forEach(b=>b.checked=false);$('cash').value='';$('tipo').value='';$('rest').checked=false;$('note').value='';load()}catch(e){say(e.message,1)}$('send').disabled=false};
+boot();
+</script>
+</body>
+</html>

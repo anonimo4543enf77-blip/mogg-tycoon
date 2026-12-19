@@ -1,5 +1,6 @@
 // Cuentas de jugador: registro, sesion, partidas guardadas, nombres y record.
 // Necesita DATABASE_URL (Postgres). Sin ella el juego funciona igual, pero sin cuentas.
+// ADMIN_USUARIO: la unica cuenta que puede usar el panel /admin (regalos y mejoras para otros jugadores).
 const crypto = require('crypto');
 const { nkey, rude } = require('./nombres.js');
 const URL_DB = process.env.DATABASE_URL || '';
@@ -22,6 +23,7 @@ async function boot() {
     await q('create table if not exists sesiones(tok text primary key, jugador text not null references jugadores(id) on delete cascade, vence timestamptz not null)');
     await q('create table if not exists nombres(clave text primary key, jugador text not null references jugadores(id) on delete cascade)');
     await q('create index if not exists sesiones_j on sesiones(jugador)');
+    await q('create table if not exists regalos(id serial primary key, jugador text not null references jugadores(id) on delete cascade, datos text not null, creado timestamptz not null default now())');
     await q('delete from sesiones where vence < now()');
     names.clear(); for (const r of (await q('select clave, jugador from nombres')).rows) names.set(r.clave, r.jugador);
     ready = true; console.log('Cuentas activas');
@@ -62,7 +64,42 @@ const ukey = u => String(u).toLowerCase();
 function badUser(u) { if (typeof u !== 'string' || !/^[A-Za-z0-9_]{3,16}$/.test(u)) return 'El usuario lleva de 3 a 16 letras, números o guion bajo.'; if (rude(u)) return 'Elige otro usuario.'; return ''; }
 function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La contraseña necesita 8 caracteres o más.'; if (p.length > 100) return 'La contraseña es muy larga.'; if (ukey(p) === ukey(u) || /^(.)\1+$/.test(p) || /^(12345678|123456789|1234567890|password|contraseña|contrasena|qwertyui|qwerty123|abcd1234|moggtycoon)$/i.test(p)) return 'Esa contraseña es muy fácil de adivinar.'; return ''; }
 
+/* ---------- panel de admin: solo la cuenta de ADMIN_USUARIO ---------- */
+const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+async function admin(c) {
+  if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
+  const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
+  if (!r || r.clave !== ADMIN) throw new Fail(404, 'No encontrado');
+  limit('adm' + c.id, 240, 10);
+}
+function resumen(p) { // personajes guardados de un jugador, sin el resto de la partida
+  let d = null; try { d = JSON.parse(p); } catch {} const l = Array.isArray(d?.slots) ? d.slots : [];
+  return l.map(x => x && typeof x === 'object' ? { nm: String(x.nm || '').slice(0, 30), t: TIPOS.includes(x.type) ? x.type : '?', taps: +x.taps || 0, money: Math.round(+x.money || 0) } : null);
+}
+
 const API = {
+  async 'GET admin-yo'(c) { await admin(c); return { ok: true }; },
+  async 'GET admin-jugadores'(c) {
+    await admin(c); const t = String(new URL(c.req.url, 'http://x').searchParams.get('q') || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+    const r = (await q(`select usuario, partida, gana, pierde, creado, (select count(*) from regalos g where g.jugador=j.id)::int pend from jugadores j
+      where clave like $1 order by creado desc limit 60`, ['%' + t + '%'])).rows;
+    return { l: r.map(x => ({ u: x.usuario, w: x.gana, l: x.pierde, creado: x.creado, pend: x.pend, pj: resumen(x.partida) })) };
+  },
+  async 'POST admin-regalo'(c) {
+    await admin(c); const b = c.b, us = Array.isArray(b.u) ? b.u : [b.u];
+    if (!us.length || us.length > 100 || us.some(u => typeof u !== 'string' || u.length > 16)) throw new Fail(400, 'Elige a quién darle el regalo.');
+    const g = { nm: typeof b.nm === 'string' ? b.nm.slice(0, 30) : '*', max: (Array.isArray(b.max) ? b.max : []).filter(a => AREAS.includes(a)),
+      dinero: Math.max(0, Math.min(1e9, Math.round(+b.dinero || 0))), tipo: TIPOS.includes(b.tipo) ? b.tipo : '', descanso: !!b.descanso, msg: String(b.msg || '').slice(0, 120) };
+    if (!g.max.length && !g.dinero && !g.tipo && !g.descanso) throw new Fail(400, 'El regalo está vacío: elige algo para dar.');
+    const ids = (await q('select id from jugadores where clave = any($1)', [us.map(ukey)])).rows.map(x => x.id);
+    if (!ids.length) throw new Fail(404, 'No encontré a esos jugadores.');
+    for (const id of ids) await q('insert into regalos(jugador, datos) values($1,$2)', [id, JSON.stringify(g)]);
+    return { n: ids.length };
+  },
+  async 'POST admin-cancelar'(c) { await admin(c); const u = c.b.u; if (typeof u !== 'string') throw new Fail(400, 'Falta el jugador.'); const r = await q('delete from regalos where jugador=(select id from jugadores where clave=$1)', [ukey(u)]); return { n: r.rowCount }; },
+  async 'GET regalos'(c) { if (!c.id) return { l: [] }; return { l: (await q('select id, datos from regalos where jugador=$1 order by id limit 20', [c.id])).rows.map(x => ({ id: x.id, ...JSON.parse(x.datos) })) }; },
+  async 'POST regalos-ok'(c) { if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); const l = (Array.isArray(c.b.ids) ? c.b.ids : []).filter(Number.isInteger).slice(0, 20); if (l.length) await q('delete from regalos where jugador=$1 and id = any($2)', [c.id, l]); return {}; },
   async 'GET yo'(c) { const r = c.id && (await q('select usuario, partida, rev, gana, pierde from jugadores where id=$1', [c.id])).rows[0]; return r ? { cuentas: true, u: r.usuario, rev: r.rev, w: r.gana, l: r.pierde, save: c.rev === r.rev ? undefined : r.partida } : { cuentas: true }; },
   async 'POST registro'(c) {
     const { u, p } = c.b, e = badUser(u) || badPass(p, u); if (e) throw new Fail(400, e); limit('reg' + c.ip, 6, 60);
