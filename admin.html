@@ -76,7 +76,7 @@ input,select,textarea{font:500 16px Rubik,sans-serif;border:3px solid var(--ink)
       <div class="row" style="margin-top:8px"><button class="btn" id="all" type="button">Marcar todo</button><button class="btn" id="none" type="button">Quitar todo</button></div>
       <p class="sub">Cada personaje llega al máximo de su arquetipo. Si queda todo al máximo, asciende.</p></div>
     <div class="f"><b>Dinero</b><input id="cash" type="number" min="0" max="1000000000" step="100" placeholder="0"></div>
-    <div class="f"><b>Personaje nuevo</b><select id="tipo"><option value="">Ninguno</option><option value="chud">Chud</option><option value="normie">Normie</option><option value="pretty">Pretty Boy</option><option value="vampiro">Vampiro</option><option value="prince">Prince</option><option value="heroico">Heroico</option><option value="jock">Jock</option><option value="ogro">Ogro</option><option value="bully">Bully</option><option value="wolf">Wolf Man</option><option value="zombie">Zombie</option><option value="badboy">Bad Boy (mítico)</option></select>
+    <div class="f"><b>Personaje nuevo</b><select id="tipo"><option value="">Ninguno</option><option value="chud">Chud</option><option value="normie">Normie</option><option value="pretty">Pretty Boy</option><option value="vampiro">Vampiro</option><option value="prince">Prince</option><option value="heroico">Heroico</option><option value="jock">Jock</option><option value="ogro">Ogro</option><option value="bully">Bully</option><option value="wolf">Wolf Man</option><option value="zombie">Zombie</option><option value="surf">Surfista</option><option value="ultra">Ultra Masculino</option><option value="adonis">El Adonis</option><option value="olimp">El Olímpico</option><option value="badboy">Bad Boy (mítico)</option></select>
       <p class="sub">Entra en un espacio libre. Si el jugador tiene los 5 llenos, no entra.</p></div>
     <label class="tog f"><input type="checkbox" id="rest">Energía llena y sin cansancio</label>
     <div class="f"><b>Mensaje (opcional)</b><input id="note" maxlength="120" placeholder="¡Felicidades por ganar el torneo!"></div>
@@ -88,7 +88,7 @@ input,select,textarea{font:500 16px Rubik,sans-serif;border:3px solid var(--ink)
 
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const N={chud:'Chud',normie:'Normie',pretty:'Pretty Boy',vampiro:'Vampiro',prince:'Prince',heroico:'Heroico',jock:'Jock',ogro:'Ogro',bully:'Bully',wolf:'Wolf Man',zombie:'Zombie',badboy:'Bad Boy','?':'?'};
+const N={chud:'Chud',normie:'Normie',pretty:'Pretty Boy',vampiro:'Vampiro',prince:'Prince',heroico:'Heroico',jock:'Jock',ogro:'Ogro',bully:'Bully',wolf:'Wolf Man',zombie:'Zombie',badboy:'Bad Boy',surf:'Surfista',ultra:'Ultra Masculino',adonis:'El Adonis',olimp:'El Olímpico','?':'?'};
 let L=[],pick=new Set(),pickNm='*';
 async function api(p,b){const r=await fetch('/api/'+p,{method:b?'POST':'GET',credentials:'same-origin',headers:b?{'content-type':'application/json'}:{},body:b?JSON.stringify(b):undefined});let j=null;try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j?.error||'Algo falló. Intenta de nuevo.'),{code:r.status});return j}
 async function boot(){try{await api('admin-yo');$('app').hidden=false;load()}catch(e){$('gate').hidden=false;$('gateP').textContent=e.code==404||e.code==401?'Esta página es solo para el admin. Entra al juego con tu cuenta de admin y vuelve aquí.':e.message}}

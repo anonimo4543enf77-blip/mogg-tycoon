@@ -90,7 +90,7 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 </style>
 <section id="arquetipos"><div class="in">
   <h2>Gira la ruleta y que sea lo que toque</h2>
-  <p class="lead">Doce arquetipos con límites distintos. Mientras más raro, más lejos llega.</p>
+  <p class="lead">Dieciséis arquetipos con límites distintos. Mientras más raro, más lejos llega.</p>
   <div class="kinds" id="kinds"></div>
 </div></section>
 
@@ -148,17 +148,21 @@ footer{background:var(--ink);color:#d9d8e6;font-size:15px}footer .in{padding-blo
 <script>
 {
 const K=[
-['chud','Chud','Común','33,8 %','#d9dbe6','Termina en MTN, pero nadie le gana en skincare: llega hasta la tretinoína.'],
-['normie','Normie','Poco común','20,3 %','#8fd6a3','Equilibrado en todo. Llega a HTN con un buen mod cut.'],
-['ogro','Ogro','Poco común','10,0 %','#8fd6a3','Enorme y robusto. No hace bonesmaxxing, pero termina gigante.'],
-['pretty','Pretty Boy','Poco común','9,0 %','#8fd6a3','Pómulos, ojos azules y la piel más limpia desde el primer día.'],
+['chud','Chud','Común','20,5 %','#d9dbe6','Termina en MTN, pero nadie le gana en skincare: llega hasta la tretinoína.'],
+['normie','Normie','Poco común','12,5 %','#8fd6a3','Equilibrado en todo. Llega a HTN con un buen mod cut.'],
+['pretty','Pretty Boy','Poco común','5,6 %','#8fd6a3','Pómulos, ojos azules y la piel más limpia desde el primer día.'],
+['ogro','Ogro','Raro','10,0 %','#7fb8ff','Enorme y robusto. No hace bonesmaxxing, pero termina gigante.'],
+['ultra','Ultra Masculino','Raro','8,5 %','#7fb8ff','Mandíbula enorme, barba de tres días y un gym que le teme.'],
+['surf','Surfista','Raro','8,3 %','#7fb8ff','Se broncea con sal de mar y sol, y termina rubio de pelo largo.'],
+['adonis','El Adonis','Raro','7,3 %','#7fb8ff','Rostro simétrico y atractivo universal. Bueno en todo.'],
+['olimp','El Olímpico','Muy raro','6,3 %','#5fd3c9','Hombros anchos, rizos, laurel y toga: un héroe mitológico.'],
 ['bully','Bully','Épico','5,2 %','#d58cf0','El chico malo: piel casi perfecta, gym fácil y mullet con textura.'],
-['vampiro','Vampiro','Épico','5,4 %','#d58cf0','Piel perfecta y nunca se desmaya, pero solo va al gym de noche.'],
-['prince','Prince','Épico','4,5 %','#d58cf0','Parte con $1.000. Crecer y entrenar le cuesta el doble.'],
-['heroico','Heroico','Épico','3,2 %','#d58cf0','Ojos brillantes, espalda ancha y porte de protagonista.'],
-['wolf','Wolf Man','Legendario','4,0 %','#ffb52e','Ojos amarillos y colmillos. De noche rinde 50% más.'],
+['vampiro','Vampiro','Épico','3,4 %','#d58cf0','Piel perfecta y nunca se desmaya, pero solo va al gym de noche.'],
+['prince','Prince','Épico','2,8 %','#d58cf0','Parte con $1.000. Crecer y entrenar le cuesta el doble.'],
+['heroico','Heroico','Épico','2,0 %','#d58cf0','Ojos brillantes, espalda ancha y porte de protagonista.'],
+['wolf','Wolf Man','Legendario','3,1 %','#ffb52e','Ojos amarillos y colmillos. De noche rinde 50% más.'],
 ['zombie','Zombie','Legendario','2,3 %','#ffb52e','Piel perfecta, Martillo XL y come literalmente lo que sea.'],
-['jock','Jock','Legendario','1,4 %','#ffb52e','Llega a Chad, pero es el que más se lesiona.'],
+['jock','Jock','Legendario','1,2 %','#ffb52e','Llega a Chad, pero es el que más se lesiona.'],
 ['badboy','Bad Boy','Mítico','1,0 %','#ff5ad1','El más raro de todos y el único que llega a Adamlite.']];
 const R=document.getElementById('rank'),say=t=>{const p=document.createElement('p');p.textContent=t;R.replaceChildren(p)};
 fetch('/api/ranking').then(x=>x.ok?x.json():Promise.reject()).then(d=>{const l=(d.l||[]).slice(0,5);if(!l.length)return say('Todavía nadie ha ganado online. El primer lugar está libre.');
