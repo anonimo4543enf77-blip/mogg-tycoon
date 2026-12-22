@@ -23,6 +23,12 @@ async function boot() {
     await q('create table if not exists sesiones(tok text primary key, jugador text not null references jugadores(id) on delete cascade, vence timestamptz not null)');
     await q('create table if not exists nombres(clave text primary key, jugador text not null references jugadores(id) on delete cascade)');
     await q('create index if not exists sesiones_j on sesiones(jugador)');
+    await q('create table if not exists seguidores(seguidor text not null references jugadores(id) on delete cascade, seguido text not null references jugadores(id) on delete cascade, creado timestamptz not null default now(), primary key(seguidor, seguido))');
+    await q('create index if not exists seguidores_b on seguidores(seguido)');
+    await q('create table if not exists fotos(id serial primary key, jugador text not null references jugadores(id) on delete cascade, datos text not null, texto text not null default \'\', creado timestamptz not null default now())');
+    await q('create index if not exists fotos_j on fotos(jugador, creado desc)');
+    await q('create table if not exists likes(foto int not null references fotos(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, primary key(foto, jugador))');
+    await q('alter table jugadores add column if not exists premio date');
     await q('create table if not exists regalos(id serial primary key, jugador text not null references jugadores(id) on delete cascade, datos text not null, creado timestamptz not null default now())');
     await q('delete from sesiones where vence < now()');
     names.clear(); for (const r of (await q('select clave, jugador from nombres')).rows) names.set(r.clave, r.jugador);
@@ -78,7 +84,79 @@ function resumen(p) { // personajes guardados de un jugador, sin el resto de la 
   return l.map(x => x && typeof x === 'object' ? { nm: String(x.nm || '').slice(0, 30), t: TIPOS.includes(x.type) ? x.type : '?', taps: +x.taps || 0, money: Math.round(+x.money || 0) } : null);
 }
 
+/* ---------- Moggram: la red social del juego ---------- */
+const TOP_PREMIO = 500, FILTROS = ['sol', 'rosa', 'menta', 'noche', 'oro'];
+const nro = (x, a, b) => typeof x === 'number' && isFinite(x) ? Math.round(Math.max(a, Math.min(b, x)) * 1000) / 1000 : a;
+const palabra = x => typeof x === 'string' && /^[a-zA-Z]{1,12}$/.test(x) ? x : '';
+function foto(p) { // solo numeros y palabras cortas: el juego dibuja la foto con esto
+  p = p && typeof p === 'object' ? p : {};
+  if (!TIPOS.includes(p.t)) throw new Fail(400, 'Esa foto no se puede subir.');
+  const n = String(p.n || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 30);
+  return { n, t: p.t, x: nro(p.x, 0, 100), s: nro(p.s, 0, 1), k: nro(p.k, 0, 1), b: nro(p.b, 0, 1.3), h: nro(p.h, 0, 1), o: nro(p.o, 0, 1), cm: nro(p.cm, 140, 210), hr: palabra(p.hr), bd: palabra(p.bd), pf: nro(p.pf, 0, 4) | 0, f: FILTROS.includes(p.f) ? p.f : 'sol' };
+}
+const texto = x => String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+const segs = 'select count(*)::int from seguidores where seguido=';
+async function esAdmin(c) { if (!ADMIN || !c.id) return false; const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0]; return !!r && r.clave === ADMIN; }
+async function posts(c, where, args) {
+  const r = (await q(`select f.id, f.datos, f.texto, f.creado, j.usuario u, j.id jid, (select count(*)::int from likes l where l.foto=f.id) lk,
+    exists(select 1 from likes l where l.foto=f.id and l.jugador=$1) yo, exists(select 1 from seguidores s where s.seguidor=$1 and s.seguido=j.id) sigo
+    from fotos f join jugadores j on j.id=f.jugador ${where} order by f.creado desc limit 40`, [c.id || '', ...args])).rows;
+  return r.map(x => ({ id: x.id, p: JSON.parse(x.datos), txt: x.texto, at: x.creado, u: x.u, lk: x.lk, yo: x.yo, sigo: x.sigo, mia: x.jid === c.id }));
+}
+let topRed = { at: 0, l: [] };
+async function top() {
+  if (Date.now() - topRed.at > 20000) topRed = { at: Date.now(), l: (await q(`select j.id, j.usuario u, count(s.seguidor)::int n from jugadores j join seguidores s on s.seguido=j.id
+    group by j.id order by n desc, min(s.creado) asc limit 10`)).rows };
+  return topRed.l;
+}
+// el top 1 de seguidores recibe $500 en todos sus personajes, una vez al dia
+async function premio(c) {
+  const t = (await top())[0]; if (!t || t.id !== c.id) return;
+  const r = await q('update jugadores set premio=current_date where id=$1 and (premio is null or premio < current_date)', [c.id]);
+  if (r.rowCount) await q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: TOP_PREMIO, tipo: '', descanso: false, msg: 'Premio diario por ser el top 1 de Moggram' })]);
+}
+const red = c => { if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para usar Moggram.'); };
+
 const API = {
+  async 'GET red-feed'(c) {
+    const ver = new URL(c.req.url, 'http://x').searchParams.get('ver');
+    const l = ver === 'siguiendo' ? await posts(c, 'where f.jugador in (select seguido from seguidores where seguidor=$1)', []) : await posts(c, '', []);
+    return { l, adm: await esAdmin(c) };
+  },
+  async 'GET red-perfil'(c) {
+    const u = ukey(new URL(c.req.url, 'http://x').searchParams.get('u') || '');
+    const j = (await q('select id, usuario, creado from jugadores where clave=$1', [u])).rows[0]; if (!j) throw new Fail(404, 'Ese jugador no existe.');
+    const [a, b] = await Promise.all([q(segs + '$1', [j.id]), q('select count(*)::int from seguidores where seguidor=$1', [j.id])]);
+    return { u: j.usuario, yo: j.id === c.id, seg: a.rows[0].count, sig: b.rows[0].count, sigo: !!c.id && (await q('select 1 from seguidores where seguidor=$1 and seguido=$2', [c.id, j.id])).rowCount > 0,
+      top: (await top()).findIndex(x => x.id === j.id) + 1, l: await posts(c, 'where f.jugador=$2', [j.id]), adm: await esAdmin(c) };
+  },
+  async 'GET red-top'(c) { const l = await top(); return { l: l.map(x => ({ u: x.u, n: x.n, yo: x.id === c.id })), premio: TOP_PREMIO }; },
+  async 'POST red-foto'(c) {
+    red(c); try { limit('foto1' + c.id, 1, .25); } catch { throw new Fail(429, 'Espera unos segundos antes de subir otra foto.'); } try { limit('foto' + c.id, 30, 24 * 60); } catch { throw new Fail(429, 'Ya subiste muchas fotos hoy. Vuelve mañana.'); }
+    const p = foto(c.b.p), t = texto(c.b.txt);
+    const r = await q('insert into fotos(jugador, datos, texto) values($1,$2,$3) returning id', [c.id, JSON.stringify(p), t]);
+    await q('delete from fotos where jugador=$1 and id not in (select id from fotos where jugador=$1 order by creado desc limit 60)', [c.id]);
+    return { id: r.rows[0].id };
+  },
+  async 'POST red-borrar'(c) {
+    red(c); const id = c.b.id; if (!Number.isInteger(id)) throw new Fail(400, 'Falta la foto.');
+    const r = await esAdmin(c) ? await q('delete from fotos where id=$1', [id]) : await q('delete from fotos where id=$1 and jugador=$2', [id, c.id]);
+    if (!r.rowCount) throw new Fail(404, 'Esa foto ya no está.'); return {};
+  },
+  async 'POST red-like'(c) {
+    red(c); limit('like' + c.id, 120, 1); const id = c.b.id; if (!Number.isInteger(id)) throw new Fail(400, 'Falta la foto.');
+    const d = await q('delete from likes where foto=$1 and jugador=$2', [id, c.id]);
+    if (!d.rowCount) { const f = await q('select 1 from fotos where id=$1', [id]); if (!f.rowCount) throw new Fail(404, 'Esa foto ya no está.'); await q('insert into likes(foto, jugador) values($1,$2) on conflict do nothing', [id, c.id]); }
+    return { yo: !d.rowCount, lk: (await q('select count(*)::int n from likes where foto=$1', [id])).rows[0].n };
+  },
+  async 'POST red-seguir'(c) {
+    red(c); limit('seg' + c.id, 60, 1); const u = typeof c.b.u === 'string' ? ukey(c.b.u) : '';
+    const j = (await q('select id from jugadores where clave=$1', [u])).rows[0]; if (!j) throw new Fail(404, 'Ese jugador no existe.');
+    if (j.id === c.id) throw new Fail(400, 'No te puedes seguir a ti mismo.');
+    const d = await q('delete from seguidores where seguidor=$1 and seguido=$2', [c.id, j.id]);
+    if (!d.rowCount) await q('insert into seguidores(seguidor, seguido) values($1,$2) on conflict do nothing', [c.id, j.id]);
+    topRed.at = 0; return { sigo: !d.rowCount, seg: (await q(segs + '$1', [j.id])).rows[0].count };
+  },
   async 'GET admin-yo'(c) { await admin(c); return { ok: true }; },
   async 'GET admin-jugadores'(c) {
     await admin(c); const t = String(new URL(c.req.url, 'http://x').searchParams.get('q') || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
@@ -98,7 +176,7 @@ const API = {
     return { n: ids.length };
   },
   async 'POST admin-cancelar'(c) { await admin(c); const u = c.b.u; if (typeof u !== 'string') throw new Fail(400, 'Falta el jugador.'); const r = await q('delete from regalos where jugador=(select id from jugadores where clave=$1)', [ukey(u)]); return { n: r.rowCount }; },
-  async 'GET regalos'(c) { if (!c.id) return { l: [] }; return { l: (await q('select id, datos from regalos where jugador=$1 order by id limit 20', [c.id])).rows.map(x => ({ id: x.id, ...JSON.parse(x.datos) })) }; },
+  async 'GET regalos'(c) { if (!c.id) return { l: [] }; try { await premio(c); } catch (e) { console.error('Premio Moggram:', e.message); } return { l: (await q('select id, datos from regalos where jugador=$1 order by id limit 20', [c.id])).rows.map(x => ({ id: x.id, ...JSON.parse(x.datos) })) }; },
   async 'POST regalos-ok'(c) { if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); const l = (Array.isArray(c.b.ids) ? c.b.ids : []).filter(Number.isInteger).slice(0, 20); if (l.length) await q('delete from regalos where jugador=$1 and id = any($2)', [c.id, l]); return {}; },
   async 'GET yo'(c) { const r = c.id && (await q('select usuario, partida, rev, gana, pierde from jugadores where id=$1', [c.id])).rows[0]; return r ? { cuentas: true, u: r.usuario, rev: r.rev, w: r.gana, l: r.pierde, save: c.rev === r.rev ? undefined : r.partida } : { cuentas: true }; },
   async 'POST registro'(c) {
