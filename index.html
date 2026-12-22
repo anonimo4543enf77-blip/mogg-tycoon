@@ -53,7 +53,7 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
   <h1>Mogg Tycoon</h1>
   <p>Empiezas horrible. Click a click, asciendes.</p>
   <div class="cta"><a class="btn sun" href="/jugar">Jugar gratis</a><a class="btn" href="/jugar#cuenta">Crear cuenta</a></div>
-  <picture><source media="(max-width:640px)" srcset="/img/todos-movil.svg" width="760" height="544"><img src="/img/todos.svg" width="1440" height="440" alt="Los siete personajes del juego, de un chud recién creado a un jock al máximo"></picture>
+  <picture><source media="(max-width:640px)" srcset="/img/todos-movil.svg" width="760" height="544"><img src="/img/todos.svg" width="1440" height="440" alt="Los personajes del juego, de un chud recién creado a un jock al máximo"></picture>
 </header>
 
 <style>
@@ -90,7 +90,7 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 </style>
 <section id="arquetipos"><div class="in">
   <h2>Gira la ruleta y que sea lo que toque</h2>
-  <p class="lead">Siete arquetipos con límites distintos. Mientras más raro, más lejos llega.</p>
+  <p class="lead">Doce arquetipos con límites distintos. Mientras más raro, más lejos llega.</p>
   <div class="kinds" id="kinds"></div>
 </div></section>
 
@@ -148,13 +148,18 @@ footer{background:var(--ink);color:#d9d8e6;font-size:15px}footer .in{padding-blo
 <script>
 {
 const K=[
-['chud','Chud','Común','43,6 %','#d9dbe6','Termina en MTN, pero nadie le gana en skincare: llega hasta la tretinoína.'],
-['normie','Normie','Poco común','26,2 %','#8fd6a3','Equilibrado en todo. Llega a HTN con un buen mod cut.'],
-['pretty','Pretty Boy','Poco común','11,6 %','#8fd6a3','Pómulos, ojos azules y la piel más limpia desde el primer día.'],
-['vampiro','Vampiro','Épico','7,0 %','#d58cf0','Piel perfecta y nunca se desmaya, pero solo va al gym de noche.'],
-['prince','Prince','Épico','5,8 %','#d58cf0','Parte con $1.000. Crecer y entrenar le cuesta el doble.'],
-['heroico','Heroico','Épico','4,1 %','#d58cf0','Ojos brillantes, espalda ancha y porte de protagonista.'],
-['jock','Jock','Legendario','1,7 %','#ffb52e','El único que llega a Chad. También el que más se lesiona.']];
+['chud','Chud','Común','33,8 %','#d9dbe6','Termina en MTN, pero nadie le gana en skincare: llega hasta la tretinoína.'],
+['normie','Normie','Poco común','20,3 %','#8fd6a3','Equilibrado en todo. Llega a HTN con un buen mod cut.'],
+['ogro','Ogro','Poco común','10,0 %','#8fd6a3','Enorme y robusto. No hace bonesmaxxing, pero termina gigante.'],
+['pretty','Pretty Boy','Poco común','9,0 %','#8fd6a3','Pómulos, ojos azules y la piel más limpia desde el primer día.'],
+['bully','Bully','Épico','5,2 %','#d58cf0','El chico malo: piel casi perfecta, gym fácil y mullet con textura.'],
+['vampiro','Vampiro','Épico','5,4 %','#d58cf0','Piel perfecta y nunca se desmaya, pero solo va al gym de noche.'],
+['prince','Prince','Épico','4,5 %','#d58cf0','Parte con $1.000. Crecer y entrenar le cuesta el doble.'],
+['heroico','Heroico','Épico','3,2 %','#d58cf0','Ojos brillantes, espalda ancha y porte de protagonista.'],
+['wolf','Wolf Man','Legendario','4,0 %','#ffb52e','Ojos amarillos y colmillos. De noche rinde 50% más.'],
+['zombie','Zombie','Legendario','2,3 %','#ffb52e','Piel perfecta, Martillo XL y come literalmente lo que sea.'],
+['jock','Jock','Legendario','1,4 %','#ffb52e','Llega a Chad, pero es el que más se lesiona.'],
+['badboy','Bad Boy','Mítico','1,0 %','#ff5ad1','El más raro de todos y el único que llega a Adamlite.']];
 const R=document.getElementById('rank'),say=t=>{const p=document.createElement('p');p.textContent=t;R.replaceChildren(p)};
 fetch('/api/ranking').then(x=>x.ok?x.json():Promise.reject()).then(d=>{const l=(d.l||[]).slice(0,5);if(!l.length)return say('Todavía nadie ha ganado online. El primer lugar está libre.');
   R.replaceChildren(...l.map((x,i)=>{const e=document.createElement('div');e.className='rk';for(const [t,v] of [['b',i+1],['b',x.u],['span',x.w==1?'1 victoria':x.w+' victorias']]){const c=document.createElement(t);c.textContent=v;e.append(c)}return e}))}).catch(()=>say('El ranking no está disponible ahora.'));

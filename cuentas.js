@@ -72,7 +72,7 @@ function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La c
 
 /* ---------- panel de admin: solo la cuenta de ADMIN_USUARIO ---------- */
 const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
-const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
 async function admin(c) {
   if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
   const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
@@ -85,14 +85,14 @@ function resumen(p) { // personajes guardados de un jugador, sin el resto de la 
 }
 
 /* ---------- Moggram: la red social del juego ---------- */
-const TOP_PREMIO = 500, FILTROS = ['sol', 'rosa', 'menta', 'noche', 'oro'];
+const TOP_PREMIO = 500, FILTROS = ['sol', 'rosa', 'menta', 'noche', 'oro'], POSES = ['selfie', 'cuerpo', 'flex', 'jarra', 'saludo'];
 const nro = (x, a, b) => typeof x === 'number' && isFinite(x) ? Math.round(Math.max(a, Math.min(b, x)) * 1000) / 1000 : a;
 const palabra = x => typeof x === 'string' && /^[a-zA-Z]{1,12}$/.test(x) ? x : '';
 function foto(p) { // solo numeros y palabras cortas: el juego dibuja la foto con esto
   p = p && typeof p === 'object' ? p : {};
   if (!TIPOS.includes(p.t)) throw new Fail(400, 'Esa foto no se puede subir.');
   const n = String(p.n || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 30);
-  return { n, t: p.t, x: nro(p.x, 0, 100), s: nro(p.s, 0, 1), k: nro(p.k, 0, 1), b: nro(p.b, 0, 1.3), h: nro(p.h, 0, 1), o: nro(p.o, 0, 1), cm: nro(p.cm, 140, 210), hr: palabra(p.hr), bd: palabra(p.bd), pf: nro(p.pf, 0, 4) | 0, f: FILTROS.includes(p.f) ? p.f : 'sol' };
+  return { n, t: p.t, x: nro(p.x, 0, 100), s: nro(p.s, 0, 1), k: nro(p.k, 0, 1), b: nro(p.b, 0, 1.3), h: nro(p.h, 0, 1), o: nro(p.o, 0, 1), cm: nro(p.cm, 140, 210), hr: palabra(p.hr), bd: palabra(p.bd), pf: nro(p.pf, 0, 4) | 0, f: FILTROS.includes(p.f) ? p.f : 'sol', po: POSES.includes(p.po) ? p.po : 'selfie' };
 }
 const texto = x => String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
 const segs = 'select count(*)::int from seguidores where seguido=';
