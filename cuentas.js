@@ -80,7 +80,7 @@ function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La c
 const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
 // personaje exclusivo: solo esta cuenta puede tenerlo
 const EXCL = { tipo: 'nelson', clave: 'nelsoooonx' };
-const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
 async function admin(c) {
   if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
   const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
@@ -100,7 +100,7 @@ function foto(p) { // solo numeros y palabras cortas: el juego dibuja la foto co
   p = p && typeof p === 'object' ? p : {};
   if (!TIPOS_FOTO.includes(p.t)) throw new Fail(400, 'Esa foto no se puede subir.');
   const n = String(p.n || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 30);
-  return { n, t: p.t, x: nro(p.x, 0, 100), s: nro(p.s, 0, 1), k: nro(p.k, 0, 1), b: nro(p.b, 0, 1.3), h: nro(p.h, 0, 1), o: nro(p.o, 0, 1), cm: nro(p.cm, 140, 210), hr: palabra(p.hr), bd: palabra(p.bd), pf: nro(p.pf, 0, 4) | 0, f: FILTROS.includes(p.f) ? p.f : 'sol', po: POSES.includes(p.po) ? p.po : 'selfie' };
+  return { n, t: p.t, x: nro(p.x, 0, 100), s: nro(p.s, 0, 1), k: nro(p.k, 0, 1), b: nro(p.b, 0, 1.3), h: nro(p.h, 0, 1), o: nro(p.o, 0, 1), cm: nro(p.cm, 140, 210), hr: palabra(p.hr), bd: palabra(p.bd), pf: nro(p.pf, 0, 6) | 0, ro: nro(p.ro, 0, 2) | 0, f: FILTROS.includes(p.f) ? p.f : 'sol', po: POSES.includes(p.po) ? p.po : 'selfie' };
 }
 const texto = (x, n = 80) => String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const segs = 'select count(*)::int from seguidores where seguido=';
@@ -253,12 +253,11 @@ const API = {
   },
   async 'POST admin-cancelar'(c) { await admin(c); const u = c.b.u; if (typeof u !== 'string') throw new Fail(400, 'Falta el jugador.'); const r = await q('delete from regalos where jugador=(select id from jugadores where clave=$1)', [ukey(u)]); return { n: r.rowCount }; },
   async 'GET regalos'(c) { if (!c.id) return { l: [] };
-    try { // el exclusivo llega una sola vez a su dueño
-      const j = (await q('select clave, compras from jugadores where id=$1', [c.id])).rows[0];
-      if (j?.clave === EXCL.clave && !j.compras.includes('"exclusivo"')) {
-        let l = []; try { l = JSON.parse(j.compras); } catch {}
-        const u = await q('update jugadores set compras=$2 where id=$1 and compras=$3', [c.id, JSON.stringify([...l, 'exclusivo']), j.compras]);
-        if (u.rowCount) await q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: 0, tipo: EXCL.tipo, descanso: false, msg: 'Personaje exclusivo: solo tú lo tienes en todo el juego' })]);
+    try { // el exclusivo le llega a su dueño mientras no lo tenga guardado (si una version vieja del juego lo descarto, se reenvia)
+      const j = (await q('select clave, partida, compras from jugadores where id=$1', [c.id])).rows[0];
+      if (j?.clave === EXCL.clave && !String(j.partida || '').includes('"type":"' + EXCL.tipo + '"')) {
+        const pend = (await q("select 1 from regalos where jugador=$1 and datos like $2", [c.id, '%"tipo":"' + EXCL.tipo + '"%'])).rowCount;
+        if (!pend) await q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: 0, tipo: EXCL.tipo, descanso: false, msg: 'Personaje exclusivo: solo tú lo tienes en todo el juego' })]);
       }
     } catch (e) { console.error('Exclusivo:', e.message); } try { await premio(c); } catch (e) { console.error('Premio Moggram:', e.message); } return { l: (await q('select id, datos from regalos where jugador=$1 order by id limit 20', [c.id])).rows.map(x => ({ id: x.id, ...JSON.parse(x.datos) })) }; },
   async 'POST regalos-ok'(c) { if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); const l = (Array.isArray(c.b.ids) ? c.b.ids : []).filter(Number.isInteger).slice(0, 20); if (l.length) await q('delete from regalos where jugador=$1 and id = any($2)', [c.id, l]); return {}; },

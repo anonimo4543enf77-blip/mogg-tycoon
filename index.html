@@ -90,7 +90,7 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 </style>
 <section id="arquetipos"><div class="in">
   <h2>Gira la ruleta y que sea lo que toque</h2>
-  <p class="lead">Dieciséis arquetipos con límites distintos. Mientras más raro, más lejos llega.</p>
+  <p class="lead">Diecisiete arquetipos con límites distintos. Mientras más raro, más lejos llega.</p>
   <div class="kinds" id="kinds"></div>
 </div></section>
 
@@ -148,7 +148,7 @@ footer{background:var(--ink);color:#d9d8e6;font-size:15px}footer .in{padding-blo
 <script>
 {
 const K=[
-['chud','Chud','Común','20,5 %','#d9dbe6','Termina en MTN, pero nadie le gana en skincare: llega hasta la tretinoína.'],
+['chud','Chud','Común','20,0 %','#d9dbe6','Termina en MTN, pero nadie le gana en skincare: llega hasta la tretinoína.'],
 ['normie','Normie','Poco común','12,5 %','#8fd6a3','Equilibrado en todo. Llega a HTN con un buen mod cut.'],
 ['pretty','Pretty Boy','Poco común','5,6 %','#8fd6a3','Pómulos, ojos azules y la piel más limpia desde el primer día.'],
 ['ogro','Ogro','Raro','10,0 %','#7fb8ff','Enorme y robusto. No hace bonesmaxxing, pero termina gigante.'],
@@ -163,7 +163,8 @@ const K=[
 ['wolf','Wolf Man','Legendario','3,1 %','#ffb52e','Ojos amarillos y colmillos. De noche rinde 50% más.'],
 ['zombie','Zombie','Legendario','2,3 %','#ffb52e','Piel perfecta, Martillo XL y come literalmente lo que sea.'],
 ['jock','Jock','Legendario','1,2 %','#ffb52e','Llega a Chad, pero es el que más se lesiona.'],
-['badboy','Bad Boy','Mítico','1,0 %','#ff5ad1','El más raro de todos y el único que llega a Adamlite.']];
+['badboy','Bad Boy','Mítico','1,0 %','#ff5ad1','El único que llega a Adamlite.'],
+['raw','Raw Man','Mítico','0,5 %','#ff5ad1','Criado en la selva: solo sol, carne cruda y 1,90 m. El más raro de todos.']];
 const R=document.getElementById('rank'),say=t=>{const p=document.createElement('p');p.textContent=t;R.replaceChildren(p)};
 fetch('/api/ranking').then(x=>x.ok?x.json():Promise.reject()).then(d=>{const l=(d.l||[]).slice(0,5);if(!l.length)return say('Todavía nadie ha ganado online. El primer lugar está libre.');
   R.replaceChildren(...l.map((x,i)=>{const e=document.createElement('div');e.className='rk';for(const [t,v] of [['b',i+1],['b',x.u],['span',x.w==1?'1 victoria':x.w+' victorias']]){const c=document.createElement(t);c.textContent=v;e.append(c)}return e}))}).catch(()=>say('El ranking no está disponible ahora.'));
