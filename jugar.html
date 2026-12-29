@@ -96,12 +96,12 @@ body.phonk #stage svg{filter:saturate(1.7) contrast(1.15) hue-rotate(-18deg);ani
   <button class="btn" id="fsB" hidden aria-label="Pantalla completa" title="Pantalla completa (F11)"></button>
   <button class="btn" id="goAcc" hidden></button><button class="btn" id="gemB" hidden aria-label="Diamantes y tienda"></button>
   <section class="mc" id="mcL" aria-label="Seguir jugando"></section><section class="mc" id="mcR" aria-label="Tu colección"></section><div id="say" aria-live="polite"></div>
-  <header><h1>Mogg Tycoon</h1><p>Empiezas horrible. Click a click, asciendes.</p><button class="ver" id="verB">Versión 1.8: novedades</button><button class="tpb" id="tpB">📚 Temporada 2 · Look School</button></header>
+  <header><h1>Mogg Tycoon</h1><p>Empiezas horrible. Click a click, asciendes.</p><button class="ver" id="verB">Versión 1.9: novedades</button><button class="tpb" id="tpB">📚 Temporada 2 · Look School</button></header>
   <div id="doodles" aria-hidden="true"><i style="left:3%;top:30%">✏️</i><i style="left:91%;top:28%">📐</i><i style="left:6%;top:48%">🅰️</i><i style="left:89%;top:46%">📚</i><i style="left:4%;top:11%">✈️</i><i style="left:91%;top:10%">🎓</i></div>
   <div id="lineup" aria-hidden="true"></div>
   <footer>
     <p id="trophies"></p>
-    <div class="row"><button class="btn hot" id="play">Jugar</button><button class="btn danger" id="goBat">Batalla</button><button class="btn" id="goWiki">Encimogpedia</button><button class="btn" id="goPase">🎟️ Pase</button><button class="btn" id="goTienda">🛒 Tienda</button><button class="btn" id="openSet">Ajustes</button><button class="btn" id="goRank" hidden>Ranking</button><button class="btn" id="inst" hidden>Instalar app</button></div>
+    <div class="row"><button class="btn hot" id="play">Jugar</button><button class="btn danger" id="goBat">Batalla</button><button class="btn" id="goWiki">Encimogpedia</button><button class="btn" id="goPase">🎟️ Pase</button><button class="btn" id="goTienda">🛒 Tienda</button><button class="btn hot munB" id="goMundial">🏆 Mundial de Arquetipos</button><button class="btn" id="openSet">Ajustes</button><button class="btn" id="goRank" hidden>Ranking</button><button class="btn" id="inst" hidden>Instalar app</button></div>
   </footer>
 </main>
 
@@ -158,13 +158,44 @@ body.phonk #stage svg{filter:saturate(1.7) contrast(1.15) hue-rotate(-18deg);ani
 #pase .pcard{border-radius:18px}#pase .tbig .row,#pase .tpend .row{gap:10px;flex-wrap:wrap}
 .tb{flex:1;min-width:110px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.tb .pic,.tc .pic{width:100%;max-width:140px;aspect-ratio:1;border:3px solid var(--ink);border-radius:14px;overflow:hidden}.tb .pic svg,.tc .pic svg{width:100%;height:100%}
 .pr.tk{outline:4px solid #3fd17a;outline-offset:2px;border-radius:12px}.pt{display:inline-block;width:34px;height:36px;vertical-align:middle;margin-right:6px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}.pt svg{width:100%;height:100%}
+#mundial{flex-direction:column;overflow:auto;padding:18px 16px 28px;background:#1f7a4a;background-image:repeating-linear-gradient(90deg,#1d7245 0 90px,#22814e 90px 180px)}
+#mundial header{display:flex;align-items:center;gap:14px;width:100%;max-width:900px;margin:0 auto 14px;color:#fff}#mundial header .btn{color:var(--ink);flex:none}#mundial h2{font-size:clamp(20px,4.4vw,34px);text-shadow:0 4px 0 var(--ink)}
+#munC{width:100%;max-width:900px;margin:0 auto}#munC .pcard{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:0 6px 0 var(--ink)}#munC .pbig{font:400 22px "Bowlby One",Impact,sans-serif;margin:0 0 4px}
+.mr{font:400 20px "Bowlby One",Impact,sans-serif;color:#fff;text-shadow:0 3px 0 var(--ink);margin:18px 0 10px}.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.mm{background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;overflow:hidden}
+.mm .vs{display:grid;place-items:center;font:400 18px "Bowlby One",Impact,sans-serif;padding:0 4px;background:var(--ink);color:#ffd338}
+.ms{display:flex;flex-direction:column;align-items:center;padding:8px 8px 10px;gap:4px;text-align:center;position:relative}.ms .pic{width:100%;max-width:120px;aspect-ratio:1;border:3px solid var(--ink);border-radius:12px;overflow:hidden}.ms .pic svg{width:100%;height:100%}
+.ms b{font-size:14px;line-height:1.1}.ms .btn{min-height:36px;padding:4px 10px;width:100%;font-size:14px}.ms.lose{opacity:.45;filter:grayscale(.8)}.ms.win::after{content:'✅ Avanza';position:absolute;top:6px;left:6px;background:#3fd17a;border:2px solid var(--ink);border-radius:8px;font-size:11px;font-weight:700;padding:1px 5px}
+.ms.mine .pic{outline:4px solid #ffd338;outline-offset:-4px}.bar{width:100%;height:12px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#eee}.bar i{display:block;height:100%;background:#3fd17a!important}.ms.win.champ::after{content:'👑 Campeón';background:#ffd338}.pc{font-weight:800;font-size:14px}
+.munB{grid-column:1/-1}
 #tienda{flex-direction:column;overflow:auto;padding:18px 16px 28px;background:#3a64a8;background-image:repeating-linear-gradient(90deg,#335a99 0 120px,#2f5390 120px 124px)}
 #tienda header{display:flex;align-items:center;gap:14px;width:100%;max-width:900px;margin:0 auto 14px;color:#fff}#tienda header .btn{color:var(--ink);flex:none}#tienda h2{font-size:clamp(22px,4.4vw,36px);text-shadow:0 4px 0 var(--ink)}
 #tiendaC{width:100%;max-width:900px;margin:0 auto}#tiendaC .pcard{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:0 6px 0 var(--ink)}#tiendaC .pbig{font:400 24px "Bowlby One",Impact,sans-serif;margin:0 0 4px}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.tc{background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.tc .btn{width:100%}
 #putD .putL{display:flex;flex-direction:column;gap:8px;margin-top:12px}#putD .putL .btn{text-align:left}
 .post.mk-t2{border-color:#2f6b4f;box-shadow:0 0 0 3px #3fd17a,0 0 14px #ffd338}
-#wiki{flex-direction:column;overflow:auto;padding:18px 16px 28px;background:var(--blue)}
+.lockS{background:repeating-linear-gradient(135deg,#fff 0 14px,#f1eef7 14px 28px)!important}.lockS.off{opacity:.55}.lockS .pic{font-size:30px;display:grid;place-items:center}
+#wiki{flex-direction:column;overflow:auto;padding:18px 16px 28px;background:#5a3a22;background-image:repeating-linear-gradient(90deg,#55361f 0 6px,#5e3e25 6px 14px)}
+#wikiL{width:100%;max-width:1100px;margin:0 auto;perspective:1600px}
+.book{display:grid;grid-template-columns:1fr 1fr;background:#f6ecd4;border:5px solid #2b1a10;border-radius:10px 10px 10px 10px;box-shadow:0 10px 0 #2b1a10,0 0 0 8px #7a2e22,0 10px 0 8px #5a1f17;position:relative;transform-origin:50% 50%}
+.book::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:46px;margin-left:-23px;background:linear-gradient(90deg,transparent,#0000002a 45%,#00000040 50%,#0000002a 55%,transparent);pointer-events:none}
+.book.flipN .pg.tx,.book.flipN .pg.idx{animation:flipN .45s ease-out both;transform-origin:0 50%}.book.flipP .pg.art,.book.flipP .pg.cover{animation:flipP .45s ease-out both;transform-origin:100% 50%}
+@keyframes flipN{from{transform:rotateY(-80deg);filter:brightness(.7)}}@keyframes flipP{from{transform:rotateY(80deg);filter:brightness(.7)}}
+.pg{padding:22px 26px 26px;min-height:min(72vh,640px);position:relative;background:linear-gradient(90deg,#efe2c2,#f8efda 18%)}.pg:nth-child(2){background:linear-gradient(270deg,#efe2c2,#f8efda 18%)}
+.pg .pn{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:600 13px Rubik,sans-serif;color:#8a6a4a;margin:0}
+.cover{background:#7a2e22!important;color:#ffd338;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:10px;box-shadow:inset 0 0 0 6px #ffd33855}
+.cover .bt{font:400 clamp(28px,4.6vw,48px) "Bowlby One",Impact,sans-serif;margin:0;text-shadow:0 4px 0 #2b1a10}.cover .bs{color:#fff3d6;margin:0}
+.bk-art{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.bk-art span{width:62px;height:62px;border:3px solid #2b1a10;border-radius:12px;overflow:hidden}.bk-art svg{width:100%;height:100%}
+.srch{display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:20px;margin-bottom:10px}.srch input{border:0;outline:0;font:500 17px Rubik,sans-serif;flex:1;min-width:0;background:none}
+.toc{list-style:none;margin:0;padding:0;max-height:min(60vh,520px);overflow:auto}.toc li.bh{margin:10px 0 4px}.toc li.none{padding:20px 4px;color:#8a6a4a}
+.toc button{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:8px;align-items:center;width:100%;border:0;border-bottom:2px dotted #c9b48a;background:none;padding:5px 2px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.toc button:hover{background:#fff6}
+.toc .bp{width:40px;height:40px;border:2px solid var(--ink);border-radius:9px;overflow:hidden}.toc .bp svg{width:100%;height:100%}.toc b{font-size:16px}.toc i{font-style:normal;font-size:12px;color:#7a2e22;font-weight:700}.toc em{font-style:normal;color:#8a6a4a;font-weight:700}
+.pg.art{background:linear-gradient(90deg,#efe2c2,#f8efda 18%)}.arts{display:grid;grid-template-columns:1fr 1fr;align-items:end;height:100%;background:var(--w);border:4px solid var(--ink);border-radius:14px;padding-top:8px}
+.arts figure{margin:0;text-align:center;font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink)}.arts svg{width:100%;height:min(54vh,470px)}
+.pg.tx h3{font-size:clamp(24px,3.6vw,34px)}.pg.tx h4{margin:12px 0 4px;font-size:16px;color:#7a2e22}.pg.tx p{margin:4px 0}
+.bnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px auto 0;color:#fff;font-weight:700;max-width:1100px}.bnav .btn{flex:1;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.book{grid-template-columns:1fr}.book::after{display:none}.pg{min-height:0}.pg.art .arts{height:auto}.arts svg{height:min(38vh,320px)}.cover{padding:26px 16px}.bnav .btn{font-size:14px;padding:6px 8px}
+.book.flipN .pg.tx,.book.flipN .pg.idx,.book.flipN .pg.art,.book.flipN .pg.cover{animation:none}.book.flipN{animation:flipN .4s ease-out both;transform-origin:0 50%}.book.flipP{animation:flipP .4s ease-out both;transform-origin:100% 50%}}
 #wiki header{display:flex;align-items:center;gap:14px;width:100%;max-width:1100px;margin:0 auto 14px;color:#fff}#wiki header .btn{color:var(--ink);flex:none}
 #wiki h2{font-size:clamp(24px,5vw,40px);text-shadow:0 4px 0 var(--ink)}
 #wikiL{width:100%;max-width:1100px;margin:0 auto}
@@ -193,9 +224,10 @@ body.phonk #stage svg{filter:saturate(1.7) contrast(1.15) hue-rotate(-18deg);ani
 .slot .in{padding:12px 14px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
 .slot h3{font-size:20px}.slot p{font-size:14px;color:var(--mute)}
 .slot .btn{width:100%;margin-top:8px;min-height:44px;padding:6px}.slot .in .btn:first-of-type{margin-top:auto}
-@media(max-width:480px){.slot{display:grid;grid-template-columns:118px minmax(0,1fr)}.slot .pic{height:100%;min-height:130px;border-bottom:0;border-right:4px solid var(--ink)}}
+@media(max-width:480px){#slotL{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}.slot{display:grid;grid-template-columns:108px minmax(0,1fr)}.slot .pic{height:100%;min-height:130px;border-bottom:0;border-right:4px solid var(--ink)}}
 </style>
 <main id="pase" class="screen"><header><button class="btn" id="paseBack">Volver</button><h2>Pase de batalla · Temporada 2: Look School</h2></header><div id="paseC"></div></main>
+<main id="mundial" class="screen"><header><button class="btn" id="munBack">Volver</button><h2>🏆 Mundial de Arquetipos</h2></header><div id="munC"></div></main>
 <main id="tienda" class="screen"><header><button class="btn" id="tiendaBack">Volver</button><h2>Tienda</h2></header><div id="tiendaC"></div></main>
 <main id="wiki" class="screen"><header><button class="btn" id="wikiBack">Volver</button><h2>Encimogpedia</h2></header><div id="wikiL"></div></main>
 <main id="slots" class="screen"><header><button class="btn" id="slotBack">Volver</button><h2>Elige una partida</h2></header><div id="slotL"></div></main>
@@ -400,11 +432,13 @@ textarea{width:100%;font:13px/1.4 monospace;border:3px solid var(--ink);border-r
 .code{font:700 clamp(17px,4.6vw,23px) monospace;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:14px 8px;text-align:center;margin:14px 0;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 .rk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:10px 4px;border-top:2px solid var(--soft);align-items:center}.rk b:first-child{font:400 20px "Bowlby One",Impact,sans-serif}.rk.me{background:var(--sun);border-radius:8px}
 </style>
-<dialog id="newD" aria-labelledby="newT"><h2 id="newT">Novedades de la 1.8</h2><ul>
-<li><b>📚 Temporada 2: Look School.</b> Pase de batalla nuevo de 100 niveles y todo el juego decorado de colegio.</li>
-<li><b>🎓 3 arquetipos de temporada</b> en el pase premium: <b>Nerd</b> (nivel 30), <b>Bully Reboot</b> (nivel 60) y <b>Good Boy</b> (nivel 100). Los pones en la casilla que quieras o los guardas hasta que termine la temporada.</li>
-<li><b>🛒 Tienda:</b> compra algunos arquetipos con diamantes.</li>
-<li><b>🎰 Ruleta renovada:</b> cada rareza tiene su color, todas las caras del mismo tamaño y sin estrellas amontonadas.</li>
+<dialog id="newD" aria-labelledby="newT"><h2 id="newT">Novedades de la 1.9</h2><ul>
+<li><b>🧛 Nuevo arquetipo mítico: Vampire Student.</b> Belleza pálida, mirada intensa y misteriosa. Ojos rojos, uniforme negro y de noche rinde 50% más.</li>
+<li><b>⏳ Por tiempo limitado:</b> solo sale en la ruleta durante este evento (0,6% de probabilidad). Si te toca, es tuyo para siempre.</li>
+<li><b>👕 3 estilos:</b> Uniforme negro, Abrigo largo de invierno y Traje de gala carmesí.</li>
+<li><b>🏆 Mundial de Arquetipos:</b> arquetipos parecidos se enfrentan 1 vs 1 (Prince vs Pretty Boy, Vampiro vs Vampire Student…) y la comunidad vota quién avanza hasta la final.</li>
+<li><b>🔓 10 casillas:</b> las 5 nuevas se desbloquean con diamantes. Cada una cuesta más que la anterior.</li>
+<li><b>🎭 Caras nuevas:</b> cada arquetipo empieza con una cara distinta y todas tienen más volumen y sombras.</li>
 </ul><div class="row" style="margin-top:16px"><button class="btn hot" id="newX">¡Vamos!</button></div></dialog>
 <div id="phk" hidden>MODO MEWING 🗿</div><dialog id="putD" aria-labelledby="putT"><div id="putC"></div></dialog>
 <dialog id="gemD" aria-labelledby="gemT"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="gemT">💎 Diamantes</h2><button class="btn" id="gemX">Cerrar</button></div><div id="gemC"></div></dialog>
@@ -558,6 +592,7 @@ const LORE={
  fallen:'Lo echaron del cielo por mirarse demasiado en los charcos de nubes. Cayó de espaldas, se le quebró la aureola y se le volvieron negras las alas, pero la cara quedó intacta. Ahora entrena de noche, habla poco y cuando entra a una sala, todos bajan la mirada.',
  starboy:'Nadie sabe a qué hora duerme. Aparece cuando se apagan las luces del día y desaparece al amanecer, siempre con la chaqueta de cuero y una estrella brillándole en la mejilla. Dicen que una vez lo confundieron con una celebridad, y él no los corrigió.',
  rpretty:'Era un Pretty Boy normal hasta que descubrió el gym y no volvió a salir. Mantuvo los pómulos, los ojos azules y la rutina de skincare, pero ahora no cabe por las puertas. El Ogro lo respeta, el Pretty Boy le tiene envidia.',
+ vamps:'Llegó transferido a mitad de semestre, con el uniforme impecable y la piel más pálida que la pizarra. Siempre elige el puesto del fondo, lejos de la ventana cuando hay sol. Nadie sabe dónde vive ni por qué nunca sale en las fotos del curso, pero medio colegio está obsesionado con él.',
  nerd:'Llegó al colegio con un horario hecho en Excel y una rutina de looksmaxxing en tres colores. Nadie se reía de él… porque nadie lo notaba. Hasta que empezó a usar los lentes nuevos y a caminar derecho. Ahora le piden la tarea y el número.',
  bullyr:'Después de las vacaciones el Bully volvió irreconocible: más alto, más ancho y con una chaqueta roja que nadie se atreve a tocar. Ya no le quita la colación a nadie. No le hace falta: con entrar a la sala ya moggea a todo el curso.',
  goodboy:'Todos los colegios tienen uno: el que sale en la foto del anuario, el capitán del equipo, el que saluda al conserje por su nombre. Tiene la sonrisa de protagonista de serie y nunca un mal día de pelo. Es el premio final de la Temporada 2 y el arquetipo con más aura de todo el juego.',
@@ -588,16 +623,20 @@ TYPES.nerd={n:'Nerd',rar:3,w:0,pase:30,d:'Saca 7 en todo y ahora quiere sacar 7 
   cm:[168,182],cap:{bone:82,skin:94,gym:74,food:90,alt:84,hair:90},phys:['Sin forma','Flaco débil','Flaco','Fibroso','Atlético','Nerd fit']};
 TYPES.bullyr={n:'Bully Reboot',rar:4,w:0,pase:60,d:'El Bully volvió de vacaciones distinto: más grande, más guapo y con una chaqueta roja nueva. Ahora no molesta a nadie… solo los moggea. Llega a Chad. Se consigue en el pase de batalla de la Temporada 2 (premium, nivel 60).',wall:'#5a1f2a',cloth:'#a3202e',big:1.14,start:{skin:80},
   lk:{tn:['#f1c7a3','#cf9a76'],hc:'#1d1714',hl:'#4a3a32',ey:'#6b8fa8',pa:'#15131f',pt:'cuero',cl:'#a3202e',c2:'#15131f',jw:1.1,ch:1,ab:1,cut:1},
-  it:{bone:BONE,skin:SKIN,gym:GYM,food:FOOD.slice(0,5),alt:ALT,hair:[['mach','Buzz cut','buzz'],['tij','Mullet con textura','mullet'],['gel','Slick back con textura','slickT']]},
+  it:{bone:BONE,skin:SKIN,gym:GYM,food:FOOD.slice(0,5),alt:ALT,hair:[['mach','Buzz cut','buzz'],['gel','Slick back con textura','slickT'],['tij','Mullet con textura','mullet']]},
   cm:[174,188],cap:{bone:94,skin:96,gym:98,food:80,alt:90,hair:96},phys:['Sin forma','Flaco','Atlético','Fuerte','Musculoso','Reboot']};
 TYPES.goodboy={n:'Good Boy',rar:8,w:0,pase:100,d:'El protagonista de la serie del colegio: sonrisa perfecta, pelo que siempre cae bien y una chaqueta del equipo que le queda como hecha a medida. Le cae bien a todos, hasta al Bully. Llega al máximo en todo. Premio final del pase de batalla de la Temporada 2 (premium, nivel 100).',wall:'#2f6b4f',cloth:'#c8102e',big:1.08,start:{skin:60},
   lk:{tn:['#f6d4bc','#dcae90'],hc:'#6b4226',hl:'#b07a44',ey:'#4aa36a',pt:'chaqueta',cl:'#c8102e',c2:'#fff',pa:'#3a64a8',ch:1,sym:1,ov:1,jw:1.05,ab:1},
-  it:{bone:BONE,skin:SKIN,gym:GYM,food:FIT,alt:ALT,hair:[['comb','Medio','medio'],['tij','Ondulado de protagonista','lacio'],['gel','Peinado de serie','slickT']]},
+  it:{bone:BONE,skin:SKIN,gym:GYM,food:FIT,alt:ALT,hair:[['comb','Medio','medio'],['gel','Peinado de serie','slickT'],['tij','Peinado de galán','galan']]},
   cm:[174,188],cap:{bone:98,skin:98,gym:94,food:94,alt:92,hair:98},phys:['Sin forma','Flaco','Fibroso','Atlético','Marcado','Protagonista']};
 TYPES.fallen={n:'Fallen Angel',rar:4,w:6,d:'Un ángel que cayó del cielo y decidió quedarse. Alas negras, aureola rota y una mirada que intimida. Piel casi perfecta, cara de escultura y llega al máximo en casi todo. Mítico: 0,6% de probabilidad.',wall:'#2a2033',cloth:'#1d1b24',barba:'no',
   lk:{tn:['#f3e0d2','#d6b6a3'],hc:'#1d1b24',hl:'#4a4458',ey:'#8fb4e6',pt:'camisa',cl:'#1d1b24',c2:'#4a4458',pa:'#15131f',wg:1,halo:1,ch:1,sym:1,jw:1.06,ab:1},
   it:{bone:BONE,skin:SKIN,gym:GYM,food:FIT,alt:ALT,hair:[['comb','Medio largo','medio'],['tij','Pelo largo','largo'],['comb','Melena oscura','lacio']]},
   cm:[174,189],cap:{bone:96,skin:96,gym:88,food:92,alt:88,hair:96},phys:['Sin forma','Flaco','Fibroso','Atlético','Musculoso','Caído del cielo']};
+TYPES.vamps={n:'Vampire Student',rar:4,w:6,lim:1,luna:1,d:'Belleza pálida, mirada intensa y misteriosa. Llegó al colegio a mitad de año, se sienta al fondo junto a la ventana y nadie lo ha visto almorzar. Piel casi perfecta, ojos rojos y aura de protagonista de saga juvenil. De noche rinde 50% más. Mítico y por tiempo limitado.',wall:'#3b2140',cloth:'#1f1d2e',barba:'no',big:1.04,start:{skin:55},
+  lk:{tn:['#f7efea','#dccbc6'],hc:'#15131f',hl:'#463c58',ey:'#c22b4c',lp:'#a4505e',pt:'saco',cl:'#1f1d2e',c2:'#ece8f0',pa:'#15131f',ch:1,sym:1,jw:1.05,ab:1,ov:1},
+  it:{bone:BONE,skin:SKIN,gym:GYM,food:FIT,alt:ALT,hair:[['comb','Medio con flequillo','medio'],['tij','Pelo largo misterioso','largo'],['gel','Peinado clásico oscuro','clasico']]},
+  cm:[176,190],cap:{bone:96,skin:98,gym:86,food:92,alt:90,hair:96},phys:['Sin forma','Flaco','Fibroso','Atlético','Marcado','Inmortal']};
 TYPES.starboy={n:'Starboy',rar:3,w:15,d:'Vive de noche y brilla más que las luces de la ciudad. Una estrella en la mejilla, chaqueta de cuero y aura de famoso. Muy bueno en piel, pelo y estructura. Legendario: 1,5% de probabilidad.',wall:'#2b1f4a',cloth:'#15131f',barba:'tres',
   lk:{tn:['#e3b892','#c2926d'],hc:'#1d1b24',hl:'#3a3a48',ey:'#5a3a22',pt:'cuero',cl:'#15131f',c2:'#c9a24a',pa:'#15131f',star:1,ch:1,jw:1.03,sym:1},
   it:{bone:BONE,skin:SKIN,gym:GYM.slice(0,4),food:FIT,alt:ALT,hair:[['comb','Medio','medio'],['gel','Slick back','slick'],['gel','Slick back con textura','slickT']]},
@@ -611,7 +650,7 @@ TYPES.nelson={n:'Nelsoooonx',rar:7,w:0,excl:'nelsoooonx',d:'Personaje exclusivo:
   it:{bone:BONE,skin:SKIN.slice(0,6),gym:GYM.slice(0,4),food:FIT,alt:ALT,hair:[['mach','Buzz cut','buzz'],['comb','Medio largo','medio'],['tij','Pelo salvaje','revuelto'],['tij','Melena desordenada','shag']]},cm:[170,183],cap:{bone:92,skin:92,gym:88,food:90,alt:84,hair:96},phys:['Sin forma','Flaco','Atlético','Marcado','Atlético exclusivo']};
 // probabilidades de la 1.4, en milésimas (suman 1000)
 Object.entries({chud:170,normie:104,pretty:56,vampiro:34,prince:28,heroico:20,jock:12,ogro:100,bully:52,wolf:31,zombie:23,badboy:10,surf:83,ultra:85,adonis:73,olimp:63}).forEach(([k,w])=>TYPES[k].w=w);
-const RAR=[['Común','#d9dbe6'],['Poco común','#8fd6a3'],['Épico','#d58cf0'],['Legendario','#ffb52e'],['Mítico','#ff5ad1'],['Raro','#7fb8ff'],['Muy raro','#5fd3c9'],['Exclusivo','#ff7a3d'],['De temporada','#3fd17a']],TEMP=['nerd','bullyr','goodboy'],KIND=['chud','normie','pretty','ogro','surf','ultra','adonis','olimp','bully','vampiro','prince','heroico','rpretty','jock','wolf','zombie','starboy','badboy','raw','fallen'],WSUM=KIND.reduce((a,k)=>a+TYPES[k].w,0),odds=k=>(TYPES[k].w/WSUM*100).toFixed(1).replace('.',',')+'%';
+const RAR=[['Común','#d9dbe6'],['Poco común','#8fd6a3'],['Épico','#d58cf0'],['Legendario','#ffb52e'],['Mítico','#ff5ad1'],['Raro','#7fb8ff'],['Muy raro','#5fd3c9'],['Exclusivo','#ff7a3d'],['De temporada','#3fd17a']],TEMP=['nerd','bullyr','goodboy'],KIND=['chud','normie','pretty','ogro','surf','ultra','adonis','olimp','bully','vampiro','prince','heroico','rpretty','jock','wolf','zombie','starboy','badboy','raw','fallen','vamps'],WSUM=KIND.reduce((a,k)=>a+TYPES[k].w,0),odds=k=>(TYPES[k].w/WSUM*100).toFixed(1).replace('.',',')+'%';
 const begin=(t,d)=>TYPES[t].start?.[d]??START[d];
 const DIS={
  bone:{n:'Cara',t:'Estructura facial',s:'Bonesmaxxing frente al espejo de tu cuarto.',ic:'fist',lv:'Objeto'},
@@ -639,6 +678,13 @@ function poly(p,f){ // polígono con esquinas redondeadas
 const ACNE=[[-40,22],[-50,8],[-34,36],[-22,48],[38,28],[48,12],[30,42],[44,40],[-10,-52],[12,-46],[26,-54],[-30,-48],[0,74],[14,70],[-46,44],[52,26],[-26,16],[24,18],[-4,-36],[36,-38],[-14,72],[3,28]];
 const mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 const tan=(p,v)=>v.bz?p.map((c,i)=>mixc(c,['#c98a5c','#9a6440'][i],C((v.k-.3)/.6)*.85)):p;
+const FACE={chud:{fw:.97,nl:6,es:.92},normie:{fh:4,es:.96,nl:2,ed:-1},pretty:{fw:.93,fh:6,es:1.08,ed:2,nl:-3},ogro:{fw:1.12,fh:10,es:.84,bt:1.4,bh:3},surf:{pc:1,sm:3,ed:1,fw:1.01},
+ ultra:{fw:1.1,fh:8,bt:1.3,es:.9,nl:4},adonis:{fw:.97,fh:9,ed:2,ba:2},olimp:{fw:1.06,es:.94,nq:3,bh:1},bully:{fw:1.08,bh:4,ba:-3,es:.9,nl:2},vampiro:{fw:.92,fh:10,es:1.02,ba:3},
+ prince:{fw:.95,es:1.05,ba:4,lu:[30,42]},heroico:{fw:1.04,fh:6,es:1.08,bt:1.15},rpretty:{fw:.99,nl:1,ed:-2,es:1.04},jock:{fw:1.08,fh:4,nl:3,pc:1},starboy:{fw:.94,es:1.05,ba:3,fh:3},
+ badboy:{fw:1.02,bh:3,ba:-2,xs:1,es:.95},raw:{nl:4,fw:1.06,bt:1.2},fallen:{fw:.95,fh:8,ed:1},vamps:{fw:.92,fh:6,es:.95,bh:2,ba:-1},nerd:{fw:.94,nl:5,es:.98},bullyr:{fw:1.1,bh:4,ba:-2,fh:5},goodboy:{es:1.06,sm:2,fh:2},
+ heroico2:{}};
+const M0={chud:0,normie:4,pretty:1,ogro:2,surf:2,ultra:1,adonis:4,olimp:5,bully:4,vampiro:0,prince:1,heroico:5,rpretty:3,jock:2,wolf:0,zombie:5,starboy:4,badboy:1,raw:2,fallen:1,vamps:4,nerd:3,bullyr:2,goodboy:5};
+Object.keys(FACE).forEach((k,i)=>{if(TYPES[k])TYPES[k].lk={...FACE[k],m0:M0[k]||0,ao:(i*7)%22,...(TYPES[k].lk||{})}});
 const tone=(t,k)=>t=='vampiro'?['#f8e6da','#dcbcab']:t=='chud'?(k<.4?['#e9b899','#c98a72']:['#f6cfae','#dba27f']):(k<.4?['#dda274','#b97852']:['#eeb688','#cc8a5e']);
 function head(t,v){
   const {s,k,h}=v,[sk,sh]=tan(v.tn||tone(t,k),v),id='c'+(++uid),vam=t=='vampiro',rb=v.hr=='slickR',hc=rb?'#dcb254':v.hc?v.hc:vam?'#2a2024':t=='chud'?'#6b4a33':'#3f2a20',hl=rb?'#f9e7ad':v.hl?v.hl:vam?'#6a5254':t=='chud'?'#a07a57':'#7a5542';
@@ -654,10 +700,10 @@ function head(t,v){
     <path d="M${X(14)},${y+2}Q${X(m-2)},${y-o*1.5} ${X(14+w)},${oy}" fill="none" stroke-width="5"/>
     <path d="M${X(L(18,10,s))},${by+L(-2,7,s)}Q${X(34)},${by-L(9,3,s)-(v.ba||0)} ${X(52)},${by+L(6,-3,s)}" fill="none" stroke="${hc}" stroke-width="${L(4,10,s)*(v.bt||1)+(v.og?5:0)}"/>`};
   const nw=L(16,11,s)*(v.og?1.6:1);
-  const mouth=s<.3?`<path d="M-20,66Q0,46 22,62Q4,76 -20,66Z" fill="#7c2437"/><path d="M-9,57L-8,66L1,65L1,54ZM2,54L3,63L11,62L10,56Z" fill="${vam?'#fff':'#ffeaa5'}" stroke-width="2.5"/>`
+  const mouth=s<.3?[`<path d="M-20,66Q0,46 22,62Q4,76 -20,66Z" fill="#7c2437"/><path d="M-9,57L-8,66L1,65L1,54ZM2,54L3,63L11,62L10,56Z" fill="${vam?'#fff':'#ffeaa5'}" stroke-width="2.5"/>`,`<path d="M-19,71Q0,58 19,71" fill="none" stroke-width="5"/><path d="M-10,76Q0,73 10,76" fill="none" stroke="${sh}" stroke-width="4"/>`,`<path d="M-23,61Q0,84 23,61Q0,67 -23,61Z" fill="#7c2437"/><path d="M-15,62H-3V68H-15ZM3,62H15V67H3Z" fill="#ffeaa5" stroke-width="2"/>`,`<path d="M-21,61Q0,80 21,61Q0,65 -21,61Z" fill="#7c2437"/><rect x="-15" y="61" width="30" height="8" rx="2" fill="#fff6d8" stroke-width="2"/><path d="M-15,65H15M-8,61V69M0,61V69M8,61V69" stroke="#8a95a8" stroke-width="2.2"/>`,`<path d="M-17,69Q6,71 21,57" fill="none" stroke-width="5"/><path d="M14,60l6,3" stroke-width="3"/>`,`<ellipse cx="0" cy="67" rx="9" ry="8" fill="#7c2437"/><path d="M-5,62H5" stroke="#ffeaa5" stroke-width="3"/>`][v.m0||0]
    :`<path d="M-21,${L(62,66,s)}Q-8,${L(58,60,s)} 0,${L(60,63,s)}Q8,${L(58,60,s)} 21,${L(64,61,s)}Q4,${L(68,78,s)} -21,${L(62,66,s)}Z" fill="${v.lp||(vam?'#b9606a':'#c9705f')}" stroke="none"/><path d="M-22,${L(64,66,s)}Q2,${L(60,71,s)} 23,${L(66,60,s)}" fill="none"/>${vam||v.fg?`<path d="M-12,67L-10,72L-7,67ZM7,67L9.5,72L12,66Z" fill="#fff" stroke-width="1.4"/>`:''}`;
   const mouth2=v.fl&&s>=.3?`<path d="M-17,${L(64,67,s)}Q0,${L(62,66,s)} 17,${L(64,67,s)}" fill="none" stroke-width="4"/>`:mouth;
-  const ac=ACNE.slice(0,Math.round(C(1-k*1.25)*22)).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${3+i%3}" fill="#d8443f" stroke="none"/><circle cx="${x-1}" cy="${y-1}" r="1.3" fill="#ffe3c4" stroke="none"/>`).join('');
+  const ac=(v.ao?[...ACNE.slice(v.ao),...ACNE.slice(0,v.ao)]:ACNE).slice(0,Math.round(C(1-k*1.25)*22)).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${3+i%3}" fill="#d8443f" stroke="none"/><circle cx="${x-1}" cy="${y-1}" r="1.3" fill="#ffe3c4" stroke="none"/>`).join('');
   const good=s>.3,P=(d,x='')=>`<path d="${d}" fill="${hc}" ${x}/>`,S2=(d,w=4)=>`<path d="${d}" fill="none" stroke="${hl}" stroke-width="${w}"/>`;
   const HAIR={
    calvo:`<g stroke="none" fill="${hc}" opacity=".75"><path d="M-70,10Q-78,-34 -63,-58Q-58,-34 -60,-8ZM70,10Q78,-34 63,-58Q58,-34 60,-8Z"/></g><path d="M-14,-93Q-18,-112 -28,-114M2,-94Q4,-114 14,-118M18,-92Q26,-106 34,-104" fill="none" stroke="${hc}" stroke-width="3"/><path d="M-30,-76Q-18,-86 -2,-85" fill="none" stroke="#fff" stroke-width="6" opacity=".8"/>`,
@@ -690,8 +736,8 @@ function head(t,v){
    tres:`<path clip-path="url(#${id}f)" d="${FB}" fill="${hc}" fill-rule="evenodd" opacity=".3" stroke="none"/>`,
    candado:`<path clip-path="url(#${id}f)" d="M-32,50Q0,40 32,50Q38,76 24,110H-24Q-38,76 -32,50ZM-25,66Q0,78 25,64Q0,52 -25,66Z" fill="${hc}" fill-rule="evenodd" stroke="none"/>`,
    full:`<path clip-path="url(#${id}f)" d="${FB}" fill="${hc}" fill-rule="evenodd" stroke="none"/>`}[v.bd]||'';
-  return `<g ${G}><g transform="scale(${fw},1)">${back}</g><g fill="${sk}" transform="scale(${fw},1)">${ear}</g><clipPath id="${id}f"><path d="${face}"/></clipPath><path d="${face}" fill="${sk}"/>
-  <g clip-path="url(#${id}f)" stroke="none"><path d="M78,-100V110H${L(44,36,s)}Q${L(66,46,s)},40 52,-100Z" fill="${sh}" opacity=".55"/>
+  return `<g ${G}><g transform="scale(${fw},1)">${back}</g><g fill="${sk}" transform="scale(${fw},1)">${ear}</g><clipPath id="${id}f"><path d="${face}"/></clipPath><radialGradient id="${id}v" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1f14" stop-opacity=".2"/></radialGradient><path d="${face}" fill="${sk}"/>
+  <g clip-path="url(#${id}f)" stroke="none"><path d="${face}" fill="url(#${id}v)"/><path d="M${-L(9,8,s)},-6Q${-L(15,12,s)},${16+(v.nl||0)/2} ${-nw-2},${30+(v.nl||0)}L${-nw+4},${32+(v.nl||0)}Q-6,${14+(v.nl||0)/2} -4,-6Z" fill="${sh}" opacity=".35"/><ellipse cx="0" cy="${L(80,86,s)+(v.my||0)}" rx="13" ry="4" fill="${sh}" opacity=".35"/><path d="M-60,-30Q-34,-44 -8,-30M60,-30Q34,-44 8,-30" fill="none" stroke="${sh}" stroke-width="9" opacity=".18"/><path d="M78,-100V110H${L(44,36,s)}Q${L(66,46,s)},40 52,-100Z" fill="${sh}" opacity=".55"/>
    <path d="M-70,18L${L(-58,-30,s)},${L(34,50,s)}L-62,62Z M70,18L${L(58,30,s)},${L(34,50,s)}L62,62Z" fill="${sh}" opacity="${C(s*1.1)}"/>
    ${!vam&&k<.6?`<ellipse cx="-42" cy="26" rx="22" ry="16" fill="#e4635a" opacity="${.5*(1-k)}"/><ellipse cx="42" cy="28" rx="22" ry="16" fill="#e4635a" opacity="${.5*(1-k)}"/><path d="M-20,-78Q-6,-88 14,-80" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".7"/>`:`<path d="M-58,-2Q-52,8 -34,10" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity="${C(k-.2)*.9}"/>`}</g>
   ${ac}${beard}${v.fur?`<path clip-path="url(#${id}f)" d="M-80,-20Q-66,30 -50,62L-44,40L-56,30L-50,8L-62,-6ZM80,-20Q66,30 50,62L44,40L56,30L50,8L62,-6Z" fill="${hc}" stroke="none" opacity=".9"/>`:''}${v.zb?`<g fill="none" stroke-width="3"><path d="M-56,24Q-44,44 -34,62M56,24Q44,44 34,62" stroke="${sh}" stroke-width="9" opacity=".8"/><path d="M14,-70L46,-58" stroke="#6b4a5a"/><path d="M20,-74L18,-62M28,-71L26,-59M36,-68L34,-56M43,-64L41,-53" stroke="#6b4a5a" stroke-width="2.5"/></g>`:''}<path d="${face}" fill="none"/>${eye(-1)}${eye(1)}${v.cut?`<path d="M30,-46L35,-26" stroke="${sk}" stroke-width="4.5"/>`:''}${v.xs?`<path d="M26,-46L34,-38M34,-46L26,-38" stroke="#8a4f5a" stroke-width="2.6" fill="none"/>`:''}
@@ -734,7 +780,7 @@ function arm(t,v,gym,q,hx,hy){ // brazo de dos huesos, q=-1 izq, 1 der
 }
 // figura completa quieta, centro x=0, y 0..500
 const hgt=v=>L(.85,1,C((v.cm-160)/30));
-const figure=(t,v,gym)=>{const z=hgt(v);return `<g transform="translate(0,${440*(1-z)}) scale(${z})">`+wings(v)+torso(t,v,gym)+arm(t,v,gym,-1,-shX(v.b)-16,462)+arm(t,v,gym,1,shX(v.b)+16,462)+`<g transform="translate(0,140)">${head(t,v)}</g></g>`};
+window.MOGG_FIG=(k,f=1)=>{try{return figure(k,vals(k,f))}catch(e){return ''}};const figure=(t,v,gym)=>{const z=hgt(v);return `<g transform="translate(0,${440*(1-z)}) scale(${z})">`+wings(v)+torso(t,v,gym)+arm(t,v,gym,-1,-shX(v.b)-16,462)+arm(t,v,gym,1,shX(v.b)+16,462)+`<g transform="translate(0,140)">${head(t,v)}</g></g>`};
 const OUT={
  chud:[['Polera de siempre'],['Polerón gamer',{pt:'hoodie',cl:'#3a3f55',c2:'#ff3b57'}],['Camisa de entrevista',{pt:'camisa',cl:'#dfe8f5',c2:'#2747f5',pa:'#2b2f3a'}]],
  normie:[['Polera de siempre'],['Polerón universitario',{pt:'hoodie',cl:'#2f8f5a',c2:'#fff'}],['Chaqueta de mezclilla',{pt:'mezclilla',cl:'#3a64a8',c2:'#f4f1ea',sl:'#3a64a8',pa:'#1f1c2b'}]],
@@ -756,6 +802,7 @@ const OUT={
  fallen:[['Camisa negra'],['Gabardina oscura',{pt:'saco',cl:'#2a2033',c2:'#9a8aa8',pa:'#15131f'}],['Túnica celestial',{pt:'toga',cl:'#ece6f6',pa:'#c9b48a'}]],
  starboy:[['Chaqueta de cuero'],['Polerón estrellado',{pt:'hoodie',cl:'#2b1f4a',c2:'#ffd338'}],['Traje de gala',{pt:'saco',cl:'#15131f',c2:'#ffd338',pa:'#15131f'}]],
  rpretty:[['Camisa blanca'],['Chaqueta varsity',{pt:'chaqueta',cl:'#2747f5',c2:'#fff'}],['Traje beige',{pt:'saco',cl:'#d9c7a3',c2:'#fff',pa:'#d9c7a3'}]],
+ vamps:[['Uniforme negro'],['Abrigo largo de invierno',{pt:'saco',cl:'#2a1f2e',c2:'#7a1f33',pa:'#15131f'}],['Traje de gala carmesí',{pt:'saco',cl:'#7a1f33',c2:'#15131f',pa:'#15131f'}]],
  nerd:[['Camisa abotonada'],['Chaleco de rombos',{pt:'saco',cl:'#7a5236',c2:'#ffd338',pa:'#3a3f55'}],['Polerón del club de ciencias',{pt:'hoodie',cl:'#3a64a8',c2:'#fff'}]],
  bullyr:[['Chaqueta roja'],['Bomber negra',{pt:'chaqueta',cl:'#15131f',c2:'#a3202e'}],['Traje de graduación',{pt:'saco',cl:'#15131f',c2:'#fff',pa:'#15131f'}]],
  goodboy:[['Chaqueta del equipo'],['Uniforme del colegio',{pt:'saco',cl:'#1f3a6b',c2:'#fff',pa:'#3a3f55'}],['Traje de graduación',{pt:'saco',cl:'#f4f1ea',c2:'#c8102e',pa:'#f4f1ea'}]],
@@ -795,7 +842,7 @@ function scene(p,t,night,o){
 /* ---------- estado ---------- */
 const KEY='mogg-tycoon-2',OLD='mogg-tycoon-1',each=f=>Object.fromEntries(KEYS.map(k=>[k,f(k)]));
 const fresh=(type,m)=>({type,nm:'',money:TYPES[type].cash||0,taps:0,c:each(()=>0),d:each(()=>({t:0,p:0})),up:each(()=>({pow:0,auto:0,crit:0})),pep:{bone:0,gym:0,skin:0,alt:0},perf:0,ropa:0,vest:0,orders:[],boost:{},hour:9,en:100,rest:0,f:each(()=>0),lock:{},torre:0,look:{h:0,b:beard0(type)},place:'bone',selfie:0,end:false,asc:m?.asc||0});
-let slots=[null,null,null,null,null],cur=0,S=null,O={vol:60,fx:!calm},meta={asc:0,won:[]};
+const NS=10,CAS=()=>ME?.u?C(GEM.cas||5,5,NS):5,freeI=()=>slots.findIndex((y,j)=>!y&&j<CAS());let slots=Array(10).fill(null),cur=0,S=null,O={vol:60,fx:!calm},meta={asc:0,won:[]};
 let ts=0,dirty=false,cloud=null,busy=false,cloudAt=0;const sid=Math.random().toString(36).slice(2);
 const store=()=>({v:2,slots,cur,O,meta,ts});
 let AK='';const skey=()=>AK?KEY+':'+AK:KEY;
@@ -872,7 +919,7 @@ function tidy(x){if(!x||typeof x!='object'||!Object.hasOwn(TYPES,x.type))return 
   for(const k in PEP)o.pep[k]=n(x.pep?.[k],0,0,99)|0;
   o.orders=(Array.isArray(x.orders)?x.orders:[]).filter(q=>q&&Object.hasOwn(PEP,q.k)).slice(0,30).map(q=>({k:q.k,at:n(q.at,now,0,now+6e4)}));
   o.look={h:n(x.look?.h,o.d.hair.t,0,o.d.hair.t)|0,b:BEARD.some(q=>q[0]==x.look?.b)?x.look.b:beard0(x.type)};return o}
-function load(d){if(!d||!d.O)return;if(d.v!=2)d=migrate(d);ts=d.ts||0;O=d.O;meta=d.meta||meta;if(!meta.d14){for(const x of d.slots||[])if(x?.d)for(const k in x.d){const o=x.d[k];if(o&&NEED13[o.t|0])o.p=(+o.p||0)*NEED[o.t|0]/NEED13[o.t|0]}meta.d14=1}slots=Array.from({length:5},(_,i)=>tidy(d.slots?.[i]));uniq();cur=C(d.cur|0,0,4);S=slots[cur]}
+function load(d){if(!d||!d.O)return;if(d.v!=2)d=migrate(d);ts=d.ts||0;O=d.O;meta=d.meta||meta;if(!meta.d14){for(const x of d.slots||[])if(x?.d)for(const k in x.d){const o=x.d[k];if(o&&NEED13[o.t|0])o.p=(+o.p||0)*NEED[o.t|0]/NEED13[o.t|0]}meta.d14=1}slots=Array.from({length:NS},(_,i)=>tidy(d.slots?.[i]));uniq();cur=C(d.cur|0,0,NS-1);S=slots[cur]}
 
 const items=d=>TYPES[S.type].it[d];
 const done=d=>{const n=items(d).length;return n?C((S.d[d].t+C(S.d[d].p/NEED[S.d[d].t]))/n):1};
@@ -1273,7 +1320,7 @@ $('city').innerHTML=(()=>{let o='',q=7;const rnd=()=>(q=(q*16807)%2147483647)/21
     if(win)for(let a=x+14;a<x+w-20;a+=24)for(let b=y+18;b<500;b+=32)if(rnd()<.36)o+=`<rect x="${a}" y="${b}" width="12" height="17" fill="${rnd()<.75?'#ffd338':'#5d7bff'}"/>`;x+=w+(win?6:0)}}
   return o})();
 $('rays').innerHTML=Array.from({length:14},(_,i)=>{const a=i/14*6.283,b=a+.22;return `<path d="M400,380L${400+900*Math.cos(a)},${380+900*Math.sin(a)}L${400+900*Math.cos(b)},${380+900*Math.sin(b)}Z"/>`}).join('');
-const PH={chud:['Mañana empiezo.','¿Tienes wifi?','Yo soy así de nacimiento.'],normie:['Con un corte de pelo la hago.','Hoy toca gym. O mañana.','Tranqui, voy de a poco.'],pretty:['No me toques el pelo.','Es la luz, siempre es la luz.','¿Otra selfie?'],vampiro:['Yo no salgo de día.','Llevo 300 años en esto.','¿Alguien dijo sangre?'],prince:['Un príncipe no transpira.','Mi barbero es de la corte.','Con permiso.'],heroico:['Alguien tiene que salvar el día.','La mandíbula ya venía así.','¿Necesitas ayuda?'],jock:['¡Una repetición más!','¿Hoy era pierna?','Pásame la leche.'],ogro:['¿Quién se comió mi almuerzo? Ah, fui yo.','Gym. Comer. Gym.','Mi piel es así, ¿algún problema?'],bully:['¿Qué miras?','Esta chaqueta no se saca.','El gym me sale solo.'],wolf:['Esta noche hay luna llena.','Auuuu… perdón, se me salió.','¿Carne? ¿Cruda? Perfecto.'],zombie:['Mandíbulaaa…','No tengo hambre. Igual como.','Ya no siento la cara. Sigue.'],badboy:['No me busques.','La cicatriz es otra historia.','Mítico, no raro.'],surf:['¿Viste esa ola?','Sal, sol y nada más.','Tranqui, hermano.'],ultra:['GRRR. Hola.','¿Eso es una pesa o un juguete?','La barba no se toca.'],adonis:['Gracias, lo sé.','La simetría es un don.','¿Mi mejor ángulo? Todos.'],olimp:['¡Por los dioses!','El laurel no se cae.','Hoy toca discóbolo.'],raw:['¡AAAAH-AH-AAAH!','El gym es la selva.','¿Cocinar? ¿Para qué?'],fallen:['Caí, pero con estilo.','La aureola se rompió sola.','El cielo no estaba listo.'],starboy:['La noche es mía.','¿Viste mi estrella?','Dormir es para normies.'],rpretty:['Pómulos y espalda, bro.','Skincare y sentadillas.','No cabe todo en una foto.'],nerd:['Técnicamente, te moggeo.','Mis lentes son de diseñador.','Saqué 7… en la cara.'],bullyr:['Volví, y mejor.','¿Me extrañaron?','La chaqueta no se toca.'],goodboy:['¡Hola, profe!','¿Viste el partido?','Todos somos el protagonista.'],nelson:['Soy único, literalmente.','No me toques el pelo.','Exclusivo, no raro.']};
+const PH={chud:['Mañana empiezo.','¿Tienes wifi?','Yo soy así de nacimiento.'],normie:['Con un corte de pelo la hago.','Hoy toca gym. O mañana.','Tranqui, voy de a poco.'],pretty:['No me toques el pelo.','Es la luz, siempre es la luz.','¿Otra selfie?'],vampiro:['Yo no salgo de día.','Llevo 300 años en esto.','¿Alguien dijo sangre?'],prince:['Un príncipe no transpira.','Mi barbero es de la corte.','Con permiso.'],heroico:['Alguien tiene que salvar el día.','La mandíbula ya venía así.','¿Necesitas ayuda?'],jock:['¡Una repetición más!','¿Hoy era pierna?','Pásame la leche.'],ogro:['¿Quién se comió mi almuerzo? Ah, fui yo.','Gym. Comer. Gym.','Mi piel es así, ¿algún problema?'],bully:['¿Qué miras?','Esta chaqueta no se saca.','El gym me sale solo.'],wolf:['Esta noche hay luna llena.','Auuuu… perdón, se me salió.','¿Carne? ¿Cruda? Perfecto.'],zombie:['Mandíbulaaa…','No tengo hambre. Igual como.','Ya no siento la cara. Sigue.'],badboy:['No me busques.','La cicatriz es otra historia.','Mítico, no raro.'],surf:['¿Viste esa ola?','Sal, sol y nada más.','Tranqui, hermano.'],ultra:['GRRR. Hola.','¿Eso es una pesa o un juguete?','La barba no se toca.'],adonis:['Gracias, lo sé.','La simetría es un don.','¿Mi mejor ángulo? Todos.'],olimp:['¡Por los dioses!','El laurel no se cae.','Hoy toca discóbolo.'],raw:['¡AAAAH-AH-AAAH!','El gym es la selva.','¿Cocinar? ¿Para qué?'],fallen:['Caí, pero con estilo.','La aureola se rompió sola.','El cielo no estaba listo.'],starboy:['La noche es mía.','¿Viste mi estrella?','Dormir es para normies.'],rpretty:['Pómulos y espalda, bro.','Skincare y sentadillas.','No cabe todo en una foto.'],vamps:['El sol me cae mal.','No salgo en las fotos.','¿Me prestas tu cuello? Digo, tu cuaderno.'],nerd:['Técnicamente, te moggeo.','Mis lentes son de diseñador.','Saqué 7… en la cara.'],bullyr:['Volví, y mejor.','¿Me extrañaron?','La chaqueta no se toca.'],goodboy:['¡Hola, profe!','¿Viste el partido?','Todos somos el protagonista.'],nelson:['Soy único, literalmente.','No me toques el pelo.','Exclusivo, no raro.']};
 let wide=null;const bigQ=matchMedia('(min-width:760px)');
 function drawLine(){if(wide===bigQ.matches)return;wide=bigQ.matches;const l=wide?[['normie',-650,.84,1],['heroico',650,.88,1],['surf',-480,.86,1],['prince',480,.88,1],['adonis',-310,.9,1],['vampiro',310,.9,1],['olimp',-155,.94,1],['wolf',155,.94,1],['raw',0,1.06,1]]:[['normie',-318,.8,1],['vampiro',318,.82,1],['surf',-168,.86,1],['olimp',168,.88,1],['raw',0,.98,1]];
   $('lineup').innerHTML=`<svg viewBox="${wide?'-790 -20 1580 460':'-450 0 900 420'}" preserveAspectRatio="xMidYMax meet">${l.map(([k,x,z,f])=>`<g class="ch" data-k="${k}" transform="translate(${x},${(wide?450:430)-440*z}) scale(${z})"><g>${figure(k,vals(k,f))}</g></g>`).join('')}</svg>`}
@@ -1281,12 +1328,14 @@ drawLine();bigQ.addEventListener('change',drawLine);
 let sayT,sayN=Math.random()*3|0;
 $('lineup').addEventListener('click',e=>{const c=e.target.closest('.ch');if(!c)return;const R=c.getBoundingClientRect(),m=$('menu').getBoundingClientRect(),b=$('say'),k=c.dataset.k;b.textContent=PH[k][sayN++%3];const w=b.offsetWidth/2+8;b.style.left=C(R.left+R.width/2-m.left,w,m.width-w)+'px';b.style.top=Math.max(R.top-m.top+$('menu').scrollTop-12,60)+'px';b.style.visibility='visible';snd(k=='chud'?190:330,k=='chud'?140:520,.12,'triangle',.25);clearTimeout(sayT);sayT=setTimeout(()=>b.style.visibility='hidden',2600)});
 let armDel=-1;
-function drawSlots(){const keep=S;$('slotL').innerHTML=slots.map((x,i)=>{if(!x)return `<div class="slot free"><div class="pic">${i+1}</div><div class="in"><h3>Espacio ${i+1}</h3><p>Vacío</p><button class="btn hot" data-new="${i}" id="new-${i}">Girar ruleta</button></div></div>`;
+let buyArm=0;function drawSlots(){const keep=S,ca=CAS(),pr=GEM.casP;$('slotL').innerHTML=slots.map((x,i)=>{if(!x&&i>=ca)return i==ca?`<div class="slot free lockS"><div class="pic">🔒</div><div class="in"><h3>Espacio ${i+1}</h3><p>${ME?.u?`Desbloquéalo con diamantes. Cada casilla nueva cuesta más.`:'Crea una cuenta para comprar más casillas con diamantes.'}</p><button class="btn ${buyArm?'danger':'hot'}" data-buy="${i}" id="buy-${i}">${!ME?.u?'Crear cuenta':buyArm?`Sí, pagar ${pr} 💎`:`Comprar por ${pr??'…'} 💎`}</button></div></div>`:`<div class="slot free lockS off"><div class="pic">🔒</div><div class="in"><h3>Espacio ${i+1}</h3><p>Se desbloquea después del Espacio ${i}.</p></div></div>`;if(!x)return `<div class="slot free"><div class="pic">${i+1}</div><div class="in"><h3>Espacio ${i+1}</h3><p>Vacío</p><button class="btn hot" data-new="${i}" id="new-${i}">Girar ruleta</button></div></div>`;
   S=x;const pc=Math.round(KEYS.reduce((a,k)=>a+done(k),0)/6*100);return `<div class="slot"><div class="pic"><svg viewBox="-150 0 300 300" preserveAspectRatio="xMidYMin slice">${figure(x.type,look())}</svg></div><div class="in"><h3>${esc(x.nm||'Sin nombre')}</h3><p><b>${TYPES[x.type].n}</b>, ${RAR[TYPES[x.type].rar][0].toLowerCase()}</p><p>Categoría ${rank()}</p><p>${mts(cmNow())}, avance ${pc}%</p>${x.torre?`<p>Torre ganada: ${DIF[x.torre-1].n}</p>`:''}<button class="btn hot" data-play="${i}" id="go-${i}">Jugar</button><button class="btn ${armDel==i?'danger':''}" data-del="${i}" id="del-${i}">${armDel==i?'Sí, borrar':'Borrar'}</button></div></div>`}).join('');S=keep}
-$('slotL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+$('slotL').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.buy){if(!ME?.u){openAcc('crear');return}if(GEM.casP==null){toast('Ya tienes todas las casillas.');return}if(!buyArm){buyArm=1;drawSlots();$('buy-'+d.buy)?.focus();setTimeout(()=>{if(buyArm){buyArm=0;if($('slots').classList.contains('on'))drawSlots()}},5000);return}buyArm=0;b.disabled=true;
+    try{const r=await api('casilla-comprar',{});Object.assign(GEM,r);gemDraw();snd(523,1047,.3,'triangle',.12);toast(`🔓 ¡Espacio ${r.cas} desbloqueado!`)}catch(er){toast(er.message)}drawSlots();return}
   if(d.play)withName(+d.play,()=>{cur=+d.play;S=slots[cur];readyN=0;combo=0;armDel=-1;show('game')});else if(d.new){cur=+d.new;S=null;armDel=-1;toSpin()}
   else if(d.del){const i=+d.del;if(armDel!=i){armDel=i;drawSlots();$('del-'+i).focus()}else{const gone=slots[i]?.nm;slots[i]=null;release(gone);if(cur==i)S=null;armDel=-1;dirty=true;save();push(1);drawSlots()}}};
-const SEG=(()=>{const o=['chud','badboy','pretty','zombie','ogro','fallen','surf','jock','ultra','raw','adonis','starboy','olimp','wolf','normie','heroico','bully','prince','vampiro','rpretty'];return o.map(k=>[k,TYPES[k].w/WSUM*360,RAR[TYPES[k].rar][1]])})();
+const SEG=(()=>{const o=['chud','badboy','pretty','zombie','ogro','fallen','surf','jock','ultra','raw','adonis','starboy','olimp','wolf','normie','vamps','heroico','bully','prince','vampiro','rpretty'];return o.map(k=>[k,TYPES[k].w/WSUM*360,RAR[TYPES[k].rar][1]])})();
 {let a0=0,ix=0;const P=(r,d)=>`${r*Math.cos((d-90)*Math.PI/180)},${r*Math.sin((d-90)*Math.PI/180)}`;
 $('wheel').innerHTML=`<defs><radialGradient id="whS"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient></defs><g ${G}><circle r="196" fill="#15131f"/>${SEG.map(([k,w,c])=>{const m=a0+w/2,e=a0+w,z=w>=40?.33:w>=26?.25:w>=15?.18:0,yy=w>=40?-112:w>=26?-126:-146;const sh=ix++%2?'<path d="M0,0L'+P(186,a0)+'A186,186 0 '+(w>180?1:0)+' 1 '+P(186,e)+'Z" fill="#000" opacity=".1" stroke="none"/>':'';
   const o=`<path d="M0,0L${P(186,a0)}A186,186 0 ${w>180?1:0} 1 ${P(186,e)}Z" fill="${c}" stroke-width="3"/>${sh}<g transform="rotate(${m})">${z?`<circle cy="${yy}" r="${z*128}" fill="#fff" opacity=".55" stroke="none"/><g transform="translate(0,${yy+z*8}) scale(${z})">${head(k,vals(k,1))}</g>`:w>=2.5?`<circle cy="-172" r="5" fill="#fff" stroke-width="2.5"/>`:''}</g>`;a0=e;return o}).join('')}
@@ -1338,7 +1387,7 @@ let PUT=null,putArm=-1;
 function colocar(k,how){PUT={k,how};putArm=-1;putDraw();$('putD').showModal()}
 function putDraw(){const {k,how}=PUT,T=TYPES[k],keep=S;
   $('putC').innerHTML=`<div class="row" style="align-items:center;gap:12px"><div style="width:96px;height:100px;background:${T.wall};border:3px solid var(--ink);border-radius:14px;overflow:hidden;flex:none">${bust(k,vals(k,1))}</div><div><h2 id="putT" style="margin:0">${T.n}</h2><span class="chip" style="background:${RAR[T.rar][1]}">${RAR[T.rar][0]}</span><p class="sub" style="margin:6px 0 0">${how=='tienda'?`Cuesta ${PUT.p} 💎. Elige en qué casilla lo pones.`:'Elige en qué casilla lo pones. Si no quieres ahora, queda guardado hasta que termine la temporada.'}</p></div></div>
-  <div class="putL">${slots.map((x,i)=>{if(!x)return `<button class="btn hot" data-put="${i}">Espacio ${i+1}: vacío · Poner aquí</button>`;S=x;const t=`${esc(x.nm||'Sin nombre')} (${TYPES[x.type].n}, ${rank()})`;return putArm==i?`<button class="btn danger" data-put="${i}">Sí, borrar a ${t} y poner al ${T.n}</button>`:`<button class="btn" data-put="${i}">Espacio ${i+1}: ${t} · Reemplazar</button>`}).join('')}</div>
+  <div class="putL">${slots.map((x,i)=>{if(!x&&i>=CAS())return '';if(!x)return `<button class="btn hot" data-put="${i}">Espacio ${i+1}: vacío · Poner aquí</button>`;S=x;const t=`${esc(x.nm||'Sin nombre')} (${TYPES[x.type].n}, ${rank()})`;return putArm==i?`<button class="btn danger" data-put="${i}">Sí, borrar a ${t} y poner al ${T.n}</button>`:`<button class="btn" data-put="${i}">Espacio ${i+1}: ${t} · Reemplazar</button>`}).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="btn" id="putX">${how=='pase'?'Guardar para después':'Cancelar'}</button></div>`;S=keep}
 $('putD').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='putX'){$('putD').close();return}
   if(b.dataset.put==null)return;const i=+b.dataset.put;if(slots[i]&&putArm!==i){putArm=i;putDraw();return}
@@ -1347,6 +1396,21 @@ $('putD').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b
   slots[i]=fresh(k,meta);meta.seen=[...new Set([...(meta.seen||[]),k])];if(i==cur)S=slots[i];dirty=true;cloudAt=0;save();push(1);$('putD').close();
   toast(`${how=='tienda'?'🛒':'🎓'} ¡${TYPES[k].n} quedó en el espacio ${i+1}! Ponle nombre al jugar.`);reveal(k);
   if($('pase').classList.contains('on'))paseDraw();if($('tienda').classList.contains('on'))tiendaDraw();if($('slots').classList.contains('on'))drawSlots();drawCards()};
+// Mundial de arquetipos: 1 vs 1 y la gente vota
+let MUN=null;
+async function munLoad(){try{MUN=await api('mundial')}catch(e){MUN={err:e.message}}}
+const munT=ms=>{const h=Math.max(0,Math.round(ms/36e5));return h>=24?`${Math.floor(h/24)} d ${h%24} h`:h?`${h} h`:'menos de 1 h'};
+function munDraw(){const el=$('munC');if(!MUN){el.innerHTML='<div class="pcard">Cargando…</div>';return}if(MUN.err){el.innerHTML=`<div class="pcard">${esc(MUN.err)}</div>`;return}
+  const pic=k=>`<div class="pic" style="background:${TYPES[k].wall}">${bust(k,vals(k,1))}</div>`,pct=(a,b)=>a+b?Math.round(a*100/(a+b)):50;
+  let h=`<div class="pcard"><p class="pbig">${MUN.campeon?`👑 Campeón: ${TYPES[MUN.campeon].n}`:'¿Quién es el mejor arquetipo?'}</p><p>${MUN.campeon?'¡Terminó el Mundial! Gracias por votar.':MUN.cur<0?`Empieza en ${munT(MUN.fin-Date.now())}.`:`Arquetipos parecidos se enfrentan 1 vs 1 y la comunidad vota quién avanza. Un voto por partido. Esta ronda cierra en <b>${munT(MUN.fin-Date.now())}</b>.`}</p>${!ME?.u&&!MUN.campeon?`<p><b>Necesitas una cuenta para votar.</b></p>${ACC?'<button class="btn hot" data-macc="1">Entrar o crear cuenta</button>':''}`:''}</div>`;
+  if(MUN.campeon)h+=`<div class="pcard" style="text-align:center"><div style="max-width:200px;margin:0 auto">${pic(MUN.campeon)}</div></div>`;
+  for(const [ri,R] of [...MUN.rondas.entries()].reverse()){h+=`<p class="mr">${R.n}${R.abierta?' · votación abierta':R.cerrada?' · terminada':''}</p><div class="mg">`+R.p.map((x,i)=>{const side=k=>{const v=k==x.a?x.va:x.vb,o=k==x.a?x.vb:x.va,ver=v!=null,c=x.g?(x.g==k?'win'+(ri==3?' champ':''):'lose'):'';
+      return `<div class="ms ${c} ${x.yo==k?'mine':''}">${pic(k)}<b>${TYPES[k].n}</b>${ver?`<div class="bar"><i style="width:${pct(v,o)}%"></i></div><span class="pc">${pct(v,o)}% · ${v} ${v==1?'voto':'votos'}</span>`:R.abierta?`<button class="btn hot" data-mv="${i}" data-k="${k}">Votar</button>`:''}</div>`};
+    return `<div class="mm">${side(x.a)}<div class="vs">VS</div>${side(x.b)}</div>`}).join('')+'</div>'}
+  el.innerHTML=h}
+$('munC').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.macc){openAcc('entrar');return}
+  if(b.dataset.mv!=null){if(!ME?.u){toast('Crea una cuenta o entra para votar.');return}b.disabled=true;try{MUN=await api('mundial-votar',{p:+b.dataset.mv,k:b.dataset.k});snd(660,990,.15,'square',.08);toast(`🗳️ Votaste por ${TYPES[b.dataset.k].n}`)}catch(er){toast(er.message)}munDraw()}};
+$('goMundial').onclick=async()=>{show('mundial');munDraw();await munLoad();munDraw()};$('munBack').onclick=()=>show('menu');
 // tienda de arquetipos (con diamantes)
 let TND=null;
 async function tiendaLoad(){try{TND=await api('tienda');if(ME?.u&&TND.g!=null){GEM.g=TND.g;gemDraw()}}catch{TND={l:[]}}}
@@ -1356,21 +1420,32 @@ function tiendaDraw(){const el=$('tiendaC');if(!TND){el.innerHTML='<div class="p
 $('tiendaC').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tacc){openAcc('entrar');return}if(b.dataset.buy){PUT=null;colocar(b.dataset.buy,'tienda');PUT.p=+b.dataset.p;putDraw()}};
 $('goTienda').onclick=async()=>{show('tienda');tiendaDraw();await tiendaLoad();tiendaDraw()};$('tiendaBack').onclick=()=>show('menu');
 $('tpB').onclick=()=>$('goPase').click();
-$('verB').onclick=()=>$('newD').showModal();$('newX').onclick=()=>{$('newD').close();try{localStorage.setItem('mogg-visto','1.8')}catch{}};
-setTimeout(()=>{let v='';try{v=localStorage.getItem('mogg-visto')||''}catch{}if(v!='1.8'&&slots.some(Boolean)&&!document.querySelector('dialog[open]')&&$('menu').classList.contains('on'))$('newD').showModal()},1500);
-let wk=null;const prob=k=>TYPES[k].excl?`Solo para @${TYPES[k].excl}`:TYPES[k].pase?`Pase de batalla T2, nivel ${TYPES[k].pase}`:`${odds(k)} de probabilidad`;
+$('verB').onclick=()=>$('newD').showModal();$('newX').onclick=()=>{$('newD').close();try{localStorage.setItem('mogg-visto','1.9')}catch{}};
+setTimeout(()=>{let v='';try{v=localStorage.getItem('mogg-visto')||''}catch{}if(v!='1.9'&&slots.some(Boolean)&&!document.querySelector('dialog[open]')&&$('menu').classList.contains('on'))$('newD').showModal()},1500);
+let wk=null;const prob=k=>TYPES[k].lim?`${odds(k)} · ⏳ por tiempo limitado`:TYPES[k].excl?`Solo para @${TYPES[k].excl}`:TYPES[k].pase?`Pase de batalla T2, nivel ${TYPES[k].pase}`:`${odds(k)} de probabilidad`;
 function bestRank(k){const T=TYPES[k];return RANKS[rankI(KEYS.reduce((a,d)=>a+T.cap[d]*WT[d],0))][1]}
-function wiki(){const el=$('wikiL'),seen=new Set([...(meta.seen||[]),...slots.filter(Boolean).map(x=>x.type)]);
-  if(!wk){el.innerHTML=`<p style="color:#fff;margin:0 0 12px;font-weight:500">La historia de cada arquetipo, hasta dónde puede llegar y qué tan difícil es que te toque. Solo puedes ver los que te han tocado alguna vez: descubriste ${[...KIND,...TEMP].filter(k=>seen.has(k)).length} de ${KIND.length+TEMP.length}.</p><div class="wg">${[...KIND,...TEMP,...(ME?.u?.toLowerCase()==TYPES.nelson.excl?['nelson']:[])].map(k=>{const T=TYPES[k];if(!seen.has(k)&&!T.excl)return `<button class="wc lock" data-lock="${T.pase?2:1}" aria-label="Arquetipo sin descubrir"><div class="pic" style="background:#5a5f7a">${bust(k,vals(k,1))}</div><div class="t"><b>???</b><span class="chip" style="background:${RAR[T.rar][1]}">${RAR[T.rar][0]}</span> <small>Sin descubrir</small></div></button>`;return `<button class="wc" data-wk="${k}"><div class="pic" style="background:${T.wall}">${bust(k,vals(k,1))}</div><div class="t"><b>${T.n}</b><span class="chip" style="background:${RAR[T.rar][1]}">${RAR[T.rar][0]}</span> <small>${prob(k)}${seen.has(k)?' · ✓ Te tocó':''}</small></div></button>`}).join('')}</div>`;return}
-  const k=wk,T=TYPES[k],keep=S,fig=f=>`<svg viewBox="-230 -10 460 790" preserveAspectRatio="xMidYMax meet">${figure(k,vals(k,f))}</svg>`;
+let wq='',wDir=0;
+const BOOK=()=>{const ord=k=>[TIER[TYPES[k].rar]??0,TYPES[k].excl?9:TYPES[k].pase?8:0,-(TYPES[k].w||0)];return Object.keys(TYPES).filter(k=>TYPES[k].n&&LORE[k]).sort((a,b)=>{const x=ord(a),y=ord(b);for(let i=0;i<3;i++)if(x[i]!=y[i])return x[i]-y[i];return 0})};
+const wTag=k=>{const T=TYPES[k];return T.lim?'⏳ Por tiempo limitado':T.pase?`🎓 Temporada ${T.temp||2}`:T.excl?'🔒 Exclusivo':''};
+function wiki(){const el=$('wikiL'),seen=new Set([...(meta.seen||[]),...slots.filter(Boolean).map(x=>x.type)]),L0=BOOK(),fl=wDir?` flip${wDir>0?'N':'P'}`:'';wDir=0;
+  if(!wk){const q=wq.trim().toLowerCase(),l=L0.filter(k=>!q||TYPES[k].n.toLowerCase().includes(q)||RAR[TYPES[k].rar][0].toLowerCase().includes(q));let last=-1,rows='';
+    for(const k of l){const T=TYPES[k];if(T.rar!==last){last=T.rar;rows+=`<li class="bh"><span class="chip" style="background:${RAR[T.rar][1]}">${RAR[T.rar][0]}</span></li>`}
+      rows+=`<li><button data-wk="${k}"><span class="bp" style="background:${T.wall}">${bust(k,vals(k,1))}</span><b>${T.n}</b><i>${wTag(k)}${seen.has(k)?' ✓':''}</i><em>${L0.indexOf(k)+2}</em></button></li>`}
+    el.innerHTML=`<div class="book${fl}"><section class="pg cover"><p class="bt">ENCIMOGPEDIA</p><p class="bs">El libro de todos los arquetipos que han existido</p><div class="bk-art">${['chud','pretty','fallen','vamps','goodboy'].map(k=>`<span style="background:${TYPES[k].wall}">${bust(k,vals(k,1))}</span>`).join('')}</div><p class="bs">Descubriste <b>${L0.filter(k=>seen.has(k)).length}</b> de <b>${L0.length}</b> · ordenados de más común a más raro</p></section>
+      <section class="pg idx"><label class="srch">🔍<input id="wq" type="search" placeholder="Buscar arquetipo o rareza…" value="${esc(wq)}" autocomplete="off"></label><ul class="toc">${rows||'<li class="none">No hay ningún arquetipo con ese nombre.</li>'}</ul></section></div>
+      <nav class="bnav"><span></span><span>Índice · ${L0.length} arquetipos</span><button class="btn hot" data-wk="${L0[0]}">Abrir ▶</button></nav>`;
+    const inp=$('wq');inp.oninput=()=>{wq=inp.value;const p=inp.selectionStart;wiki();const n=$('wq');n.focus();try{n.setSelectionRange(p,p)}catch{}};return}
+  const k=wk,T=TYPES[k],keep=S,i=L0.indexOf(k),fig=f=>`<svg viewBox="-230 -10 460 790" preserveAspectRatio="xMidYMax meet">${figure(k,vals(k,f))}</svg>`;
   const sp=[T.cash&&`Parte con $${T.cash}.`,T.pskin&&'Nace con la piel perfecta.',T.slow&&Object.entries(T.slow).map(([d,x])=>x>1?`El ${DIS[d].n.toLowerCase()} le resulta más fácil.`:`El ${DIS[d].n.toLowerCase()} le cuesta ${x<.4?'casi el triple':'el doble'}.`).join(' '),T.frag&&(T.frag>1?'Se cansa y se lastima más rápido.':'Casi no se cansa.'),T.luna&&'De noche rinde 50% más.',k=='vampiro'&&'Solo puede ir al gym de noche y nunca se desmaya.',T.nota?.bone&&'No puede hacer bonesmaxxing.'].filter(Boolean);
-  el.innerHTML=`<button class="btn" data-wk="" style="margin-bottom:12px">← Todos los arquetipos</button><article class="wd"><div class="art" style="background:${T.wall}"><figure>${fig(0)}<figcaption>Al empezar</figcaption></figure><figure>${fig(1)}<figcaption>En su máximo</figcaption></figure></div>
-  <div class="tx"><h3>${T.n}</h3><span class="chip" style="background:${RAR[T.rar][1]}">${RAR[T.rar][0]}</span> <b>${prob(k)}</b>${seen.has(k)?' · ✓ Te tocó':''}
+  el.innerHTML=`<div class="book${fl}"><section class="pg art" style="--w:${T.wall}"><p class="pn">${i+2}</p><div class="arts"><figure>${fig(0)}<figcaption>Al empezar</figcaption></figure><figure>${fig(1)}<figcaption>En su máximo</figcaption></figure></div></section>
+  <section class="pg tx"><h3>${T.n}</h3><span class="chip" style="background:${RAR[T.rar][1]}">${RAR[T.rar][0]}</span> <b>${prob(k)}</b>${wTag(k)&&!T.lim?` · ${wTag(k)}`:''}${seen.has(k)?' · ✓ Te tocó':''}
   <h4>Historia</h4><p>${LORE[k]}</p><h4>Cómo juega</h4><p>${T.d}</p>
   <h4>Hasta dónde llega</h4>${KEYS.map(d=>`<div class="wst"><span>${DIS[d].n}</span><div class="meter"><i style="width:${T.cap[d]}%"></i></div><b>${T.cap[d]}</b></div>`).join('')}
   <p>Altura: de ${mts(T.cm[0])} a ${mts(T.cm[1])} · Mejor categoría: <b>${bestRank(k)}</b></p>
-  <h4>Cortes de pelo</h4><p>${T.it.hair.map(h=>h[1]).join(' → ')}</p><h4>Físico máximo</h4><p>${T.phys[T.phys.length-1]}</p>${sp.length?`<h4>Especial</h4><ul class="wsp">${sp.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div></article>`;S=keep}
-$('wikiL').onclick=e=>{const lk=e.target.closest('[data-lock]');if(lk){toast(lk.dataset.lock=='2'?'Este se gana en el pase de batalla de la Temporada 2.':'Todavía no lo descubres. ¡Gíralo en la ruleta!');return}const b=e.target.closest('[data-wk]');if(!b)return;wk=b.dataset.wk||null;wiki();$('wiki').scrollTop=0};
+  <h4>Cortes de pelo</h4><p>${T.it.hair.map(h=>h[1]).join(' → ')}</p><h4>Físico máximo</h4><p>${T.phys[T.phys.length-1]}</p>${sp.length?`<h4>Especial</h4><ul class="wsp">${sp.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class="pn">${i+3}</p></section></div>
+  <nav class="bnav"><button class="btn" data-wk="${L0[i-1]||''}" data-d="-1">◀ ${i?TYPES[L0[i-1]].n:'Índice'}</button><button class="btn" data-wk="" data-d="-1">📖 Índice</button><button class="btn hot" data-wk="${L0[i+1]||''}" data-d="1" ${i+1<L0.length?'':'disabled'}>${i+1<L0.length?TYPES[L0[i+1]].n:'Fin'} ▶</button></nav>`;S=keep}
+$('wikiL').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;wDir=+(b.dataset.d||1);wk=b.dataset.wk||null;snd(300,180,.08,'triangle',.06);wiki();$('wiki').scrollTop=0};
+{let x0=null;$('wikiL').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});$('wikiL').addEventListener('touchend',e=>{if(x0==null||!wk)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<60)return;const L0=BOOK(),i=L0.indexOf(wk),j=i+(dx<0?1:-1);if(j>=L0.length)return;wDir=dx<0?1:-1;wk=j<0?null:L0[j];wiki();$('wiki').scrollTop=0},{passive:true})}
 $('goWiki').onclick=()=>{wk=null;show('wiki')};$('wikiBack').onclick=()=>{if(wk){wk=null;wiki()}else show('menu')};
 $('play').onclick=()=>show('slots');$('goBat').onclick=()=>{bView='home';show('battle')};$('slotBack').onclick=()=>show('menu');$('spinBack').onclick=()=>show('slots');
 let cPick=-1;
@@ -1380,13 +1455,13 @@ const openSet=()=>{cPick=-1;drawSel();$('code').value='';set('cMsg','');$('vol')
 let wipeArm=false;
 $('openSet').onclick=openSet;$('closeSet').onclick=()=>{save();$('setD').close()};
 $('vol').oninput=e=>{O.vol=+e.target.value;snd(500,700,.08)};$('fx').onchange=e=>O.fx=e.target.checked;
-$('wipe').onclick=()=>{if(!wipeArm){wipeArm=true;set('wipe','Sí, borrar');set('wipeMsg','Se perderán las 5 partidas y tus ascensos. Toca otra vez para confirmar.');return}const gone=slots.map(x=>x?.nm);S=null;slots=[null,null,null,null,null];gone.forEach(release);cur=0;meta={asc:0,won:[]};wipeArm=false;dirty=true;cloudAt=0;set('wipe','Borrar');set('wipeMsg','Partidas borradas.');save();show('menu')};
+$('wipe').onclick=()=>{if(!wipeArm){wipeArm=true;set('wipe','Sí, borrar');set('wipeMsg','Se perderán todas tus partidas y tus ascensos. Toca otra vez para confirmar.');return}const gone=slots.map(x=>x?.nm);S=null;slots=Array(NS).fill(null);gone.forEach(release);cur=0;meta={asc:0,won:[]};wipeArm=false;dirty=true;cloudAt=0;set('wipe','Borrar');set('wipeMsg','Partidas borradas.');save();show('menu')};
 $('cOut').onclick=async()=>{const l=cPick<0?slots.filter(Boolean):[slots[cPick]].filter(Boolean);if(!l.length){set('cMsg','Todavía no tienes personajes.');return}
   const e=$('code');e.value='MOGG2.'+btoa(unescape(encodeURIComponent(JSON.stringify({s:l,a:meta.asc}))));e.focus();e.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(!ok)try{await navigator.clipboard.writeText(e.value);ok=true}catch{}
   set('cMsg',ok?`Código copiado, con ${l.length} ${l.length==1?'personaje':'personajes'}.`:'Ya está marcado: cópialo con Ctrl+C.')};
 $('cIn').onclick=()=>{let d=null;const v=$('code').value.trim().replace(/\s+/g,'');try{if(v.startsWith('MOGG2.')&&v.length<2e5)d=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))))}catch{}
   const l=(Array.isArray(d?.s)?d.s:[]).slice(0,5).map(tidy).filter(Boolean);if(!l.length){set('cMsg','Ese código no sirve. Revisa que esté completo.');return}
-  let a=0,rep=0,no=0,nn=0;for(const x of l){if(slots.some(y=>y&&y.type==x.type&&y.taps==x.taps)){rep++;continue}const i=slots.indexOf(null);if(i<0){no++;continue}if(!x.nm||slots.some(y=>y&&nkey(y.nm)==nkey(x.nm))){x.nm='';nn++}slots[i]=x;a++}
+  let a=0,rep=0,no=0,nn=0;for(const x of l){if(slots.some(y=>y&&y.type==x.type&&y.taps==x.taps)){rep++;continue}const i=freeI();if(i<0){no++;continue}if(!x.nm||slots.some(y=>y&&nkey(y.nm)==nkey(x.nm))){x.nm='';nn++}slots[i]=x;a++}
   if(a){meta.asc=Math.max(meta.asc,typeof d.a=='number'&&isFinite(d.a)?C(d.a,0,999)|0:0);S=slots[cur];dirty=true;cloudAt=0;save();$('code').value='';drawSel()}
   set('cMsg',[a?`${a==1?'Entró 1 personaje':`Entraron ${a} personajes`}.`:'',rep?`${rep} ya ${rep==1?'estaba':'estaban'}.`:'',no?`${no} no ${no==1?'cupo':'cupieron'}: libera espacios y carga el código otra vez.`:'',nn?`${nn==1?'A uno le tienes':`A ${nn} les tienes`} que poner nombre al jugar.`:''].filter(Boolean).join(' '))};
 $('nameOk').onclick=saveName;$('nameNo').onclick=()=>{$('nameD').close();if($('spin').classList.contains('on')){picked=null;show('slots')}};$('nameI').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();saveName()}};$('nameD').addEventListener('cancel',e=>{e.preventDefault();$('nameNo').click()});
@@ -1443,17 +1518,17 @@ async function api(path,body,o={}){let x;try{x=await fetch('/api/'+path,{method:
 const read=x=>{try{const d=JSON.parse(x);return d?.O?d:null}catch{return null}};
 const same=(a,b)=>a&&b&&a.type==b.type&&nkey(a.nm)==nkey(b.nm);
 // une dos copias: por personaje gana la que tiene mas avance y ninguno se pierde si hay espacio
-function blend(d){const l=(d.slots||[]).map(tidy);l.forEach((b,i)=>{if(!b)return;const j=slots.findIndex(a=>same(a,b));if(j>=0){if(b.taps>slots[j].taps)slots[j]=b;return}const k=!slots[i]?i:slots.indexOf(null);if(k>=0)slots[k]=b});uniq();meta.asc=Math.max(meta.asc,+d.meta?.asc||0);if(Array.isArray(d.meta?.seen))meta.seen=[...new Set([...(meta.seen||[]),...d.meta.seen])];S=slots[cur]}
+function blend(d){const l=(d.slots||[]).map(tidy);l.forEach((b,i)=>{if(!b)return;const j=slots.findIndex(a=>same(a,b));if(j>=0){if(b.taps>slots[j].taps)slots[j]=b;return}const k=!slots[i]?i:freeI();if(k>=0)slots[k]=b});uniq();meta.asc=Math.max(meta.asc,+d.meta?.asc||0);if(Array.isArray(d.meta?.seen))meta.seen=[...new Set([...(meta.seen||[]),...d.meta.seen])];S=slots[cur]}
 const CL={set:async x=>{const u=AK;let j=x.json;for(let i=0;i<3;i++){let a;try{a=await api('partida',{save:j,rev},{keepalive:j.length<5e4})}catch(e){if(e.code==401&&AK==u){ME={cuentas:true};cloud=null;accBtn();toast('Tu sesión terminó. Entra de nuevo para guardar en tu cuenta.')}throw e}
   if(AK!=u)return;rev=a.rev;if(!a.conflict)return;
   // otro equipo guardo antes: se juntan las dos copias y se guarda de nuevo
   const d=read(a.save);if(d)blend(d);ts=Date.now();j=JSON.stringify(store());try{localStorage.setItem(skey(),j)}catch{}const on=document.querySelector('.screen.on').id;if(on=='slots')drawSlots();else if(on=='game'&&S&&!sleeping){sceneSig='';render()}}throw new Error('otra copia')}};
 function accBtn(){setTimeout(()=>gemDraw());const b=$('goAcc');b.hidden=!ME?.cuentas;b.textContent=ME?.u||'Entrar';b.classList.toggle('hot',!ME?.u);$('goRank').hidden=!ME?.cuentas}
-function swap(u){AK=u;try{u?localStorage.setItem('mogg-cuenta',u):localStorage.removeItem('mogg-cuenta')}catch{}owned={};W?.s.close();W=null;N=null;slots=[null,null,null,null,null];cur=0;S=null;meta={asc:0,won:[]};ts=0;dirty=false;readyN=0;
+function swap(u){AK=u;try{u?localStorage.setItem('mogg-cuenta',u):localStorage.removeItem('mogg-cuenta')}catch{}owned={};W?.s.close();W=null;N=null;slots=Array(NS).fill(null);cur=0;S=null;meta={asc:0,won:[]};ts=0;dirty=false;readyN=0;
   for(const k of u?[skey()]:[KEY,OLD]){let d=null;try{d=read(localStorage.getItem(k))}catch{}if(d){load(d);break}}}
 // los personajes hechos sin cuenta en este navegador pasan a la cuenta
 function bring(){let g=null;try{g=read(localStorage.getItem(KEY))||read(localStorage.getItem(OLD))}catch{}if(!g)return 0;if(g.v!=2)g=migrate(g);let n=0;const left=[];
-  for(const x of (g.slots||[]).map(tidy)){if(!x||slots.some(y=>same(x,y)&&y.taps>=x.taps))continue;const j=slots.findIndex(y=>same(x,y)),i=j>=0?j:slots.indexOf(null);if(i<0){left.push(x);continue}slots[i]=x;n++}
+  for(const x of (g.slots||[]).map(tidy)){if(!x||slots.some(y=>same(x,y)&&y.taps>=x.taps))continue;const j=slots.findIndex(y=>same(x,y)),i=j>=0?j:freeI();if(i<0){left.push(x);continue}slots[i]=x;n++}
   if(n){uniq();S=slots[cur];dirty=true}try{while(left.length<5)left.push(null);localStorage.setItem(KEY,JSON.stringify({...g,slots:left,cur:0,ts:Date.now()}));localStorage.removeItem(KEY+'-copia');localStorage.removeItem(OLD)}catch{}return n}
 function enter(a){setTimeout(gifts,2500);RED.data=null;RED.u=null;RED.ver='todos';setTimeout(()=>{if(S?.place=='phone'&&APP=='red')redLoad()},300);ME={cuentas:true,u:a.u,w:a.w,l:a.l};swap(a.u);rev=a.rev;cloud=CL;cloudAt=0;const d=read(a.save);if(d){if(d.ts>=ts)load(d);else{blend(d);dirty=true}}const n=bring();save();push(1);accBtn();if(N===null&&bView=='online')bView='home';return n}
 async function acInit(){let a=null;for(let i=0;i<4&&!a;i++){try{a=await api('yo')}catch(e){if(e.code!=503)break;await new Promise(k=>setTimeout(k,4e3))}}
@@ -1553,7 +1628,7 @@ async function gifts(){if(ME?.u){if(!GEM.init){GEM.init=1;gemDaily()}else gemLoa
       for(const x of who){S=x;
         for(const k of g.max||[]){if(!KEYS.includes(k))continue;const it=items(k);if(!it.length)continue;const o=x.d[k];o.t=it.length-1;o.p=NEED[o.t];x.f[k]=0;delete x.lock[k];if(k=='hair')x.look.h=o.t}
         if(g.dinero>0)x.money+=+g.dinero;if(g.descanso){x.en=100;x.f=each(()=>0);x.lock={}}x.taps++;n++}
-      if(g.tipo&&TYPES[g.tipo]?.excl&&slots.some(x=>x?.type==g.tipo)){}else if(g.tipo&&TYPES[g.tipo]){const i=slots.indexOf(null);if(i>=0){slots[i]=fresh(g.tipo,meta);n++}else{S=keep;if(!giftFull){giftFull=1;toast(`🎁 Te llegó un ${TYPES[g.tipo].n}, pero tus 5 espacios están llenos. Borra uno y te llegará solo.`)}continue}}
+      if(g.tipo&&TYPES[g.tipo]?.excl&&slots.some(x=>x?.type==g.tipo)){}else if(g.tipo&&TYPES[g.tipo]){const i=freeI();if(i>=0){slots[i]=fresh(g.tipo,meta);n++}else{S=keep;if(!giftFull){giftFull=1;toast(`🎁 Te llegó un ${TYPES[g.tipo].n}, pero tus 5 espacios están llenos. Borra uno y te llegará solo.`)}continue}}
       S=keep;ok.push(g.id);if(n)said.push([g.max?.length?`${g.max.length==6?'todo':g.max.length+(g.max.length==1?' área':' áreas')} al máximo`:'',g.dinero>0?'$'+fmt(g.dinero):'',g.descanso?'energía llena':'',g.tipo&&TYPES[g.tipo]?'un '+TYPES[g.tipo].n:''].filter(Boolean).join(', ')+(g.nm&&g.nm!='*'?` para ${g.nm}`:'')+(g.msg?`. «${g.msg}»`:''))}
     S=slots[cur]||keep;dirty=true;cloudAt=0;save();push(1);
     try{await api('regalos-ok',{ids:ok})}catch{}
@@ -1563,7 +1638,7 @@ async function gifts(){if(ME?.u){if(!GEM.init){GEM.init=1;gemDaily()}else gemLoa
 if(ACC)setInterval(()=>{if(!document.hidden)gifts()},45e3);
 const GEM={g:null,racha:0,compras:[],tienda:null,init:0};
 const gemCash=x=>{const t=Math.max(...KEYS.map(k=>x.d[k].t));return Math.max(3000,Math.round(COST[Math.min(t,COST.length-1)]*.5))};
-function gemDraw(){const b=$('gemB');b.hidden=!ME?.u||GEM.g==null;b.textContent='💎 '+fmt(GEM.g||0);if($('gemD').open)gemShop()}
+function gemDraw(){if($('slots')?.classList.contains('on'))drawSlots();const b=$('gemB');b.hidden=!ME?.u||GEM.g==null;b.textContent='💎 '+fmt(GEM.g||0);if($('gemD').open)gemShop()}
 async function gemLoad(){if(!ME?.u)return;try{Object.assign(GEM,await api('gemas'));gemDraw()}catch{}}
 async function gemDaily(){if(!ME?.u)return;try{const r=await api('gemas-diario',{});Object.assign(GEM,r);gemDraw();if(r.n)toast(`💎 +${r.n} diamantes por entrar hoy${r.racha>1?` (racha de ${r.racha} días)`:''}`)}catch{}}
 function gemShop(){const el=$('gemC');

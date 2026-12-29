@@ -29,13 +29,14 @@ async function boot() {
     await q('create index if not exists fotos_j on fotos(jugador, creado desc)');
     await q('create table if not exists likes(foto int not null references fotos(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, primary key(foto, jugador))');
     await q('alter table jugadores add column if not exists premio date');
-    for (const c of ['gemas int not null default 0', 'gem_dia date', 'racha int not null default 0', 'gem_lk_dia date', 'gem_lk int not null default 0', 'gem_asc timestamptz', "compras text not null default '[]'", 'gem_din_dia date', 'gem_din int not null default 0'])
+    for (const c of ['gemas int not null default 0', 'gem_dia date', 'racha int not null default 0', 'gem_lk_dia date', 'gem_lk int not null default 0', 'gem_asc timestamptz', "compras text not null default '[]'", 'gem_din_dia date', 'gem_din int not null default 0', 'casillas int not null default 5'])
       await q('alter table jugadores add column if not exists ' + c);
     await q("alter table jugadores add column if not exists bio text not null default ''");
     for (const c of ['pase_t int not null default 1', `pase_tipos text not null default '[]'`, 'pase_xp int not null default 0', 'pase_prem boolean not null default false', `pase_cob text not null default '{"f":[],"p":[]}'`, 'giros int not null default 10', 'giros_esp int not null default 0',
       'xp_dia date', 'xp_torre int not null default 0', 'xp_mew int not null default 0', 'xp_foto int not null default 0', 'xp_asc timestamptz'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('alter table likes add column if not exists creado timestamptz not null default now()');
+    await q('create table if not exists mundial_votos(t int not null, ronda int not null, partido int not null, jugador text not null references jugadores(id) on delete cascade, voto text not null, primary key(t, ronda, partido, jugador))');
     await q('create table if not exists comentarios(id serial primary key, foto int not null references fotos(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, texto text not null, creado timestamptz not null default now())');
     await q('create index if not exists comentarios_f on comentarios(foto, id)');
     await q('create table if not exists regalos(id serial primary key, jugador text not null references jugadores(id) on delete cascade, datos text not null, creado timestamptz not null default now())');
@@ -83,7 +84,7 @@ function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La c
 const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
 // personaje exclusivo: solo esta cuenta puede tenerlo
 const EXCL = { tipo: 'nelson', clave: 'nelsoooonx' };
-const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
 async function admin(c) {
   if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
   const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
@@ -130,12 +131,36 @@ async function premio(c) {
 }
 /* ---------- diamantes: moneda de la cuenta ---------- */
 // todo se suma y se descuenta aqui; el navegador solo muestra y aplica lo que el servidor aprueba
+/* ---------- Mundial de arquetipos: 16 arquetipos, 1 vs 1, la gente vota quien avanza ---------- */
+const MUNDIAL = { t: 1, ini: '2026-12-30T03:00:00Z', horas: 48, octavos: [['prince', 'pretty'], ['adonis', 'olimp'], ['chud', 'normie'], ['ogro', 'ultra'], ['vampiro', 'vamps'], ['fallen', 'starboy'], ['jock', 'bully'], ['wolf', 'raw']] };
+const RONDAS = ['Octavos de final', 'Cuartos de final', 'Semifinal', 'Final'];
+async function mundial(id) {
+  const ini = Date.parse(MUNDIAL.ini), dur = MUNDIAL.horas * 3600e3, cur = Math.floor((Date.now() - ini) / dur);
+  const votos = {}; for (const x of (await q('select ronda, partido, voto, count(*)::int n from mundial_votos where t=$1 group by 1, 2, 3', [MUNDIAL.t])).rows) votos[`${x.ronda}:${x.partido}:${x.voto}`] = x.n;
+  const mis = {}; if (id) for (const x of (await q('select ronda, partido, voto from mundial_votos where t=$1 and jugador=$2', [MUNDIAL.t, id])).rows) mis[`${x.ronda}:${x.partido}`] = x.voto;
+  const rondas = []; let pares = MUNDIAL.octavos;
+  for (let r = 0; r < 4; r++) {
+    const abierta = r === cur, cerrada = r < cur;
+    const p = pares.map(([a, b], i) => {
+      const va = votos[`${r}:${i}:${a}`] || 0, vb = votos[`${r}:${i}:${b}`] || 0, yo = mis[`${r}:${i}`] || null, ver = cerrada || !!yo;
+      return { a, b, va: ver ? va : null, vb: ver ? vb : null, yo, g: cerrada ? (vb > va ? b : a) : null };
+    });
+    rondas.push({ n: RONDAS[r], abierta, cerrada, p });
+    if (!cerrada) break;
+    pares = []; for (let i = 0; i < p.length; i += 2) if (p[i + 1]) pares.push([p[i].g, p[i + 1].g]);
+    if (!pares.length) break;
+  }
+  const fin = cur < 0 ? ini : cur < 4 ? ini + (cur + 1) * dur : null;
+  return { t: MUNDIAL.t, cur, fin, rondas, campeon: cur >= 4 ? rondas[3]?.p[0]?.g : null };
+}
+const CAS_P = [60, 120, 200, 300, 450]; // precio de la casilla 6, 7, 8, 9 y 10: cada una cuesta mas
 const TIENDA = { filtros: { p: 30, unico: 1 }, marco: { p: 40, unico: 1 }, dinero: { p: 15, dia: 3 }, energia: { p: 8 } };
 async function gemas(id, n) { await q('update jugadores set gemas=gemas+$2 where id=$1', [id, n]); }
 async function estado(id) {
-  const r = (await q('select gemas, racha, gem_dia, compras, (gem_dia is not null and gem_dia >= current_date) hoy from jugadores where id=$1', [id])).rows[0];
+  const r = (await q('select gemas, racha, gem_dia, compras, casillas, (gem_dia is not null and gem_dia >= current_date) hoy from jugadores where id=$1', [id])).rows[0];
   if (!r) throw new Fail(401, 'Entra a tu cuenta primero.'); let c = []; try { c = JSON.parse(r.compras); } catch {}
-  return { g: r.gemas, racha: r.racha, hoy: r.hoy, compras: Array.isArray(c) ? c : [], tienda: TIENDA };
+  const cas = Math.min(Math.max(r.casillas | 0, 5), 10);
+  return { g: r.gemas, racha: r.racha, hoy: r.hoy, compras: Array.isArray(c) ? c : [], tienda: TIENDA, cas, casP: CAS_P[cas - 5] ?? null };
 }
 /* ---------- pase de batalla: temporada 1 ---------- */
 const PASE = { t: 2, nombre: 'Look School', fin: '2027-03-01T03:00:00Z', precio: 250, xpNivel: 100, niveles: 100, giro: 3, giroEsp: 50 };
@@ -240,6 +265,23 @@ const API = {
     if (!r.rowCount) { r = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, precio]); pago = 'gemas'; }
     if (!r.rowCount) throw new Fail(400, esp ? `Un giro especial cuesta ${precio} 💎 y no te alcanza.` : `Se acabaron tus giros gratis. Cada giro cuesta ${precio} 💎 y no te alcanza.`);
     return { pago, ...await pase(c.id) };
+  },
+  async 'GET mundial'(c) { return mundial(c.id); },
+  async 'POST mundial-votar'(c) {
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para votar.'); limit('mv' + c.id, 40, 1);
+    const m = await mundial(c.id), r = m.rondas[m.cur], i = c.b.p, k = c.b.k;
+    if (!r || !r.abierta) throw new Fail(400, m.cur < 0 ? 'El Mundial todavía no empieza.' : 'La votación de esta ronda ya cerró.');
+    const x = Number.isInteger(i) ? r.p[i] : null; if (!x || (k !== x.a && k !== x.b)) throw new Fail(400, 'Ese partido no existe.');
+    const u = await q('insert into mundial_votos(t, ronda, partido, jugador, voto) values($1, $2, $3, $4, $5) on conflict do nothing', [MUNDIAL.t, m.cur, i, c.id, k]);
+    if (!u.rowCount) throw new Fail(400, 'Ya votaste en este partido.');
+    return mundial(c.id);
+  },
+  async 'POST casilla-comprar'(c) { // desbloquea la siguiente casilla de personaje
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('cas' + c.id, 20, 1);
+    const e = await estado(c.id); if (e.casP == null) throw new Fail(400, 'Ya tienes las 10 casillas.');
+    const r = await q('update jugadores set gemas=gemas-$2, casillas=casillas+1 where id=$1 and casillas=$3 and gemas >= $2', [c.id, e.casP, e.cas]);
+    if (!r.rowCount) throw new Fail(400, `La casilla ${e.cas + 1} cuesta ${e.casP} 💎 y no te alcanza.`);
+    return estado(c.id);
   },
   async 'GET gemas'(c) { if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); return estado(c.id); },
   async 'POST gemas-diario'(c) { // premio por entrar cada dia: 5 + la racha, hasta 12
@@ -398,6 +440,10 @@ const API = {
     if (save.includes('"' + EXCL.tipo + '"') && Array.isArray(d.slots) && d.slots.some(x => x?.type === EXCL.tipo)) { // nadie mas puede guardar el exclusivo
       const j = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
       if (j?.clave !== EXCL.clave) { d.slots = d.slots.map(x => x?.type === EXCL.tipo ? null : x); save = JSON.stringify(d); }
+    }
+    if (Array.isArray(d.slots) && d.slots.some((x, i) => x && i >= 5)) { // las casillas 6 a 10 solo si las compro
+      const cas = Math.min(Math.max((await q('select casillas from jugadores where id=$1', [c.id])).rows[0]?.casillas | 0, 5), 10);
+      if (d.slots.length > 10 || d.slots.some((x, i) => x && i >= cas)) { d.slots = d.slots.slice(0, 10).map((x, i) => i < cas ? x : null); save = JSON.stringify(d); }
     }
     const r = (await q('update jugadores set partida=$2, rev=rev+1 where id=$1 and rev=$3 returning rev', [c.id, save, rev])).rows[0]; if (r) return { rev: r.rev };
     const o = (await q('select partida, rev from jugadores where id=$1', [c.id])).rows[0]; if (!o) throw new Fail(401, 'Tu sesión terminó. Entra de nuevo.'); return { conflict: true, save: o.partida, rev: o.rev };
