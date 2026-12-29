@@ -32,7 +32,7 @@ async function boot() {
     for (const c of ['gemas int not null default 0', 'gem_dia date', 'racha int not null default 0', 'gem_lk_dia date', 'gem_lk int not null default 0', 'gem_asc timestamptz', "compras text not null default '[]'", 'gem_din_dia date', 'gem_din int not null default 0'])
       await q('alter table jugadores add column if not exists ' + c);
     await q("alter table jugadores add column if not exists bio text not null default ''");
-    for (const c of ['pase_xp int not null default 0', 'pase_prem boolean not null default false', `pase_cob text not null default '{"f":[],"p":[]}'`, 'giros int not null default 10', 'giros_esp int not null default 0',
+    for (const c of ['pase_t int not null default 1', `pase_tipos text not null default '[]'`, 'pase_xp int not null default 0', 'pase_prem boolean not null default false', `pase_cob text not null default '{"f":[],"p":[]}'`, 'giros int not null default 10', 'giros_esp int not null default 0',
       'xp_dia date', 'xp_torre int not null default 0', 'xp_mew int not null default 0', 'xp_foto int not null default 0', 'xp_asc timestamptz'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('alter table likes add column if not exists creado timestamptz not null default now()');
@@ -83,7 +83,7 @@ function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La c
 const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
 // personaje exclusivo: solo esta cuenta puede tenerlo
 const EXCL = { tipo: 'nelson', clave: 'nelsoooonx' };
-const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
 async function admin(c) {
   if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
   const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
@@ -115,7 +115,7 @@ async function posts(c, where, args) {
   return r.map(x => ({ id: x.id, p: JSON.parse(x.datos), txt: x.texto, at: x.creado, u: x.u, lk: x.lk, yo: x.yo, sigo: x.sigo, mia: x.jid === c.id, vip: x.vip, nc: x.nc, ...adorno(x.comp) }));
 }
 function adorno(comp) { let l = []; try { l = JSON.parse(comp); } catch {} const t = l.filter(x => typeof x === 'string' && x.startsWith('t:')).pop();
-  return { tit: t ? t.slice(2) : '', mk: l.includes('marco_leyenda') ? 'leyenda' : l.includes('marco_t1') ? 't1' : '' }; }
+  return { tit: t ? t.slice(2) : '', mk: l.includes('marco_t2') ? 't2' : l.includes('marco_leyenda') ? 'leyenda' : l.includes('marco_t1') ? 't1' : '' }; }
 let topRed = { at: 0, l: [] };
 async function top() {
   if (Date.now() - topRed.at > 20000) topRed = { at: Date.now(), l: (await q(`select j.id, j.usuario u, count(s.seguidor)::int n from jugadores j join seguidores s on s.seguido=j.id
@@ -138,12 +138,15 @@ async function estado(id) {
   return { g: r.gemas, racha: r.racha, hoy: r.hoy, compras: Array.isArray(c) ? c : [], tienda: TIENDA };
 }
 /* ---------- pase de batalla: temporada 1 ---------- */
-const PASE = { t: 1, precio: 250, xpNivel: 100, niveles: 100, giro: 3, giroEsp: 50 };
+const PASE = { t: 2, nombre: 'Look School', fin: '2027-03-01T03:00:00Z', precio: 250, xpNivel: 100, niveles: 100, giro: 3, giroEsp: 50 };
+const TIPOS_PASE = { 30: 'nerd', 60: 'bullyr', 100: 'goodboy' };
+// arquetipos que se pueden comprar con diamantes (no todos)
+const TIENDA_T = { pretty: 40, surf: 40, adonis: 60, vampiro: 120, heroico: 150, wolf: 250 };
 const PREMIOS = (() => { // [gratis, premium] por nivel
-  const T = { 20: 'Mogger T1', 40: 'Ascendido', 60: 'Chad de temporada', 80: 'Leyenda del mewing' }, l = [];
+  const T = { 20: 'Delegado de curso', 40: 'Mejor compañero', 80: 'Rey del recreo', 90: 'Cuadro de honor' }, l = [];
   for (let n = 1; n <= PASE.niveles; n++) {
-    const f = n === 100 ? { k: 'titulo', v: 'Veterano T1' } : n % 10 === 0 ? { k: 'giro', n: 1 } : n % 5 === 0 ? { k: 'gemas', n: 5 } : n % 3 === 0 ? { k: 'energia' } : { k: 'dinero', n: 200 * n };
-    const p = n === 100 ? { k: 'marco', v: 'marco_leyenda' } : n === 50 ? { k: 'marco', v: 'marco_t1' } : T[n] ? { k: 'titulo', v: T[n] } : n % 25 === 0 ? { k: 'giro_esp', n: 1 } : n % 10 === 0 ? { k: 'giro', n: 2 }
+    const f = n === 100 ? { k: 'titulo', v: 'Graduado T2' } : n % 10 === 0 ? { k: 'giro', n: 1 } : n % 5 === 0 ? { k: 'gemas', n: 5 } : n % 3 === 0 ? { k: 'energia' } : { k: 'dinero', n: 200 * n };
+    const p = TIPOS_PASE[n] ? { k: 'tipo', v: TIPOS_PASE[n] } : n === 50 ? { k: 'marco', v: 'marco_t2' } : T[n] ? { k: 'titulo', v: T[n] } : n % 25 === 0 ? { k: 'giro_esp', n: 1 } : n % 10 === 0 ? { k: 'giro', n: 2 }
       : n % 5 === 0 ? { k: 'gemas', n: 15 } : n % 2 === 0 ? { k: 'dinero', n: 600 * n } : { k: 'gemas', n: 3 };
     l.push([f, p]);
   }
@@ -151,10 +154,16 @@ const PREMIOS = (() => { // [gratis, premium] por nivel
 })();
 async function xp(id, n) { await q('update jugadores set pase_xp=least(pase_xp+$2, $3) where id=$1', [id, n, PASE.niveles * PASE.xpNivel]); }
 async function hoyXp(id) { await q('update jugadores set xp_dia=current_date, xp_torre=0, xp_mew=0, xp_foto=0 where id=$1 and (xp_dia is null or xp_dia < current_date)', [id]); }
+const acabo = () => Date.now() > Date.parse(PASE.fin);
 async function pase(id) {
-  const r = (await q('select pase_xp, pase_prem, pase_cob, giros, giros_esp, gemas from jugadores where id=$1', [id])).rows[0]; if (!r) throw new Fail(401, 'Entra a tu cuenta primero.');
+  let r = (await q('select pase_t, pase_tipos, pase_xp, pase_prem, pase_cob, giros, giros_esp, gemas from jugadores where id=$1', [id])).rows[0]; if (!r) throw new Fail(401, 'Entra a tu cuenta primero.');
+  if (r.pase_t !== PASE.t) { // temporada nueva: el pase parte de cero (los giros y diamantes se mantienen)
+    await q(`update jugadores set pase_t=$2, pase_xp=0, pase_prem=false, pase_cob='{"f":[],"p":[]}', pase_tipos='[]' where id=$1 and pase_t<>$2`, [id, PASE.t]);
+    r = { ...r, pase_t: PASE.t, pase_xp: 0, pase_prem: false, pase_cob: '{"f":[],"p":[]}', pase_tipos: '[]' };
+  }
   let cob = { f: [], p: [] }; try { cob = JSON.parse(r.pase_cob); } catch {}
-  return { t: PASE.t, xp: r.pase_xp, nivel: Math.min(PASE.niveles, Math.floor(r.pase_xp / PASE.xpNivel)), prem: r.pase_prem, cob, giros: r.giros, giros_esp: r.giros_esp, g: r.gemas, precio: PASE.precio, xpNivel: PASE.xpNivel, giro: PASE.giro, giroEsp: PASE.giroEsp, premios: PREMIOS };
+  let tipos = []; try { tipos = JSON.parse(r.pase_tipos).filter(k => TIPOS.includes(k)); } catch {}
+  return { t: PASE.t, nombre: PASE.nombre, fin: PASE.fin, acabo: acabo(), tipos: acabo() ? [] : tipos, xp: r.pase_xp, nivel: Math.min(PASE.niveles, Math.floor(r.pase_xp / PASE.xpNivel)), prem: r.pase_prem, cob, giros: r.giros, giros_esp: r.giros_esp, g: r.gemas, precio: PASE.precio, xpNivel: PASE.xpNivel, giro: PASE.giro, giroEsp: PASE.giroEsp, premios: PREMIOS };
 }
 const red = c => { if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para usar Moggram.'); };
 
@@ -169,7 +178,7 @@ const API = {
     const n = r.rows[0]?.n || 0; if (n) await xp(c.id, n); return { n, ...await pase(c.id) };
   },
   async 'POST pase-comprar'(c) {
-    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.');
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); if (acabo()) throw new Fail(400, 'La temporada ya terminó.'); await pase(c.id);
     const r = await q('update jugadores set gemas=gemas-$2, pase_prem=true where id=$1 and not pase_prem and gemas >= $2', [c.id, PASE.precio]);
     if (!r.rowCount) { const p = await pase(c.id); throw new Fail(400, p.prem ? 'Ya tienes el pase premium.' : `Te faltan diamantes: el pase premium cuesta ${PASE.precio} 💎.`); }
     return pase(c.id);
@@ -177,7 +186,7 @@ const API = {
   async 'POST pase-cobrar'(c) {
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('pc' + c.id, 120, 1);
     const n = c.b.n, tr = c.b.p ? 'p' : 'f'; if (!Number.isInteger(n) || n < 1 || n > PASE.niveles) throw new Fail(400, 'Nivel no válido.');
-    const e = await pase(c.id); if (e.nivel < n) throw new Fail(400, 'Todavía no llegas a ese nivel.'); if (tr === 'p' && !e.prem) throw new Fail(400, 'Ese premio es del pase premium.');
+    const e = await pase(c.id); if (e.acabo) throw new Fail(400, 'La temporada ya terminó.'); if (e.nivel < n) throw new Fail(400, 'Todavía no llegas a ese nivel.'); if (tr === 'p' && !e.prem) throw new Fail(400, 'Ese premio es del pase premium.');
     if (e.cob[tr].includes(n)) throw new Fail(400, 'Ya lo cobraste.');
     const cob = { ...e.cob, [tr]: [...e.cob[tr], n] }, old = JSON.stringify(e.cob);
     const u = await q('update jugadores set pase_cob=$2 where id=$1 and pase_cob=$3', [c.id, JSON.stringify(cob), (await q('select pase_cob from jugadores where id=$1', [c.id])).rows[0].pase_cob]);
@@ -188,23 +197,41 @@ const API = {
     else if (P.k === 'giro_esp') await q('update jugadores set giros_esp=giros_esp+$2 where id=$1', [c.id, P.n]);
     else if (P.k === 'dinero') await gift({ dinero: P.n });
     else if (P.k === 'energia') await gift({ descanso: true });
+    else if (P.k === 'tipo') { if (!e.tipos.includes(P.v)) await q('update jugadores set pase_tipos=$2 where id=$1', [c.id, JSON.stringify([...e.tipos, P.v])]); }
     else { const l = (await estado(c.id)).compras, v = P.k === 'titulo' ? 't:' + P.v : P.v; if (!l.includes(v)) await q('update jugadores set compras=$2 where id=$1', [c.id, JSON.stringify([...l, v])]); }
     return { premio: P, ...await pase(c.id) };
   },
   async 'POST pase-cobrar-todo'(c) { // cobra todo lo pendiente de una vez y junta el dinero en un solo regalo
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('pct' + c.id, 10, 1);
     const raw = (await q('select pase_cob from jugadores where id=$1', [c.id])).rows[0].pase_cob, e = await pase(c.id), cob = { f: [...e.cob.f], p: [...e.cob.p] };
-    let gem = 0, gir = 0, esp = 0, din = 0, ene = false, n = 0; const add = [];
+    if (e.acabo) throw new Fail(400, 'La temporada ya terminó.');
+    let gem = 0, gir = 0, esp = 0, din = 0, ene = false, n = 0; const add = [], tip = [...e.tipos];
     for (let i = 1; i <= e.nivel; i++) for (const tr of e.prem ? ['f', 'p'] : ['f']) {
       if (cob[tr].includes(i)) continue; cob[tr].push(i); n++; const P = PREMIOS[i - 1][tr === 'p' ? 1 : 0];
-      if (P.k === 'gemas') gem += P.n; else if (P.k === 'giro') gir += P.n; else if (P.k === 'giro_esp') esp += P.n; else if (P.k === 'dinero') din += P.n; else if (P.k === 'energia') ene = true; else add.push(P.k === 'titulo' ? 't:' + P.v : P.v);
+      if (P.k === 'gemas') gem += P.n; else if (P.k === 'giro') gir += P.n; else if (P.k === 'giro_esp') esp += P.n; else if (P.k === 'dinero') din += P.n; else if (P.k === 'energia') ene = true; else if (P.k === 'tipo') { if (!tip.includes(P.v)) tip.push(P.v); } else add.push(P.k === 'titulo' ? 't:' + P.v : P.v);
     }
     if (!n) return { n, ...e };
     const l = (await estado(c.id)).compras, comp = JSON.stringify([...l, ...add.filter(v => !l.includes(v))]);
-    const u = await q('update jugadores set pase_cob=$2, gemas=gemas+$4, giros=giros+$5, giros_esp=giros_esp+$6, compras=$7 where id=$1 and pase_cob=$3', [c.id, JSON.stringify(cob), raw, gem, gir, esp, comp]);
+    const u = await q('update jugadores set pase_cob=$2, gemas=gemas+$4, giros=giros+$5, giros_esp=giros_esp+$6, compras=$7, pase_tipos=$8 where id=$1 and pase_cob=$3', [c.id, JSON.stringify(cob), raw, gem, gir, esp, comp, JSON.stringify(tip)]);
     if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
     if (din || ene) await q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: din, tipo: '', descanso: ene, msg: 'Pase de batalla' })]);
     return { n, ...await pase(c.id) };
+  },
+  async 'POST pase-usar'(c) { // pone en una casilla un arquetipo ganado en el pase (se puede guardar hasta que acabe la temporada)
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('pu' + c.id, 20, 1);
+    const e = await pase(c.id), k = c.b.k; if (e.acabo) throw new Fail(400, 'La temporada ya terminó.');
+    if (!e.tipos.includes(k)) throw new Fail(400, 'No tienes ese arquetipo por reclamar.');
+    const u = await q("update jugadores set pase_tipos=$2 where id=$1 and pase_tipos like $3", [c.id, JSON.stringify(e.tipos.filter(x => x !== k)), '%"' + k + '"%']);
+    if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
+    return pase(c.id);
+  },
+  async 'GET tienda'(c) { return { l: Object.entries(TIENDA_T).map(([k, p]) => ({ k, p })), g: c.id ? (await pase(c.id)).g : 0 }; },
+  async 'POST tienda-comprar'(c) {
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para comprar en la tienda.'); limit('tc' + c.id, 20, 1);
+    const k = c.b.k, p = TIENDA_T[k]; if (!p) throw new Fail(400, 'Ese arquetipo no está en la tienda.');
+    const r = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2 returning gemas', [c.id, p]);
+    if (!r.rowCount) throw new Fail(400, `Te faltan diamantes: cuesta ${p} 💎.`);
+    return { k, g: r.rows[0].gemas };
   },
   async 'POST girar'(c) { // cada giro de ruleta: primero los gratis, despues diamantes
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('gir' + c.id, 30, 1);
