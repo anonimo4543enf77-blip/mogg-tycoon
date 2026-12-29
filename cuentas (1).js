@@ -1,0 +1,438 @@
+// Cuentas de jugador: registro, sesion, partidas guardadas, nombres y record.
+// Necesita DATABASE_URL (Postgres). Sin ella el juego funciona igual, pero sin cuentas.
+// ADMIN_USUARIO: la unica cuenta que puede usar el panel /admin (regalos y mejoras para otros jugadores).
+const crypto = require('crypto');
+const { nkey, rude } = require('./nombres.js');
+const URL_DB = process.env.DATABASE_URL || '';
+const on = !!URL_DB;
+let pool = null, ready = false;
+const names = new Map(), sess = new Map();
+const q = (t, v) => pool.query(t, v);
+const sha = x => crypto.createHash('sha256').update(x).digest('hex');
+const DAYS = 90;
+
+async function boot() {
+  if (!pool) {
+    const { Pool } = require('pg');
+    pool = new Pool({ connectionString: URL_DB, max: 5, idleTimeoutMillis: 10000, connectionTimeoutMillis: 15000 });
+    pool.on('error', e => console.error('Base de datos:', e.message));
+  }
+  try {
+    await q(`create table if not exists jugadores(id text primary key, usuario text not null, clave text unique not null, pass text not null, rec text not null,
+      partida text, rev int not null default 0, gana int not null default 0, pierde int not null default 0, creado timestamptz not null default now())`);
+    await q('create table if not exists sesiones(tok text primary key, jugador text not null references jugadores(id) on delete cascade, vence timestamptz not null)');
+    await q('create table if not exists nombres(clave text primary key, jugador text not null references jugadores(id) on delete cascade)');
+    await q('create index if not exists sesiones_j on sesiones(jugador)');
+    await q('create table if not exists seguidores(seguidor text not null references jugadores(id) on delete cascade, seguido text not null references jugadores(id) on delete cascade, creado timestamptz not null default now(), primary key(seguidor, seguido))');
+    await q('create index if not exists seguidores_b on seguidores(seguido)');
+    await q('create table if not exists fotos(id serial primary key, jugador text not null references jugadores(id) on delete cascade, datos text not null, texto text not null default \'\', creado timestamptz not null default now())');
+    await q('create index if not exists fotos_j on fotos(jugador, creado desc)');
+    await q('create table if not exists likes(foto int not null references fotos(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, primary key(foto, jugador))');
+    await q('alter table jugadores add column if not exists premio date');
+    for (const c of ['gemas int not null default 0', 'gem_dia date', 'racha int not null default 0', 'gem_lk_dia date', 'gem_lk int not null default 0', 'gem_asc timestamptz', "compras text not null default '[]'", 'gem_din_dia date', 'gem_din int not null default 0'])
+      await q('alter table jugadores add column if not exists ' + c);
+    await q("alter table jugadores add column if not exists bio text not null default ''");
+    for (const c of ['pase_t int not null default 1', `pase_tipos text not null default '[]'`, 'pase_xp int not null default 0', 'pase_prem boolean not null default false', `pase_cob text not null default '{"f":[],"p":[]}'`, 'giros int not null default 10', 'giros_esp int not null default 0',
+      'xp_dia date', 'xp_torre int not null default 0', 'xp_mew int not null default 0', 'xp_foto int not null default 0', 'xp_asc timestamptz'])
+      await q('alter table jugadores add column if not exists ' + c);
+    await q('alter table likes add column if not exists creado timestamptz not null default now()');
+    await q('create table if not exists comentarios(id serial primary key, foto int not null references fotos(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, texto text not null, creado timestamptz not null default now())');
+    await q('create index if not exists comentarios_f on comentarios(foto, id)');
+    await q('create table if not exists regalos(id serial primary key, jugador text not null references jugadores(id) on delete cascade, datos text not null, creado timestamptz not null default now())');
+    await q('delete from sesiones where vence < now()');
+    names.clear(); for (const r of (await q('select clave, jugador from nombres')).rows) names.set(r.clave, r.jugador);
+    ready = true; console.log('Cuentas activas');
+  } catch (e) { console.error('No pude conectar la base de datos:', e.message); setTimeout(boot, 10000).unref(); }
+}
+if (on) boot();
+
+/* ---------- contraseñas ---------- */
+let busy = 0; const line = [];
+async function scrypt(p, salt) { // de a pocas a la vez, porque cada una usa 32 MB
+  if (busy >= 3) { if (line.length > 60) throw new Fail(503, 'Hay mucha gente entrando. Intenta en un minuto.'); await new Promise(k => line.push(k)); }
+  busy++;
+  try { return await new Promise((ok, no) => crypto.scrypt(p, salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => e ? no(e) : ok(k))); } finally { busy--; line.shift()?.(); }
+}
+const hash = async p => { const s = crypto.randomBytes(16); return s.toString('hex') + ':' + (await scrypt(p, s)).toString('hex'); };
+const FAKE = '00'.repeat(16) + ':' + '00'.repeat(32);
+const check = async (p, h) => { const [s, k] = h.split(':'); return crypto.timingSafeEqual(await scrypt(p, Buffer.from(s, 'hex')), Buffer.from(k, 'hex')); };
+const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.randomBytes(16); return [...b].map(x => A[x % 32]).join('').replace(/(.{4})(?=.)/g, '$1-'); };
+const codeHash = c => sha(String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+
+/* ---------- limites de intentos ---------- */
+class Fail extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+const hits = new Map();
+function limit(k, max, min) { const n = Date.now(), a = (hits.get(k) || []).filter(t => n - t < min * 60000); if (a.length >= max) throw new Fail(429, 'Demasiados intentos. Espera unos minutos.'); a.push(n); hits.set(k, a); }
+setInterval(() => { const n = Date.now(); for (const [k, a] of hits) if (n - a[a.length - 1] > 3600000) hits.delete(k); for (const [k, s] of sess) if (n - s.at > 300000) sess.delete(k); }, 60000).unref();
+
+/* ---------- sesion ---------- */
+const cookie = req => /(?:^|;\s*)mogg=([a-f0-9]{64})/.exec(req.headers.cookie || '')?.[1];
+async function who(req) {
+  const c = cookie(req); if (!ready || !c) return null; const t = sha(c), m = sess.get(t); if (m && Date.now() - m.at < 300000) return m.id;
+  const r = (await q('select jugador from sesiones where tok=$1 and vence > now()', [t])).rows[0]; if (!r) return null; sess.set(t, { id: r.jugador, at: Date.now() }); return r.jugador;
+}
+const setCookie = (req, res, v, age) => res.setHeader('set-cookie', `mogg=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`);
+async function login(req, res, id) { const t = crypto.randomBytes(32).toString('hex'); await q(`insert into sesiones values($1,$2,now()+interval '${DAYS} days')`, [sha(t), id]); setCookie(req, res, t, DAYS * 86400); }
+const drop = id => { for (const [k, s] of sess) if (s.id === id) sess.delete(k); };
+
+const ukey = u => String(u).toLowerCase();
+function badUser(u) { if (typeof u !== 'string' || !/^[A-Za-z0-9_]{3,16}$/.test(u)) return 'El usuario lleva de 3 a 16 letras, números o guion bajo.'; if (rude(u)) return 'Elige otro usuario.'; return ''; }
+function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La contraseña necesita 8 caracteres o más.'; if (p.length > 100) return 'La contraseña es muy larga.'; if (ukey(p) === ukey(u) || /^(.)\1+$/.test(p) || /^(12345678|123456789|1234567890|password|contraseña|contrasena|qwertyui|qwerty123|abcd1234|moggtycoon)$/i.test(p)) return 'Esa contraseña es muy fácil de adivinar.'; return ''; }
+
+/* ---------- panel de admin: solo la cuenta de ADMIN_USUARIO ---------- */
+const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
+// personaje exclusivo: solo esta cuenta puede tenerlo
+const EXCL = { tipo: 'nelson', clave: 'nelsoooonx' };
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+async function admin(c) {
+  if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
+  const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
+  if (!r || r.clave !== ADMIN) throw new Fail(404, 'No encontrado');
+  limit('adm' + c.id, 240, 10);
+}
+function resumen(p) { // personajes guardados de un jugador, sin el resto de la partida
+  let d = null; try { d = JSON.parse(p); } catch {} const l = Array.isArray(d?.slots) ? d.slots : [];
+  return l.map(x => x && typeof x === 'object' ? { nm: String(x.nm || '').slice(0, 30), t: TIPOS_FOTO.includes(x.type) ? x.type : '?', taps: +x.taps || 0, money: Math.round(+x.money || 0) } : null);
+}
+
+/* ---------- Moggram: la red social del juego ---------- */
+const TOP_PREMIO = 500, FILTROS = ['sol', 'rosa', 'menta', 'noche', 'oro', 'diamante', 'arcoiris', 'fuego'], VIP = ['diamante', 'arcoiris', 'fuego'], POSES = ['selfie', 'cuerpo', 'flex', 'jarra', 'saludo'], TIPOS_FOTO = [...TIPOS, EXCL.tipo];
+const nro = (x, a, b) => typeof x === 'number' && isFinite(x) ? Math.round(Math.max(a, Math.min(b, x)) * 1000) / 1000 : a;
+const palabra = x => typeof x === 'string' && /^[a-zA-Z]{1,12}$/.test(x) ? x : '';
+function foto(p) { // solo numeros y palabras cortas: el juego dibuja la foto con esto
+  p = p && typeof p === 'object' ? p : {};
+  if (!TIPOS_FOTO.includes(p.t)) throw new Fail(400, 'Esa foto no se puede subir.');
+  const n = String(p.n || '').replace(/[^\p{L} '-]/gu, '').trim().slice(0, 30);
+  return { n, t: p.t, x: nro(p.x, 0, 100), s: nro(p.s, 0, 1), k: nro(p.k, 0, 1), b: nro(p.b, 0, 1.3), h: nro(p.h, 0, 1), o: nro(p.o, 0, 1), cm: nro(p.cm, 140, 210), hr: palabra(p.hr), bd: palabra(p.bd), pf: nro(p.pf, 0, 6) | 0, ro: nro(p.ro, 0, 2) | 0, f: FILTROS.includes(p.f) ? p.f : 'sol', po: POSES.includes(p.po) ? p.po : 'selfie' };
+}
+const texto = (x, n = 80) => String(x || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const segs = 'select count(*)::int from seguidores where seguido=';
+async function esAdmin(c) { if (!ADMIN || !c.id) return false; const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0]; return !!r && r.clave === ADMIN; }
+async function posts(c, where, args) {
+  const r = (await q(`select f.id, f.datos, f.texto, f.creado, j.usuario u, j.id jid, (select count(*)::int from likes l where l.foto=f.id) lk,
+    exists(select 1 from likes l where l.foto=f.id and l.jugador=$1) yo, exists(select 1 from seguidores s where s.seguidor=$1 and s.seguido=j.id) sigo, (select count(*)::int from comentarios k where k.foto=f.id) nc
+    , j.compras like '%"marco"%' vip, j.compras comp from fotos f join jugadores j on j.id=f.jugador ${where} order by f.creado desc limit 40`, [c.id || '', ...args])).rows;
+  return r.map(x => ({ id: x.id, p: JSON.parse(x.datos), txt: x.texto, at: x.creado, u: x.u, lk: x.lk, yo: x.yo, sigo: x.sigo, mia: x.jid === c.id, vip: x.vip, nc: x.nc, ...adorno(x.comp) }));
+}
+function adorno(comp) { let l = []; try { l = JSON.parse(comp); } catch {} const t = l.filter(x => typeof x === 'string' && x.startsWith('t:')).pop();
+  return { tit: t ? t.slice(2) : '', mk: l.includes('marco_t2') ? 't2' : l.includes('marco_leyenda') ? 'leyenda' : l.includes('marco_t1') ? 't1' : '' }; }
+let topRed = { at: 0, l: [] };
+async function top() {
+  if (Date.now() - topRed.at > 20000) topRed = { at: Date.now(), l: (await q(`select j.id, j.usuario u, count(s.seguidor)::int n from jugadores j join seguidores s on s.seguido=j.id
+    group by j.id order by n desc, min(s.creado) asc limit 10`)).rows };
+  return topRed.l;
+}
+// el top 1 de seguidores recibe $500 en todos sus personajes, una vez al dia
+async function premio(c) {
+  const t = (await top())[0]; if (!t || t.id !== c.id) return;
+  const r = await q('update jugadores set premio=current_date where id=$1 and (premio is null or premio < current_date)', [c.id]);
+  if (r.rowCount) await q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: TOP_PREMIO, tipo: '', descanso: false, msg: 'Premio diario por ser el top 1 de Moggram' })]);
+}
+/* ---------- diamantes: moneda de la cuenta ---------- */
+// todo se suma y se descuenta aqui; el navegador solo muestra y aplica lo que el servidor aprueba
+const TIENDA = { filtros: { p: 30, unico: 1 }, marco: { p: 40, unico: 1 }, dinero: { p: 15, dia: 3 }, energia: { p: 8 } };
+async function gemas(id, n) { await q('update jugadores set gemas=gemas+$2 where id=$1', [id, n]); }
+async function estado(id) {
+  const r = (await q('select gemas, racha, gem_dia, compras, (gem_dia is not null and gem_dia >= current_date) hoy from jugadores where id=$1', [id])).rows[0];
+  if (!r) throw new Fail(401, 'Entra a tu cuenta primero.'); let c = []; try { c = JSON.parse(r.compras); } catch {}
+  return { g: r.gemas, racha: r.racha, hoy: r.hoy, compras: Array.isArray(c) ? c : [], tienda: TIENDA };
+}
+/* ---------- pase de batalla: temporada 1 ---------- */
+const PASE = { t: 2, nombre: 'Look School', fin: '2027-03-01T03:00:00Z', precio: 250, xpNivel: 100, niveles: 100, giro: 3, giroEsp: 50 };
+const TIPOS_PASE = { 30: 'nerd', 60: 'bullyr', 100: 'goodboy' };
+// arquetipos que se pueden comprar con diamantes (no todos)
+const TIENDA_T = { pretty: 40, surf: 40, adonis: 60, vampiro: 120, heroico: 150, wolf: 250 };
+const PREMIOS = (() => { // [gratis, premium] por nivel
+  const T = { 20: 'Delegado de curso', 40: 'Mejor compañero', 80: 'Rey del recreo', 90: 'Cuadro de honor' }, l = [];
+  for (let n = 1; n <= PASE.niveles; n++) {
+    const f = n === 100 ? { k: 'titulo', v: 'Graduado T2' } : n % 10 === 0 ? { k: 'giro', n: 1 } : n % 5 === 0 ? { k: 'gemas', n: 5 } : n % 3 === 0 ? { k: 'energia' } : { k: 'dinero', n: 200 * n };
+    const p = TIPOS_PASE[n] ? { k: 'tipo', v: TIPOS_PASE[n] } : n === 50 ? { k: 'marco', v: 'marco_t2' } : T[n] ? { k: 'titulo', v: T[n] } : n % 25 === 0 ? { k: 'giro_esp', n: 1 } : n % 10 === 0 ? { k: 'giro', n: 2 }
+      : n % 5 === 0 ? { k: 'gemas', n: 15 } : n % 2 === 0 ? { k: 'dinero', n: 600 * n } : { k: 'gemas', n: 3 };
+    l.push([f, p]);
+  }
+  return l;
+})();
+async function xp(id, n) { await q('update jugadores set pase_xp=least(pase_xp+$2, $3) where id=$1', [id, n, PASE.niveles * PASE.xpNivel]); }
+async function hoyXp(id) { await q('update jugadores set xp_dia=current_date, xp_torre=0, xp_mew=0, xp_foto=0 where id=$1 and (xp_dia is null or xp_dia < current_date)', [id]); }
+const acabo = () => Date.now() > Date.parse(PASE.fin);
+async function pase(id) {
+  let r = (await q('select pase_t, pase_tipos, pase_xp, pase_prem, pase_cob, giros, giros_esp, gemas from jugadores where id=$1', [id])).rows[0]; if (!r) throw new Fail(401, 'Entra a tu cuenta primero.');
+  if (r.pase_t !== PASE.t) { // temporada nueva: el pase parte de cero (los giros y diamantes se mantienen)
+    await q(`update jugadores set pase_t=$2, pase_xp=0, pase_prem=false, pase_cob='{"f":[],"p":[]}', pase_tipos='[]' where id=$1 and pase_t<>$2`, [id, PASE.t]);
+    r = { ...r, pase_t: PASE.t, pase_xp: 0, pase_prem: false, pase_cob: '{"f":[],"p":[]}', pase_tipos: '[]' };
+  }
+  let cob = { f: [], p: [] }; try { cob = JSON.parse(r.pase_cob); } catch {}
+  let tipos = []; try { tipos = JSON.parse(r.pase_tipos).filter(k => TIPOS.includes(k)); } catch {}
+  return { t: PASE.t, nombre: PASE.nombre, fin: PASE.fin, acabo: acabo(), tipos: acabo() ? [] : tipos, xp: r.pase_xp, nivel: Math.min(PASE.niveles, Math.floor(r.pase_xp / PASE.xpNivel)), prem: r.pase_prem, cob, giros: r.giros, giros_esp: r.giros_esp, g: r.gemas, precio: PASE.precio, xpNivel: PASE.xpNivel, giro: PASE.giro, giroEsp: PASE.giroEsp, premios: PREMIOS };
+}
+const red = c => { if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para usar Moggram.'); };
+
+const API = {
+  async 'GET pase'(c) { if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); return pase(c.id); },
+  async 'POST pase-xp'(c) { // lo que el juego reporta, con topes por dia
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('xp' + c.id, 60, 1); await hoyXp(c.id); const k = c.b.k; let r;
+    if (k === 'torre') r = await q('update jugadores set xp_torre=xp_torre+1 where id=$1 and xp_torre < 12 returning 40 n', [c.id]);
+    else if (k === 'mewing') r = await q('update jugadores set xp_mew=xp_mew+1 where id=$1 and xp_mew < 5 returning 25 n', [c.id]);
+    else if (k === 'ascenso') r = await q("update jugadores set xp_asc=now() where id=$1 and (xp_asc is null or xp_asc < now() - interval '6 hours') returning 200 n", [c.id]);
+    else throw new Fail(400, 'No válido.');
+    const n = r.rows[0]?.n || 0; if (n) await xp(c.id, n); return { n, ...await pase(c.id) };
+  },
+  async 'POST pase-comprar'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); if (acabo()) throw new Fail(400, 'La temporada ya terminó.'); await pase(c.id);
+    const r = await q('update jugadores set gemas=gemas-$2, pase_prem=true where id=$1 and not pase_prem and gemas >= $2', [c.id, PASE.precio]);
+    if (!r.rowCount) { const p = await pase(c.id); throw new Fail(400, p.prem ? 'Ya tienes el pase premium.' : `Te faltan diamantes: el pase premium cuesta ${PASE.precio} 💎.`); }
+    return pase(c.id);
+  },
+  async 'POST pase-cobrar'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('pc' + c.id, 120, 1);
+    const n = c.b.n, tr = c.b.p ? 'p' : 'f'; if (!Number.isInteger(n) || n < 1 || n > PASE.niveles) throw new Fail(400, 'Nivel no válido.');
+    const e = await pase(c.id); if (e.acabo) throw new Fail(400, 'La temporada ya terminó.'); if (e.nivel < n) throw new Fail(400, 'Todavía no llegas a ese nivel.'); if (tr === 'p' && !e.prem) throw new Fail(400, 'Ese premio es del pase premium.');
+    if (e.cob[tr].includes(n)) throw new Fail(400, 'Ya lo cobraste.');
+    const cob = { ...e.cob, [tr]: [...e.cob[tr], n] }, old = JSON.stringify(e.cob);
+    const u = await q('update jugadores set pase_cob=$2 where id=$1 and pase_cob=$3', [c.id, JSON.stringify(cob), (await q('select pase_cob from jugadores where id=$1', [c.id])).rows[0].pase_cob]);
+    if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
+    const P = PREMIOS[n - 1][tr === 'p' ? 1 : 0], gift = d => q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: 0, tipo: '', descanso: false, ...d, msg: `Pase de batalla, nivel ${n}` })]);
+    if (P.k === 'gemas') await gemas(c.id, P.n);
+    else if (P.k === 'giro') await q('update jugadores set giros=giros+$2 where id=$1', [c.id, P.n]);
+    else if (P.k === 'giro_esp') await q('update jugadores set giros_esp=giros_esp+$2 where id=$1', [c.id, P.n]);
+    else if (P.k === 'dinero') await gift({ dinero: P.n });
+    else if (P.k === 'energia') await gift({ descanso: true });
+    else if (P.k === 'tipo') { if (!e.tipos.includes(P.v)) await q('update jugadores set pase_tipos=$2 where id=$1', [c.id, JSON.stringify([...e.tipos, P.v])]); }
+    else { const l = (await estado(c.id)).compras, v = P.k === 'titulo' ? 't:' + P.v : P.v; if (!l.includes(v)) await q('update jugadores set compras=$2 where id=$1', [c.id, JSON.stringify([...l, v])]); }
+    return { premio: P, ...await pase(c.id) };
+  },
+  async 'POST pase-cobrar-todo'(c) { // cobra todo lo pendiente de una vez y junta el dinero en un solo regalo
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('pct' + c.id, 10, 1);
+    const raw = (await q('select pase_cob from jugadores where id=$1', [c.id])).rows[0].pase_cob, e = await pase(c.id), cob = { f: [...e.cob.f], p: [...e.cob.p] };
+    if (e.acabo) throw new Fail(400, 'La temporada ya terminó.');
+    let gem = 0, gir = 0, esp = 0, din = 0, ene = false, n = 0; const add = [], tip = [...e.tipos];
+    for (let i = 1; i <= e.nivel; i++) for (const tr of e.prem ? ['f', 'p'] : ['f']) {
+      if (cob[tr].includes(i)) continue; cob[tr].push(i); n++; const P = PREMIOS[i - 1][tr === 'p' ? 1 : 0];
+      if (P.k === 'gemas') gem += P.n; else if (P.k === 'giro') gir += P.n; else if (P.k === 'giro_esp') esp += P.n; else if (P.k === 'dinero') din += P.n; else if (P.k === 'energia') ene = true; else if (P.k === 'tipo') { if (!tip.includes(P.v)) tip.push(P.v); } else add.push(P.k === 'titulo' ? 't:' + P.v : P.v);
+    }
+    if (!n) return { n, ...e };
+    const l = (await estado(c.id)).compras, comp = JSON.stringify([...l, ...add.filter(v => !l.includes(v))]);
+    const u = await q('update jugadores set pase_cob=$2, gemas=gemas+$4, giros=giros+$5, giros_esp=giros_esp+$6, compras=$7, pase_tipos=$8 where id=$1 and pase_cob=$3', [c.id, JSON.stringify(cob), raw, gem, gir, esp, comp, JSON.stringify(tip)]);
+    if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
+    if (din || ene) await q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: din, tipo: '', descanso: ene, msg: 'Pase de batalla' })]);
+    return { n, ...await pase(c.id) };
+  },
+  async 'POST pase-usar'(c) { // pone en una casilla un arquetipo ganado en el pase (se puede guardar hasta que acabe la temporada)
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('pu' + c.id, 20, 1);
+    const e = await pase(c.id), k = c.b.k; if (e.acabo) throw new Fail(400, 'La temporada ya terminó.');
+    if (!e.tipos.includes(k)) throw new Fail(400, 'No tienes ese arquetipo por reclamar.');
+    const u = await q("update jugadores set pase_tipos=$2 where id=$1 and pase_tipos like $3", [c.id, JSON.stringify(e.tipos.filter(x => x !== k)), '%"' + k + '"%']);
+    if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
+    return pase(c.id);
+  },
+  async 'GET tienda'(c) { return { l: Object.entries(TIENDA_T).map(([k, p]) => ({ k, p })), g: c.id ? (await pase(c.id)).g : 0 }; },
+  async 'POST tienda-comprar'(c) {
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para comprar en la tienda.'); limit('tc' + c.id, 20, 1);
+    const k = c.b.k, p = TIENDA_T[k]; if (!p) throw new Fail(400, 'Ese arquetipo no está en la tienda.');
+    const r = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2 returning gemas', [c.id, p]);
+    if (!r.rowCount) throw new Fail(400, `Te faltan diamantes: cuesta ${p} 💎.`);
+    return { k, g: r.rows[0].gemas };
+  },
+  async 'POST girar'(c) { // cada giro de ruleta: primero los gratis, despues diamantes
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('gir' + c.id, 30, 1);
+    const esp = !!c.b.esp, col = esp ? 'giros_esp' : 'giros', precio = esp ? PASE.giroEsp : PASE.giro;
+    let r = await q(`update jugadores set ${col}=${col}-1 where id=$1 and ${col} > 0`, [c.id]), pago = 'giro';
+    if (!r.rowCount) { r = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, precio]); pago = 'gemas'; }
+    if (!r.rowCount) throw new Fail(400, esp ? `Un giro especial cuesta ${precio} 💎 y no te alcanza.` : `Se acabaron tus giros gratis. Cada giro cuesta ${precio} 💎 y no te alcanza.`);
+    return { pago, ...await pase(c.id) };
+  },
+  async 'GET gemas'(c) { if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); return estado(c.id); },
+  async 'POST gemas-diario'(c) { // premio por entrar cada dia: 5 + la racha, hasta 12
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.');
+    const r = (await q(`update jugadores set racha=case when gem_dia = current_date - 1 then racha + 1 else 1 end, gem_dia=current_date
+      where id=$1 and (gem_dia is null or gem_dia < current_date) returning racha`, [c.id])).rows[0];
+    let n = 0; if (r) { n = Math.min(5 + r.racha, 12); await gemas(c.id, n); await xp(c.id, 60); }
+    return { n, ...await estado(c.id) };
+  },
+  async 'POST gemas-ascenso'(c) { // ascender da 10, como maximo una vez cada 6 horas
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.');
+    const r = await q("update jugadores set gem_asc=now(), gemas=gemas+10 where id=$1 and (gem_asc is null or gem_asc < now() - interval '6 hours')", [c.id]);
+    return { n: r.rowCount ? 10 : 0, ...await estado(c.id) };
+  },
+  async 'POST gemas-comprar'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('gc' + c.id, 30, 1);
+    const k = c.b.item, it = Object.hasOwn(TIENDA, k) ? TIENDA[k] : null; if (!it) throw new Fail(400, 'Ese producto no existe.');
+    const e = await estado(c.id);
+    if (it.unico && e.compras.includes(k)) throw new Fail(400, 'Ya lo tienes.');
+    if (it.dia) { const d = (await q('select (gem_din_dia = current_date) hoy, gem_din from jugadores where id=$1', [c.id])).rows[0]; if (d.hoy && d.gem_din >= it.dia) throw new Fail(429, `Solo puedes comprar esto ${it.dia} veces al día.`); }
+    const compras = it.unico ? JSON.stringify([...e.compras, k]) : JSON.stringify(e.compras);
+    const r = await q('update jugadores set gemas=gemas-$2, compras=$3 where id=$1 and gemas >= $2', [c.id, it.p, compras]);
+    if (!r.rowCount) throw new Fail(400, 'No te alcanzan los diamantes.');
+    if (it.dia) await q('update jugadores set gem_din=case when gem_din_dia = current_date then gem_din + 1 else 1 end, gem_din_dia=current_date where id=$1', [c.id]);
+    return { ok: k, ...await estado(c.id) };
+  },
+  async 'GET red-feed'(c) {
+    const ver = new URL(c.req.url, 'http://x').searchParams.get('ver');
+    const l = ver === 'siguiendo' ? await posts(c, 'where f.jugador in (select seguido from seguidores where seguidor=$1)', []) : await posts(c, '', []);
+    return { l, adm: await esAdmin(c) };
+  },
+  async 'GET red-perfil'(c) {
+    const u = ukey(new URL(c.req.url, 'http://x').searchParams.get('u') || '');
+    const j = (await q('select id, usuario, creado, bio, compras from jugadores where clave=$1', [u])).rows[0]; if (!j) throw new Fail(404, 'Ese jugador no existe.');
+    const [a, b] = await Promise.all([q(segs + '$1', [j.id]), q('select count(*)::int from seguidores where seguidor=$1', [j.id])]);
+    return { u: j.usuario, bio: j.bio, tit: adorno(j.compras).tit, yo: j.id === c.id, seg: a.rows[0].count, sig: b.rows[0].count, sigo: !!c.id && (await q('select 1 from seguidores where seguidor=$1 and seguido=$2', [c.id, j.id])).rowCount > 0,
+      top: (await top()).findIndex(x => x.id === j.id) + 1, l: await posts(c, 'where f.jugador=$2', [j.id]), adm: await esAdmin(c) };
+  },
+  async 'GET red-com'(c) {
+    const id = +new URL(c.req.url, 'http://x').searchParams.get('id'); if (!Number.isInteger(id)) throw new Fail(400, 'Falta la foto.');
+    const f = (await q('select jugador from fotos where id=$1', [id])).rows[0]; if (!f) throw new Fail(404, 'Esa foto ya no está.');
+    const adm = await esAdmin(c), r = (await q('select k.id, k.texto, k.creado, k.jugador, j.usuario u from comentarios k join jugadores j on j.id=k.jugador where k.foto=$1 order by k.id desc limit 50', [id])).rows.reverse();
+    return { l: r.map(x => ({ id: x.id, u: x.u, txt: x.texto, at: x.creado, borra: !!c.id && (x.jugador === c.id || f.jugador === c.id || adm) })) };
+  },
+  async 'POST red-com'(c) {
+    red(c); const id = c.b.id, t = texto(c.b.txt, 120); if (!Number.isInteger(id) || !t) throw new Fail(400, 'Escribe algo primero.');
+    try { limit('com1' + c.id, 1, 4 / 60); } catch { throw new Fail(429, 'Espera unos segundos antes de comentar otra vez.'); }
+    try { limit('com' + c.id, 80, 24 * 60); } catch { throw new Fail(429, 'Ya comentaste mucho hoy. Vuelve mañana.'); }
+    if (!(await q('select 1 from fotos where id=$1', [id])).rowCount) throw new Fail(404, 'Esa foto ya no está.');
+    await q('insert into comentarios(foto, jugador, texto) values($1,$2,$3)', [id, c.id, t]); return {};
+  },
+  async 'POST red-com-borrar'(c) {
+    red(c); const id = c.b.id; if (!Number.isInteger(id)) throw new Fail(400, 'Falta el comentario.');
+    const r = await esAdmin(c) ? await q('delete from comentarios where id=$1', [id]) : await q('delete from comentarios k where id=$1 and (jugador=$2 or exists(select 1 from fotos f where f.id=k.foto and f.jugador=$2))', [id, c.id]);
+    if (!r.rowCount) throw new Fail(404, 'Ese comentario ya no está.'); return {};
+  },
+  async 'GET red-actividad'(c) {
+    red(c); const r = (await q(`(select 'like' k, j.usuario u, l.creado at, '' txt from likes l join fotos f on f.id=l.foto join jugadores j on j.id=l.jugador where f.jugador=$1 and l.jugador<>$1 order by l.creado desc limit 30)
+      union all (select 'sigue', j.usuario, s.creado, '' from seguidores s join jugadores j on j.id=s.seguidor where s.seguido=$1 order by s.creado desc limit 30)
+      union all (select 'comenta', j.usuario, k.creado, k.texto from comentarios k join fotos f on f.id=k.foto join jugadores j on j.id=k.jugador where f.jugador=$1 and k.jugador<>$1 order by k.creado desc limit 30)
+      order by at desc limit 40`, [c.id])).rows;
+    return { l: r };
+  },
+  async 'GET red-buscar'(c) {
+    const t = String(new URL(c.req.url, 'http://x').searchParams.get('q') || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16); if (!t) return { l: [] };
+    const r = (await q(`select j.usuario u, j.bio, (select count(*)::int from seguidores s where s.seguido=j.id) n from jugadores j where clave like $1 order by n desc, clave limit 20`, ['%' + t + '%'])).rows;
+    return { l: r };
+  },
+  async 'POST red-bio'(c) { red(c); limit('bio' + c.id, 20, 60); const t = texto(c.b.txt, 80); await q('update jugadores set bio=$2 where id=$1', [c.id, t]); return { bio: t }; },
+  async 'GET red-top'(c) { const l = await top(); return { l: l.map(x => ({ u: x.u, n: x.n, yo: x.id === c.id })), premio: TOP_PREMIO }; },
+  async 'POST red-foto'(c) {
+    red(c); try { limit('foto1' + c.id, 1, .25); } catch { throw new Fail(429, 'Espera unos segundos antes de subir otra foto.'); } try { limit('foto' + c.id, 30, 24 * 60); } catch { throw new Fail(429, 'Ya subiste muchas fotos hoy. Vuelve mañana.'); }
+    const p = foto(c.b.p), t = texto(c.b.txt);
+    if (VIP.includes(p.f) && !(await estado(c.id)).compras.includes('filtros')) p.f = 'sol';
+    const r = await q('insert into fotos(jugador, datos, texto) values($1,$2,$3) returning id', [c.id, JSON.stringify(p), t]);
+    await q('delete from fotos where jugador=$1 and id not in (select id from fotos where jugador=$1 order by creado desc limit 60)', [c.id]);
+    await hoyXp(c.id); if ((await q('update jugadores set xp_foto=xp_foto+1 where id=$1 and xp_foto < 3', [c.id])).rowCount) await xp(c.id, 15);
+    return { id: r.rows[0].id };
+  },
+  async 'POST red-borrar'(c) {
+    red(c); const id = c.b.id; if (!Number.isInteger(id)) throw new Fail(400, 'Falta la foto.');
+    const r = await esAdmin(c) ? await q('delete from fotos where id=$1', [id]) : await q('delete from fotos where id=$1 and jugador=$2', [id, c.id]);
+    if (!r.rowCount) throw new Fail(404, 'Esa foto ya no está.'); return {};
+  },
+  async 'POST red-like'(c) {
+    red(c); limit('like' + c.id, 120, 1); const id = c.b.id; if (!Number.isInteger(id)) throw new Fail(400, 'Falta la foto.');
+    const d = await q('delete from likes where foto=$1 and jugador=$2', [id, c.id]);
+    if (!d.rowCount) { const f = (await q('select jugador from fotos where id=$1', [id])).rows[0]; if (!f) throw new Fail(404, 'Esa foto ya no está.'); const n = await q('insert into likes(foto, jugador) values($1,$2) on conflict do nothing', [id, c.id]);
+      if (n.rowCount && f.jugador !== c.id) await q(`update jugadores set gemas=gemas+1, gem_lk=case when gem_lk_dia = current_date then gem_lk + 1 else 1 end, gem_lk_dia=current_date
+        where id=$1 and (gem_lk_dia is null or gem_lk_dia < current_date or gem_lk < 10)`, [f.jugador]); }
+    return { yo: !d.rowCount, lk: (await q('select count(*)::int n from likes where foto=$1', [id])).rows[0].n };
+  },
+  async 'POST red-seguir'(c) {
+    red(c); limit('seg' + c.id, 60, 1); const u = typeof c.b.u === 'string' ? ukey(c.b.u) : '';
+    const j = (await q('select id from jugadores where clave=$1', [u])).rows[0]; if (!j) throw new Fail(404, 'Ese jugador no existe.');
+    if (j.id === c.id) throw new Fail(400, 'No te puedes seguir a ti mismo.');
+    const d = await q('delete from seguidores where seguidor=$1 and seguido=$2', [c.id, j.id]);
+    if (!d.rowCount) await q('insert into seguidores(seguidor, seguido) values($1,$2) on conflict do nothing', [c.id, j.id]);
+    topRed.at = 0; return { sigo: !d.rowCount, seg: (await q(segs + '$1', [j.id])).rows[0].count };
+  },
+  async 'GET admin-yo'(c) { await admin(c); return { ok: true }; },
+  async 'GET admin-jugadores'(c) {
+    await admin(c); const t = String(new URL(c.req.url, 'http://x').searchParams.get('q') || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+    const r = (await q(`select usuario, partida, gana, pierde, creado, (select count(*) from regalos g where g.jugador=j.id)::int pend from jugadores j
+      where clave like $1 order by creado desc limit 60`, ['%' + t + '%'])).rows;
+    return { l: r.map(x => ({ u: x.usuario, w: x.gana, l: x.pierde, creado: x.creado, pend: x.pend, pj: resumen(x.partida) })) };
+  },
+  async 'POST admin-regalo'(c) {
+    await admin(c); const b = c.b, us = Array.isArray(b.u) ? b.u : [b.u];
+    if (!us.length || us.length > 100 || us.some(u => typeof u !== 'string' || u.length > 16)) throw new Fail(400, 'Elige a quién darle el regalo.');
+    const g = { nm: typeof b.nm === 'string' ? b.nm.slice(0, 30) : '*', max: (Array.isArray(b.max) ? b.max : []).filter(a => AREAS.includes(a)),
+      dinero: Math.max(0, Math.min(1e9, Math.round(+b.dinero || 0))), tipo: TIPOS.includes(b.tipo) ? b.tipo : '', descanso: !!b.descanso, msg: String(b.msg || '').slice(0, 120) };
+    if (!g.max.length && !g.dinero && !g.tipo && !g.descanso) throw new Fail(400, 'El regalo está vacío: elige algo para dar.');
+    const ids = (await q('select id from jugadores where clave = any($1)', [us.map(ukey)])).rows.map(x => x.id);
+    if (!ids.length) throw new Fail(404, 'No encontré a esos jugadores.');
+    for (const id of ids) await q('insert into regalos(jugador, datos) values($1,$2)', [id, JSON.stringify(g)]);
+    return { n: ids.length };
+  },
+  async 'POST admin-cancelar'(c) { await admin(c); const u = c.b.u; if (typeof u !== 'string') throw new Fail(400, 'Falta el jugador.'); const r = await q('delete from regalos where jugador=(select id from jugadores where clave=$1)', [ukey(u)]); return { n: r.rowCount }; },
+  async 'GET regalos'(c) { if (!c.id) return { l: [] };
+    try { // el exclusivo le llega a su dueño mientras no lo tenga guardado (si una version vieja del juego lo descarto, se reenvia)
+      const j = (await q('select clave, partida, compras from jugadores where id=$1', [c.id])).rows[0];
+      if (j?.clave === EXCL.clave && !String(j.partida || '').includes('"type":"' + EXCL.tipo + '"')) {
+        const pend = (await q("select 1 from regalos where jugador=$1 and datos like $2", [c.id, '%"tipo":"' + EXCL.tipo + '"%'])).rowCount;
+        if (!pend) await q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: 0, tipo: EXCL.tipo, descanso: false, msg: 'Personaje exclusivo: solo tú lo tienes en todo el juego' })]);
+      }
+    } catch (e) { console.error('Exclusivo:', e.message); } try { await premio(c); } catch (e) { console.error('Premio Moggram:', e.message); } return { l: (await q('select id, datos from regalos where jugador=$1 order by id limit 20', [c.id])).rows.map(x => ({ id: x.id, ...JSON.parse(x.datos) })) }; },
+  async 'POST regalos-ok'(c) { if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); const l = (Array.isArray(c.b.ids) ? c.b.ids : []).filter(Number.isInteger).slice(0, 20); if (l.length) await q('delete from regalos where jugador=$1 and id = any($2)', [c.id, l]); return {}; },
+  async 'GET yo'(c) { const r = c.id && (await q('select usuario, partida, rev, gana, pierde from jugadores where id=$1', [c.id])).rows[0]; return r ? { cuentas: true, u: r.usuario, rev: r.rev, w: r.gana, l: r.pierde, save: c.rev === r.rev ? undefined : r.partida } : { cuentas: true }; },
+  async 'POST registro'(c) {
+    const { u, p } = c.b, e = badUser(u) || badPass(p, u); if (e) throw new Fail(400, e); limit('reg' + c.ip, 6, 60);
+    if ((await q('select 1 from jugadores where clave=$1', [ukey(u)])).rowCount) throw new Fail(409, 'Ese usuario ya existe. Prueba con otro.');
+    const id = crypto.randomBytes(12).toString('hex'), code = newCode();
+    const r = await q('insert into jugadores(id,usuario,clave,pass,rec) values($1,$2,$3,$4,$5) on conflict(clave) do nothing', [id, u, ukey(u), await hash(p), codeHash(code)]);
+    if (!r.rowCount) throw new Fail(409, 'Ese usuario ya existe. Prueba con otro.');
+    await login(c.req, c.res, id); return { u, code, rev: 0, w: 0, l: 0, save: null };
+  },
+  async 'POST entrar'(c) {
+    const { u, p } = c.b; if (typeof u !== 'string' || typeof p !== 'string' || u.length > 40 || p.length > 100) throw new Fail(400, 'Escribe tu usuario y tu contraseña.');
+    limit('ip' + c.ip, 30, 15); limit('u' + ukey(u), 10, 15);
+    const r = (await q('select * from jugadores where clave=$1', [ukey(u)])).rows[0], ok = await check(p, r ? r.pass : FAKE);
+    if (!r || !ok) throw new Fail(401, 'El usuario o la contraseña no coinciden.');
+    hits.delete('u' + ukey(u)); await login(c.req, c.res, r.id); return { u: r.usuario, rev: r.rev, w: r.gana, l: r.pierde, save: r.partida };
+  },
+  async 'POST recuperar'(c) {
+    const { u, code, p } = c.b; if (typeof u !== 'string' || typeof code !== 'string' || u.length > 40 || code.length > 60) throw new Fail(400, 'Escribe tu usuario y tu código.');
+    const e = badPass(p, u); if (e) throw new Fail(400, e); limit('ip' + c.ip, 30, 15); limit('rec' + ukey(u), 8, 60);
+    const r = (await q('select * from jugadores where clave=$1 and rec=$2', [ukey(u), codeHash(code)])).rows[0]; if (!r) throw new Fail(401, 'El usuario o el código no coinciden.');
+    const next = newCode(); await q('update jugadores set pass=$2, rec=$3 where id=$1', [r.id, await hash(p), codeHash(next)]); await q('delete from sesiones where jugador=$1', [r.id]); drop(r.id);
+    await login(c.req, c.res, r.id); return { u: r.usuario, code: next, rev: r.rev, w: r.gana, l: r.pierde, save: r.partida };
+  },
+  async 'POST salir'(c) { const t = cookie(c.req); if (t) { await q('delete from sesiones where tok=$1', [sha(t)]); sess.delete(sha(t)); } setCookie(c.req, c.res, '', 0); return {}; },
+  async 'POST partida'(c) {
+    if (!c.id) throw new Fail(401, 'Tu sesión terminó. Entra de nuevo.'); limit('save' + c.id, 60, 5);
+    let { save, rev } = c.b; if (typeof save !== 'string' || save.length > 60000 || !Number.isInteger(rev)) throw new Fail(400, 'Partida no válida.'); let d; try { d = JSON.parse(save); if (!d.slots) throw 0; } catch { throw new Fail(400, 'Partida no válida.'); }
+    if (save.includes('"' + EXCL.tipo + '"') && Array.isArray(d.slots) && d.slots.some(x => x?.type === EXCL.tipo)) { // nadie mas puede guardar el exclusivo
+      const j = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
+      if (j?.clave !== EXCL.clave) { d.slots = d.slots.map(x => x?.type === EXCL.tipo ? null : x); save = JSON.stringify(d); }
+    }
+    const r = (await q('update jugadores set partida=$2, rev=rev+1 where id=$1 and rev=$3 returning rev', [c.id, save, rev])).rows[0]; if (r) return { rev: r.rev };
+    const o = (await q('select partida, rev from jugadores where id=$1', [c.id])).rows[0]; if (!o) throw new Fail(401, 'Tu sesión terminó. Entra de nuevo.'); return { conflict: true, save: o.partida, rev: o.rev };
+  },
+  async 'POST borrar'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('del' + c.id, 6, 15); const r = (await q('select pass from jugadores where id=$1', [c.id])).rows[0];
+    if (!r || typeof c.b.p !== 'string' || c.b.p.length > 100 || !await check(c.b.p, r.pass)) throw new Fail(401, 'La contraseña no coincide.');
+    await q('delete from jugadores where id=$1', [c.id]); drop(c.id); for (const [k, v] of names) if (v === c.id) names.delete(k); setCookie(c.req, c.res, '', 0); return {};
+  },
+  async 'GET ranking'() { if (!rank.l || Date.now() - rank.at > 30000) rank = { at: Date.now(), l: (await q('select usuario u, gana w, pierde l from jugadores where gana > 0 order by gana desc, pierde asc, creado asc limit 20')).rows }; return { l: rank.l }; }
+};
+let rank = { at: 0, l: null };
+
+async function api(req, res, path, ip) {
+  const out = (code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(JSON.stringify(o)); };
+  try {
+    if (!on) return out(200, { cuentas: false, l: [] }); if (!ready) return out(503, { error: 'Las cuentas están despertando. Intenta en unos segundos.' });
+    const f = API[req.method + ' ' + path]; if (!f || !Object.hasOwn(API, req.method + ' ' + path)) return out(404, { error: 'No encontrado' });
+    let b = {}, u = new URL(req.url, 'http://x');
+    if (req.method === 'POST') {
+      // solo se aceptan pedidos hechos desde la propia pagina
+      const o = req.headers.origin; if (!/^application\/json/.test(req.headers['content-type'] || '') || o && new URL(o).host !== req.headers.host) return out(403, { error: 'No permitido' });
+      let n = 0; const a = []; for await (const x of req) { n += x.length; if (n > 130000) { out(413, { error: 'Muy grande' }); return req.destroy(); } a.push(x); }
+      try { b = JSON.parse(Buffer.concat(a)); } catch { b = null; } if (!b || typeof b !== 'object') return out(400, { error: 'No se entiende el pedido.' });
+    }
+    out(200, await f({ req, res, b, ip, id: await who(req), rev: +(u.searchParams.get('rev') ?? -1) }));
+  } catch (e) { if (e instanceof Fail) return out(e.code, { error: e.message }); console.error('api', path, e.message); if (!res.headersSent) out(500, { error: 'Algo falló. Intenta de nuevo.' }); }
+}
+
+/* ---------- nombres de personaje y resultados ---------- */
+function claim(id, k) { const o = names.get(k); if (o) return o === id ? 'ok' : 'taken'; let m = 0; for (const v of names.values()) if (v === id) m++; if (m >= 10) return 'bad'; names.set(k, id); q('insert into nombres values($1,$2) on conflict do nothing', [k, id]).catch(e => { names.delete(k); console.error('nombre', e.message); }); return 'ok'; }
+function free(id, k) { if (names.get(k) === id) { names.delete(k); q('delete from nombres where clave=$1 and jugador=$2', [k, id]).catch(e => console.error('nombre', e.message)); } }
+const pairs = new Map();
+function result(win, lose) { // maximo 10 victorias al dia entre las mismas dos personas
+  if (win === lose) return false; const k = new Date().toISOString().slice(0, 10) + [win, lose].sort().join(), n = pairs.get(k) || 0; if (n >= 10) return false; if (pairs.size > 20000) pairs.clear(); pairs.set(k, n + 1);
+  q('update jugadores set gana=gana+(id=$1)::int, pierde=pierde+(id=$2)::int, gemas=gemas+3*(id=$1)::int, pase_xp=least(pase_xp+case when id=$1 then 80 else 20 end, 10000) where id in ($1,$2)', [win, lose]).catch(e => console.error('resultado', e.message)); return true;
+}
+module.exports = { on, isReady: () => ready, api, who, claim, free, names, result };
