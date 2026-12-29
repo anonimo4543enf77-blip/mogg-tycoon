@@ -1492,13 +1492,14 @@ const CIN=(()=>{
  function open(auto){el=$('cin');if(!sets.length){const cv=$('cv');cv.innerHTML=build().map(h=>`<div class="cw">${h}</div>`).join('');sets=[...cv.querySelectorAll('.cw')]}
   el.hidden=false;fit();$('cStart').hidden=false;at(0)}
  function play(){$('cStart').hidden=true;sfx=new Set();t0=performance.now();on=true;music();loop()}
- function close(){on=false;cancelAnimationFrame(raf);stopMusic();if(el)el.hidden=true;try{localStorage.setItem('mogg-cin','1')}catch{}}
+ function close(){const was=el&&!el.hidden;on=false;cancelAnimationFrame(raf);stopMusic();if(el)el.hidden=true;try{localStorage.setItem('mogg-cin','1')}catch{}
+  if(was)setTimeout(()=>{let v='';try{v=localStorage.getItem('mogg-visto')||''}catch{}if(v!='1.9'&&slots.some(Boolean)&&!document.querySelector('dialog[open]')&&$('menu').classList.contains('on'))$('newD').showModal()},500)}
  return {open,play,close,at:t=>{if(!sets.length)open();$('cStart').hidden=true;at(t)},END}})();
 window.CIN=CIN;$('cStart').onclick=()=>CIN.play();$('cSkip').onclick=()=>CIN.close();$('cinB').onclick=()=>CIN.open();
 addEventListener('keydown',e=>{if(!$('cin').hidden&&e.key=='Escape')CIN.close()});
 setTimeout(()=>{try{if(!localStorage.getItem('mogg-cin'))CIN.open(1)}catch{}},400)
 $('verB').onclick=()=>$('newD').showModal();$('newX').onclick=()=>{$('newD').close();try{localStorage.setItem('mogg-visto','1.9')}catch{}};
-setTimeout(()=>{let v='';try{v=localStorage.getItem('mogg-visto')||''}catch{}if(v!='1.9'&&slots.some(Boolean)&&!document.querySelector('dialog[open]')&&$('menu').classList.contains('on'))$('newD').showModal()},1500);
+setTimeout(()=>{let v='';try{v=localStorage.getItem('mogg-visto')||''}catch{}if(v!='1.9'&&$('cin').hidden&&slots.some(Boolean)&&!document.querySelector('dialog[open]')&&$('menu').classList.contains('on'))$('newD').showModal()},1500);
 let wk=null;const prob=k=>TYPES[k].excl?`Solo para @${TYPES[k].excl}`:TYPES[k].pase?`Pase de batalla T2, nivel ${TYPES[k].pase}`:`${odds(k)} de probabilidad`;
 function bestRank(k){const T=TYPES[k];return RANKS[rankI(KEYS.reduce((a,d)=>a+T.cap[d]*WT[d],0))][1]}
 function wiki(){const el=$('wikiL'),seen=new Set([...(meta.seen||[]),...slots.filter(Boolean).map(x=>x.type)]);
