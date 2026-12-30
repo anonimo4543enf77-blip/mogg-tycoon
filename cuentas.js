@@ -36,7 +36,7 @@ async function boot() {
       'xp_dia date', 'xp_torre int not null default 0', 'xp_mew int not null default 0', 'xp_foto int not null default 0', 'xp_asc timestamptz'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('alter table likes add column if not exists creado timestamptz not null default now()');
-    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0', 'pasarela_t timestamptz'])
+    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0', 'pasarela_t timestamptz', 'cir_t timestamptz', 'ref_by text', 'ref_pago boolean not null default false', 'ref_n int not null default 0', "inv text not null default '[]'", 'visto timestamptz', 'car_dia date'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('create table if not exists clanes(id serial primary key, nombre text not null, tag text not null, lema text not null default \'\', dueno text not null references jugadores(id) on delete cascade, creado timestamptz not null default now())');
     await q('create unique index if not exists clanes_n on clanes(lower(nombre))');
@@ -44,6 +44,9 @@ async function boot() {
     await q('create table if not exists clan_msgs(id serial primary key, clan int not null references clanes(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, texto text not null, creado timestamptz not null default now())');
     await q('create index if not exists clan_msgs_c on clan_msgs(clan, id desc)');
     await q('create table if not exists ajustes(k text primary key, v text not null)');
+    await q('create table if not exists avisos(id serial primary key, jugador text not null references jugadores(id) on delete cascade, texto text not null, creado timestamptz not null default now())');
+    await q('create index if not exists avisos_j on avisos(jugador, id desc)');
+    await q('create table if not exists mercado(id serial primary key, vendedor text not null references jugadores(id) on delete cascade, item text not null, precio int not null, creado timestamptz not null default now())');
     try { const x = (await q("select v from ajustes where k='cfg'")).rows[0]; if (x) CFG = { ...CFG, ...JSON.parse(x.v) }; } catch {}
     await q('create table if not exists mundial_votos(t int not null, ronda int not null, partido int not null, jugador text not null references jugadores(id) on delete cascade, voto text not null, primary key(t, ronda, partido, jugador))');
     await q('create table if not exists comentarios(id serial primary key, foto int not null references fotos(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, texto text not null, creado timestamptz not null default now())');
@@ -149,6 +152,28 @@ const semana = () => { const d = new Date(Date.now() - 3 * 3600e3), y = new Date
 const diaCL = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 /* ---------- jefes: uno por semana, premio una vez ---------- */
 const JEFE_G = 25;
+/* ---------- 2.2: eventos, cirugias, accesorios, invitaciones ---------- */
+const EVS = { aura: { n: '✨ Lluvia de aura', d: 'Tus clicks valen el doble.' }, dinero: { n: '💸 Día de pago', d: 'Ganas el doble de dinero.' }, luz: { n: '🔌 Corte de luz en el gym', d: 'El gym rinde la mitad… pero la barbería y el spa rinden el doble.' }, talento: { n: '🕶️ Llegó un cazatalentos', d: 'La pasarela paga el doble de diamantes y no tienes que esperar.' } };
+const hashS = t => { let h = 2166136261; for (const ch of String(t)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h; };
+function evento() { // el del admin manda; si no, hay eventos automaticos 3 veces al dia por 30 minutos
+  if (CFG.ev && CFG.ev.fin > Date.now() && EVS[CFG.ev.k]) return { k: CFG.ev.k, fin: CFG.ev.fin, ...EVS[CFG.ev.k], admin: true };
+  const cl = new Date(Date.now() - 3 * 3600e3), dia = cl.toISOString().slice(0, 10), h = cl.getUTCHours(), m = cl.getUTCMinutes();
+  const horas = [11 + hashS(dia) % 3, 16 + hashS(dia + 'b') % 3, 20 + hashS(dia + 'c') % 3];
+  if (m < 30 && horas.includes(h)) { const k = Object.keys(EVS)[hashS(dia + h) % 4]; return { k, fin: Date.now() + (30 - m) * 6e4 - cl.getUTCSeconds() * 1e3, ...EVS[k] }; }
+  const sig = horas.map(x => x * 60).find(x => x > h * 60 + m); return { k: null, prox: sig != null ? Date.now() + (sig - h * 60 - m) * 6e4 : null };
+}
+const CIR = { cland: { p: 15, mal: .75, n: 'Clandestina' }, clin: { p: 40, mal: .57, n: 'Clínica' }, pro: { p: 100, mal: .30, n: 'Cirujano Pro' } };
+const ACC = { lentes: { n: 'Lentes de sol', w: 40 }, plata: { n: 'Cadena de plata', w: 30 }, aro: { n: 'Aro de oro', w: 15 }, oro: { n: 'Cadena de oro', w: 9 }, marca: { n: 'Lentes de marca', w: 5 }, corona: { n: 'Corona', w: 1 } };
+const accRand = () => { let x = Math.random() * 100; for (const [k, v] of Object.entries(ACC)) { if ((x -= v.w) < 0) return k; } return 'lentes'; };
+async function inv(id) { try { return JSON.parse((await q('select inv from jugadores where id=$1', [id])).rows[0]?.inv || '[]'); } catch { return []; } }
+async function darAcc(id, k) { await q("update jugadores set inv=(coalesce(inv,'[]')::jsonb || to_jsonb($2::text))::text where id=$1", [id, k]); }
+async function aviso(id, t) { await q('insert into avisos(jugador, texto) values($1,$2)', [id, t]); await q('delete from avisos where jugador=$1 and id < (select min(id) from (select id from avisos where jugador=$1 order by id desc limit 30) x)', [id]); }
+async function pagarRef(id) { // el invitado llego a nivel 2 del pase: premio para los dos
+  const r = (await q("update jugadores set ref_pago=true where id=$1 and ref_by is not null and not ref_pago and pase_xp >= $2 returning ref_by, usuario", [id, 2 * PASE.xpNivel])).rows[0]; if (!r) return;
+  const a = await q('update jugadores set ref_n=ref_n+1, gemas=gemas+15 where id=$1 and ref_n < 10 returning usuario', [r.ref_by]);
+  await gemas(id, 15); await aviso(id, '🎁 ¡Llegaste a nivel 2 del pase! Tú y quien te invitó ganaron 15 💎.');
+  if (a.rowCount) await aviso(r.ref_by, `🎁 ${r.usuario} entró con tu código y ya juega en serio: +15 💎.`);
+}
 /* ---------- clanes ---------- */
 const CLAN_MAX = 20, CLAN_P = 30;
 const MALA = /(mierd|culia|culiao|conchetum|conchat|ctm|csm|pendej|porno|hitler|fuck|nigg|fagg|pedofil|violad|nazi|maric|weon|hueon|puta|puto|verga|zorra|sexo|xxx|droga|suicid|matate)/i;
@@ -211,7 +236,7 @@ const PREMIOS = (() => { // [gratis, premium] por nivel
   }
   return l;
 })();
-async function xp(id, n) { await q('update jugadores set pase_xp=least(pase_xp+$2, $3) where id=$1', [id, n, PASE.niveles * PASE.xpNivel]); }
+async function xp(id, n) { await q('update jugadores set pase_xp=least(pase_xp+$2, $3) where id=$1', [id, n, PASE.niveles * PASE.xpNivel]); try { await pagarRef(id); } catch {} }
 async function hoyXp(id) { await q('update jugadores set xp_dia=current_date, xp_torre=0, xp_mew=0, xp_foto=0 where id=$1 and (xp_dia is null or xp_dia < current_date)', [id]); }
 const acabo = () => Date.now() > Date.parse(PASE.fin);
 async function pase(id) {
@@ -313,19 +338,71 @@ const API = {
     if (l.includes(k)) throw new Fail(400, 'Ya cobraste esta misión.'); if (l.length >= MIS[per].n) throw new Fail(400, 'Ya cobraste todas las misiones de ' + (per === 'd' ? 'hoy.' : 'esta semana.'));
     m[per] = cur; m[per + 'l'] = [...l, k];
     const u = await q('update jugadores set mis=$2, gemas=gemas+$3 where id=$1 and mis=$4', [c.id, JSON.stringify(m), MIS[per].g, row.mis]); if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
-    await xp(c.id, MIS[per].xp); return { ...await estado(c.id), n: MIS[per].g, xp: MIS[per].xp };
+    await xp(c.id, MIS[per].xp); let acc = null; if (per === 'w' && Math.random() < .5) { acc = accRand(); await darAcc(c.id, acc); } return { ...await estado(c.id), n: MIS[per].g, xp: MIS[per].xp, acc };
   },
+  async 'GET evento'(c) { return evento(); },
+  async 'POST cirugia'(c) {
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para operarte.'); limit('cir' + c.id, 10, 1);
+    const T = CIR[c.b.nivel]; if (!T) throw new Fail(400, 'Elige una cirugía.');
+    const u = await q("update jugadores set gemas=gemas-$2, cir_t=now() where id=$1 and gemas >= $2 and (cir_t is null or cir_t < now() - interval '6 hours') returning id", [c.id, T.p]);
+    if (!u.rowCount) { const r = (await q('select gemas, cir_t from jugadores where id=$1', [c.id])).rows[0]; const w = r?.cir_t ? Date.parse(r.cir_t) + 6 * 3600e3 - Date.now() : 0;
+      throw new Fail(400, w > 0 ? `El doctor dice: vuelve cuando te baje la hinchazón (en ${Math.ceil(w / 36e5)} h).` : `Esta cirugía cuesta ${T.p} 💎 y no te alcanza.`); }
+    const ok = Math.random() >= T.mal; let dev = 0; if (!ok && c.b.nivel === 'pro') { dev = Math.floor(T.p / 2); await gemas(c.id, dev); }
+    return { ok, dev, ...await estado(c.id) };
+  },
+  async 'GET avisos'(c) { if (!c.id) return { l: [] }; return { l: (await q('select id, texto t, creado from avisos where jugador=$1 order by id desc limit 20', [c.id])).rows }; },
+  async 'GET vecinos'(c) { // jugadores que jugaron hace poco, para verlos caminar por la ciudad
+    const rows = (await q("select j.usuario, j.partida, j.gana, k.tag from jugadores j left join clan_miembros m on m.jugador=j.id left join clanes k on k.id=m.clan where j.visto > now() - interval '3 days' and j.partida is not null and j.id <> $1 order by random() limit 8", [c.id || ''])).rows;
+    const out = []; for (const r of rows) { try { const d = JSON.parse(r.partida), x = d.slots?.[d.cur | 0] || d.slots?.find(Boolean); if (!x || typeof x.type !== 'string') continue;
+      const ts = Object.values(x.d || {}).map(o => +o?.t || 0), f = ts.length ? Math.min(1, ts.reduce((a, b) => a + b, 0) / ts.length / 5) : 0;
+      out.push({ u: r.usuario, t: x.type, nm: texto(x.nm || '', 30), f: Math.round(f * 100) / 100, w: r.gana, tag: r.tag || null, acc: Array.isArray(x.acc) ? x.acc.filter(a => ACC[a]).slice(0, 3) : [] }); } catch {} }
+    return { l: out };
+  },
+  async 'GET mercado'(c) {
+    const l = (await q('select m.id, m.item, m.precio, j.usuario u, m.vendedor=$1 mio from mercado m join jugadores j on j.id=m.vendedor order by m.id desc limit 60', [c.id || ''])).rows;
+    return { l, inv: c.id ? await inv(c.id) : [], acc: ACC, imp: 10 };
+  },
+  async 'POST mercado-vender'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('mv2' + c.id, 20, 1);
+    const k = c.b.item, p = Math.round(+c.b.precio); if (!ACC[k]) throw new Fail(400, 'Ese accesorio no existe.'); if (!(p >= 5 && p <= 1000)) throw new Fail(400, 'El precio va de 5 a 1.000 💎.');
+    const j = (await q('select creado from jugadores where id=$1', [c.id])).rows[0]; if (Date.now() - Date.parse(j.creado) < 2 * 864e5) throw new Fail(400, 'Tu cuenta necesita 2 días de antigüedad para vender.');
+    if ((await q('select count(*)::int n from mercado where vendedor=$1', [c.id])).rows[0].n >= 5) throw new Fail(400, 'Puedes tener máximo 5 cosas a la venta.');
+    if ((await q("select count(*)::int n from avisos where jugador=$1 and texto like '🛒 Vendiste%' and creado > now() - interval '1 day'", [c.id])).rows[0].n >= 10) throw new Fail(400, 'Ya vendiste 10 cosas hoy. Vuelve mañana.');
+    const l = await inv(c.id), i = l.indexOf(k); if (i < 0) throw new Fail(400, 'No tienes ese accesorio.'); l.splice(i, 1);
+    await q('update jugadores set inv=$2 where id=$1', [c.id, JSON.stringify(l)]); await q('insert into mercado(vendedor, item, precio) values($1,$2,$3)', [c.id, k, p]);
+    return API['GET mercado'](c);
+  },
+  async 'POST mercado-quitar'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); const r = (await q('delete from mercado where id=$1 and vendedor=$2 returning item', [+c.b.id, c.id])).rows[0];
+    if (r) await darAcc(c.id, r.item); return API['GET mercado'](c);
+  },
+  async 'POST mercado-comprar'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('mc' + c.id, 20, 1);
+    const x = (await q('select * from mercado where id=$1', [+c.b.id])).rows[0]; if (!x) throw new Fail(404, 'Alguien lo compró antes que tú.'); if (x.vendedor === c.id) throw new Fail(400, 'No puedes comprar lo tuyo.');
+    const pay = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, x.precio]); if (!pay.rowCount) throw new Fail(400, `Cuesta ${x.precio} 💎 y no te alcanza.`);
+    const del = await q('delete from mercado where id=$1', [x.id]); if (!del.rowCount) { await gemas(c.id, x.precio); throw new Fail(404, 'Alguien lo compró antes que tú.'); }
+    const neto = Math.floor(x.precio * .9); await gemas(x.vendedor, neto); await darAcc(c.id, x.item);
+    const yo = (await q('select usuario from jugadores where id=$1', [c.id])).rows[0].usuario; await aviso(x.vendedor, `🛒 Vendiste ${ACC[x.item].n} a ${yo}: +${neto} 💎 (10% de impuesto).`);
+    return API['GET mercado'](c);
+  },
+  async 'POST carrera'(c) { // premio del Modo Carrera, una vez al dia
+    if (!c.id) return { n: 0 }; const n = Math.max(0, Math.min(15, Math.round(+c.b.n || 0)));
+    const u = await q('update jugadores set car_dia=current_date, gemas=gemas+$2 where id=$1 and (car_dia is null or car_dia < current_date)', [c.id, n]); return { n: u.rowCount ? n : 0, ...await estado(c.id) };
+  },
+  async 'POST admin-evento'(c) { await admin(c); const k = c.b.k, min = Math.max(5, Math.min(240, +c.b.min || 60));
+    CFG = { ...CFG, ev: EVS[k] ? { k, fin: Date.now() + min * 6e4 } : null }; await q("insert into ajustes(k, v) values('cfg', $1) on conflict (k) do update set v=excluded.v", [JSON.stringify(CFG)]); return { ev: evento() }; },
   async 'POST pasarela'(c) { // desfilar: unos diamantes cada 3 horas
     if (!c.id) return { n: 0, cuenta: false }; limit('pas' + c.id, 10, 1);
-    const n = 2 + Math.floor(Math.random() * 5);
-    const u = await q("update jugadores set pasarela_t=now(), gemas=gemas+$2 where id=$1 and (pasarela_t is null or pasarela_t < now() - interval '3 hours') returning gemas", [c.id, n]);
+    const ev = evento().k === 'talento', n = (2 + Math.floor(Math.random() * 5)) * (ev ? 2 : 1);
+    const u = await q(`update jugadores set pasarela_t=now(), gemas=gemas+$2 where id=$1 and (pasarela_t is null or pasarela_t < now() - interval '3 hours'${ev ? " or pasarela_t < now() - interval '2 minutes'" : ''}) returning gemas`, [c.id, n]);
+    let acc = null; if (u.rowCount && Math.random() < .25) { acc = accRand(); await darAcc(c.id, acc); }
     const t = (await q('select pasarela_t from jugadores where id=$1', [c.id])).rows[0]?.pasarela_t;
-    return { n: u.rowCount ? n : 0, prox: t ? Date.parse(t) + 3 * 3600e3 : 0, g: u.rows[0]?.gemas };
+    return { n: u.rowCount ? n : 0, prox: t ? Date.parse(t) + 3 * 3600e3 : 0, g: u.rows[0]?.gemas, acc };
   },
   async 'POST jefe'(c) { // vencer al jefe de la semana: premio una vez por semana
     if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para cobrar el premio del jefe.'); limit('jefe' + c.id, 10, 1);
     const w = semana(), u = await q('update jugadores set jefe_sem=$2, jefes=jefes+1, gemas=gemas+$3 where id=$1 and (jefe_sem is null or jefe_sem <> $2)', [c.id, w, JEFE_G]);
-    if (u.rowCount) await xp(c.id, 300); return { n: u.rowCount ? JEFE_G : 0, ...await estado(c.id) };
+    let acc = null; if (u.rowCount) { await xp(c.id, 300); acc = accRand(); await darAcc(c.id, acc); } return { n: u.rowCount ? JEFE_G : 0, acc, ...await estado(c.id) };
   },
   async 'GET clan'(c) { const qs = clanN(new URL(c.req.url, 'http://x').searchParams.get('q') || '').slice(0, 16); const mc = c.id ? await miClan(c.id) : null;
     return { mio: mc ? await clanInfo(mc.id, c.id) : null, top: await clanTop(qs), precio: CLAN_P, max: CLAN_MAX }; },
@@ -371,7 +448,7 @@ const API = {
       coalesce(sum(gemas), 0)::int gemas, count(*) filter (where pase_prem)::int premium, coalesce(sum(gana), 0)::int peleas, count(*) filter (where casillas > 5)::int casillas from jugadores`);
     const cl = await one('select count(*)::int n from clanes'), mv = await one('select count(*)::int n, count(distinct jugador)::int j from mundial_votos where t=$1', [MUNDIAL.t]);
     const top = (await q('select usuario u, gana w, gemas g from jugadores order by gana desc limit 10')).rows;
-    return { j, clanes: cl.n, votos: mv, top, cfg: CFG, temporales: TEMPORALES, mundial: await mundial(null, true) };
+    return { j, clanes: cl.n, votos: mv, top, cfg: CFG, temporales: TEMPORALES, mundial: await mundial(null, true), ev: evento(), evs: EVS };
   },
   async 'POST admin-cfg'(c) {
     await admin(c); const off = (Array.isArray(c.b.off) ? c.b.off : []).filter(k => TEMPORALES.includes(k)); CFG = { ...CFG, off };
@@ -542,6 +619,7 @@ const API = {
     const id = crypto.randomBytes(12).toString('hex'), code = newCode();
     const r = await q('insert into jugadores(id,usuario,clave,pass,rec) values($1,$2,$3,$4,$5) on conflict(clave) do nothing', [id, u, ukey(u), await hash(p), codeHash(code)]);
     if (!r.rowCount) throw new Fail(409, 'Ese usuario ya existe. Prueba con otro.');
+    if (typeof c.b.ref === 'string' && c.b.ref.length < 40) { const x = (await q('select id from jugadores where clave=$1', [ukey(c.b.ref)])).rows[0]; if (x && x.id !== id) await q('update jugadores set ref_by=$2 where id=$1', [id, x.id]); }
     await login(c.req, c.res, id); return { u, code, rev: 0, w: 0, l: 0, save: null };
   },
   async 'POST entrar'(c) {
@@ -570,7 +648,7 @@ const API = {
       const cas = Math.min(Math.max((await q('select casillas from jugadores where id=$1', [c.id])).rows[0]?.casillas | 0, 5), 10);
       if (d.slots.length > 10 || d.slots.some((x, i) => x && i >= cas)) { d.slots = d.slots.slice(0, 10).map((x, i) => i < cas ? x : null); save = JSON.stringify(d); }
     }
-    const r = (await q('update jugadores set partida=$2, rev=rev+1 where id=$1 and rev=$3 returning rev', [c.id, save, rev])).rows[0]; if (r) return { rev: r.rev };
+    const r = (await q('update jugadores set partida=$2, rev=rev+1, visto=now() where id=$1 and rev=$3 returning rev', [c.id, save, rev])).rows[0]; if (r) return { rev: r.rev };
     const o = (await q('select partida, rev from jugadores where id=$1', [c.id])).rows[0]; if (!o) throw new Fail(401, 'Tu sesión terminó. Entra de nuevo.'); return { conflict: true, save: o.partida, rev: o.rev };
   },
   async 'POST borrar'(c) {
@@ -583,7 +661,7 @@ const API = {
 let rank = { at: 0, l: null };
 
 async function api(req, res, path, ip) {
-  if (path === 'config.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); return res.end('window.MOGG_CFG=' + JSON.stringify(CFG) + ';'); }
+  if (path === 'config.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); return res.end('window.MOGG_CFG=' + JSON.stringify({ off: CFG.off, ev: evento() }) + ';'); }
   const out = (code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(JSON.stringify(o)); };
   try {
     if (!on) return out(200, { cuentas: false, l: [] }); if (!ready) return out(503, { error: 'Las cuentas están despertando. Intenta en unos segundos.' });
