@@ -36,7 +36,7 @@ async function boot() {
       'xp_dia date', 'xp_torre int not null default 0', 'xp_mew int not null default 0', 'xp_foto int not null default 0', 'xp_asc timestamptz'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('alter table likes add column if not exists creado timestamptz not null default now()');
-    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0'])
+    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0', 'pasarela_t timestamptz'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('create table if not exists clanes(id serial primary key, nombre text not null, tag text not null, lema text not null default \'\', dueno text not null references jugadores(id) on delete cascade, creado timestamptz not null default now())');
     await q('create unique index if not exists clanes_n on clanes(lower(nombre))');
@@ -314,6 +314,13 @@ const API = {
     m[per] = cur; m[per + 'l'] = [...l, k];
     const u = await q('update jugadores set mis=$2, gemas=gemas+$3 where id=$1 and mis=$4', [c.id, JSON.stringify(m), MIS[per].g, row.mis]); if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
     await xp(c.id, MIS[per].xp); return { ...await estado(c.id), n: MIS[per].g, xp: MIS[per].xp };
+  },
+  async 'POST pasarela'(c) { // desfilar: unos diamantes cada 3 horas
+    if (!c.id) return { n: 0, cuenta: false }; limit('pas' + c.id, 10, 1);
+    const n = 2 + Math.floor(Math.random() * 5);
+    const u = await q("update jugadores set pasarela_t=now(), gemas=gemas+$2 where id=$1 and (pasarela_t is null or pasarela_t < now() - interval '3 hours') returning gemas", [c.id, n]);
+    const t = (await q('select pasarela_t from jugadores where id=$1', [c.id])).rows[0]?.pasarela_t;
+    return { n: u.rowCount ? n : 0, prox: t ? Date.parse(t) + 3 * 3600e3 : 0, g: u.rows[0]?.gemas };
   },
   async 'POST jefe'(c) { // vencer al jefe de la semana: premio una vez por semana
     if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para cobrar el premio del jefe.'); limit('jefe' + c.id, 10, 1);
