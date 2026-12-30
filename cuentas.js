@@ -52,6 +52,11 @@ async function boot() {
     await q('create table if not exists comentarios(id serial primary key, foto int not null references fotos(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, texto text not null, creado timestamptz not null default now())');
     await q('create index if not exists comentarios_f on comentarios(foto, id)');
     await q('create table if not exists regalos(id serial primary key, jugador text not null references jugadores(id) on delete cascade, datos text not null, creado timestamptz not null default now())');
+    for (const c of ['rep_pend int not null default 0', 'rep_dia date', 'rep_n int not null default 0']) await q('alter table jugadores add column if not exists ' + c);
+    { // 2.5 coleccion: ya no hay casillas, devolvemos los diamantes de las que compraron
+      const dv = (await q('update jugadores set gemas=gemas+(case casillas when 6 then 60 when 7 then 180 when 8 then 380 when 9 then 680 else 1130 end), casillas=5 where casillas > 5 returning id, (case casillas when 5 then 0 else 0 end) x')).rows;
+      for (const x of dv) await aviso(x.id, '📚 Llegó la Colección: ya no hay casillas. Te devolvimos los diamantes que gastaste en ellas.');
+    }
     await q('delete from sesiones where vence < now()');
     names.clear(); for (const r of (await q('select clave, jugador from nombres')).rows) names.set(r.clave, r.jugador);
     ready = true; console.log('Cuentas activas');
@@ -164,7 +169,7 @@ function evento() { // el del admin manda; si no, hay eventos automaticos 3 vece
 }
 const CIR = { cland: { p: 15, mal: .75, n: 'Clandestina' }, clin: { p: 40, mal: .57, n: 'Clínica' }, pro: { p: 100, mal: .30, n: 'Cirujano Pro' } };
 const ACC = { lentes: { n: 'Lentes de sol', w: 40 }, plata: { n: 'Cadena de plata', w: 30 }, aro: { n: 'Aro de oro', w: 15 }, oro: { n: 'Cadena de oro', w: 9 }, marca: { n: 'Lentes de marca', w: 5 }, corona: { n: 'Corona', w: 1 } };
-const ESTILO_P = { normie_uni: 60, pretty_cap: 60, ultra_profe: 60 };
+const ESTILO_P = { normie_uni: 60, pretty_cap: 60, ultra_profe: 60, vampiro_uni: 60, chud_ajedrez: 60, bully_fondo: 60, adonis_presi: 60, nerd_feria: 60, incel_compu: 60 };
 const EVO = { normie: { ultra: 150 }, pretty: { prince: 220, rpretty: 220 }, chud: { nerd: 120 }, bully: { badboy: 250, bullyr: 250 }, adonis: { olimp: 300 } };
 async function estilos(id) { try { return JSON.parse((await q('select estilos from jugadores where id=$1', [id])).rows[0]?.estilos || '[]'); } catch { return []; } }
 const ACC_P = { lentes: 20, plata: 25, aro: 40, oro: 60, marca: 90 };
@@ -227,6 +232,7 @@ async function estado(id) {
 }
 /* ---------- pase de batalla: temporada 1 ---------- */
 const PASE = { t: 2, nombre: 'Look School', fin: '2027-03-01T03:00:00Z', precio: 250, xpNivel: 100, niveles: 100, giro: 3, giroEsp: 50 };
+const REP_G = {'chud': 1, 'normie': 1, 'vampiro': 8, 'incel': 1, 'pretty': 1, 'prince': 8, 'heroico': 8, 'jock': 12, 'bully': 8, 'ogro': 1, 'wolf': 12, 'zombie': 12, 'badboy': 15, 'surf': 2, 'ultra': 2, 'adonis': 2, 'olimp': 4, 'raw': 15, 'nerd': 12, 'bullyr': 15, 'goodboy': 15, 'fallen': 15, 'vamps': 15, 'starboy': 12, 'rpretty': 8, 'nelson': 15}; // diamantes por repetido segun rareza
 const TIPOS_PASE = { 30: 'nerd', 60: 'bullyr', 100: 'goodboy' };
 // arquetipos que se pueden comprar con diamantes (no todos)
 const TIENDA_T = { pretty: 40, surf: 40, adonis: 60, vampiro: 120, heroico: 150, wolf: 250 };
@@ -305,6 +311,15 @@ const API = {
     if (din || ene) await q('insert into regalos(jugador, datos) values($1,$2)', [c.id, JSON.stringify({ nm: '*', max: [], dinero: din, tipo: '', descanso: ene, msg: 'Pase de batalla' })]);
     return { n, ...await pase(c.id) };
   },
+  async 'POST repetido'(c) { // diamantes por un arquetipo repetido en la ruleta (solo despues de un giro, maximo 30 al dia)
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('rep' + c.id, 30, 1);
+    const k = c.b.k; if (!TIPOS.includes(k)) throw new Fail(400, 'Arquetipo no válido.');
+    const n = REP_G[k] || 1;
+    await q('update jugadores set rep_dia=current_date, rep_n=0 where id=$1 and (rep_dia is null or rep_dia < current_date)', [c.id]);
+    const u = await q('update jugadores set rep_pend=rep_pend-1, rep_n=rep_n+$2, gemas=gemas+$2 where id=$1 and rep_pend > 0 and rep_n+$2 <= 30 returning gemas', [c.id, n]);
+    if (!u.rowCount) { await q('update jugadores set rep_pend=greatest(rep_pend-1, 0) where id=$1', [c.id]); return { n: 0, g: (await pase(c.id)).g }; }
+    return { n, g: u.rows[0].gemas };
+  },
   async 'POST pase-usar'(c) { // pone en una casilla un arquetipo ganado en el pase (se puede guardar hasta que acabe la temporada)
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('pu' + c.id, 20, 1);
     const e = await pase(c.id), k = c.b.k; if (e.acabo) throw new Fail(400, 'La temporada ya terminó.');
@@ -327,6 +342,7 @@ const API = {
     let r = esp ? { rowCount: 0 } : await q('update jugadores set giro_dia=current_date where id=$1 and (giro_dia is null or giro_dia < current_date)', [c.id]), pago = 'diario';
     if (!r.rowCount) { r = await q(`update jugadores set ${col}=${col}-1 where id=$1 and ${col} > 0`, [c.id]); pago = 'giro'; }
     if (!r.rowCount) { r = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, precio]); pago = 'gemas'; }
+    if (r.rowCount) await q('update jugadores set rep_pend=least(rep_pend+1, 5) where id=$1', [c.id]);
     if (!r.rowCount) throw new Fail(400, esp ? `Un giro especial cuesta ${precio} 💎 y no te alcanza.` : `Se acabaron tus giros gratis. Cada giro cuesta ${precio} 💎 y no te alcanza.`);
     return { pago, ...await pase(c.id) };
   },
@@ -501,6 +517,7 @@ const API = {
   },
   async 'POST casilla-comprar'(c) { // desbloquea la siguiente casilla de personaje
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('cas' + c.id, 20, 1);
+    throw new Fail(400, 'Ya no hay casillas: ahora es una colección, con un personaje por arquetipo.');
     const e = await estado(c.id); if (e.casP == null) throw new Fail(400, 'Ya tienes las 10 casillas.');
     const r = await q('update jugadores set gemas=gemas-$2, casillas=casillas+1 where id=$1 and casillas=$3 and gemas >= $2', [c.id, e.casP, e.cas]);
     if (!r.rowCount) throw new Fail(400, `La casilla ${e.cas + 1} cuesta ${e.casP} 💎 y no te alcanza.`);
@@ -666,15 +683,12 @@ const API = {
   async 'POST salir'(c) { const t = cookie(c.req); if (t) { await q('delete from sesiones where tok=$1', [sha(t)]); sess.delete(sha(t)); } setCookie(c.req, c.res, '', 0); return {}; },
   async 'POST partida'(c) {
     if (!c.id) throw new Fail(401, 'Tu sesión terminó. Entra de nuevo.'); limit('save' + c.id, 60, 5);
-    let { save, rev } = c.b; if (typeof save !== 'string' || save.length > 60000 || !Number.isInteger(rev)) throw new Fail(400, 'Partida no válida.'); let d; try { d = JSON.parse(save); if (!d.slots) throw 0; } catch { throw new Fail(400, 'Partida no válida.'); }
+    let { save, rev } = c.b; if (typeof save !== 'string' || save.length > 150000 || !Number.isInteger(rev)) throw new Fail(400, 'Partida no válida.'); let d; try { d = JSON.parse(save); if (!d.slots) throw 0; } catch { throw new Fail(400, 'Partida no válida.'); }
     if (save.includes('"' + EXCL.tipo + '"') && Array.isArray(d.slots) && d.slots.some(x => x?.type === EXCL.tipo)) { // nadie mas puede guardar el exclusivo
       const j = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
       if (j?.clave !== EXCL.clave) { d.slots = d.slots.map(x => x?.type === EXCL.tipo ? null : x); save = JSON.stringify(d); }
     }
-    if (Array.isArray(d.slots) && d.slots.some((x, i) => x && i >= 5)) { // las casillas 6 a 10 solo si las compro
-      const cas = Math.min(Math.max((await q('select casillas from jugadores where id=$1', [c.id])).rows[0]?.casillas | 0, 5), 10);
-      if (d.slots.length > 10 || d.slots.some((x, i) => x && i >= cas)) { d.slots = d.slots.slice(0, 10).map((x, i) => i < cas ? x : null); save = JSON.stringify(d); }
-    }
+    if (Array.isArray(d.slots) && d.slots.length > 40) { d.slots = d.slots.slice(0, 40); save = JSON.stringify(d); } // coleccion: un personaje por arquetipo
     const r = (await q('update jugadores set partida=$2, rev=rev+1, visto=now() where id=$1 and rev=$3 returning rev', [c.id, save, rev])).rows[0]; if (r) return { rev: r.rev };
     const o = (await q('select partida, rev from jugadores where id=$1', [c.id])).rows[0]; if (!o) throw new Fail(401, 'Tu sesión terminó. Entra de nuevo.'); return { conflict: true, save: o.partida, rev: o.rev };
   },
