@@ -505,11 +505,16 @@ const API = {
     await admin(c); const b = c.b, us = Array.isArray(b.u) ? b.u : [b.u];
     if (!us.length || us.length > 100 || us.some(u => typeof u !== 'string' || u.length > 16)) throw new Fail(400, 'Elige a quién darle el regalo.');
     const g = { nm: typeof b.nm === 'string' ? b.nm.slice(0, 30) : '*', max: (Array.isArray(b.max) ? b.max : []).filter(a => AREAS.includes(a)),
-      dinero: Math.max(0, Math.min(1e9, Math.round(+b.dinero || 0))), gemas: Math.max(0, Math.min(100000, Math.round(+b.gemas || 0))), tipo: TIPOS.includes(b.tipo) ? b.tipo : '', descanso: !!b.descanso, msg: String(b.msg || '').slice(0, 120) };
-    if (!g.max.length && !g.dinero && !g.tipo && !g.descanso && !g.gemas) throw new Fail(400, 'El regalo está vacío: elige algo para dar.');
+      dinero: Math.max(0, Math.min(1e9, Math.round(+b.dinero || 0))), gemas: Math.max(0, Math.min(100000, Math.round(+b.gemas || 0))), pase: !!b.pase, niveles: Math.max(0, Math.min(PASE.niveles, Math.round(+b.niveles || 0))), tipo: TIPOS.includes(b.tipo) ? b.tipo : '', descanso: !!b.descanso, msg: String(b.msg || '').slice(0, 120) };
+    if (!g.max.length && !g.dinero && !g.tipo && !g.descanso && !g.gemas && !g.pase && !g.niveles) throw new Fail(400, 'El regalo está vacío: elige algo para dar.');
     const ids = (await q('select id from jugadores where clave = any($1)', [us.map(ukey)])).rows.map(x => x.id);
     if (!ids.length) throw new Fail(404, 'No encontré a esos jugadores.');
     if (g.gemas) await q('update jugadores set gemas=gemas+$2 where id = any($1)', [ids, g.gemas]);
+    if (g.pase || g.niveles) { // pase de batalla: premium y/o niveles, de la temporada actual
+      await q(`update jugadores set pase_xp=0, pase_prem=false, pase_cob='{"f":[],"p":[]}', pase_tipos='[]', pase_t=$2 where id = any($1) and pase_t<>$2`, [ids, PASE.t]);
+      if (g.pase) await q('update jugadores set pase_prem=true where id = any($1)', [ids]);
+      if (g.niveles) await q('update jugadores set pase_xp=least(pase_xp+$2, $3) where id = any($1)', [ids, g.niveles * PASE.xpNivel, PASE.niveles * PASE.xpNivel]);
+    }
     if (g.max.length || g.dinero || g.tipo || g.descanso) for (const id of ids) await q('insert into regalos(jugador, datos) values($1,$2)', [id, JSON.stringify(g)]);
     return { n: ids.length };
   },
