@@ -36,7 +36,7 @@ async function boot() {
       'xp_dia date', 'xp_torre int not null default 0', 'xp_mew int not null default 0', 'xp_foto int not null default 0', 'xp_asc timestamptz'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('alter table likes add column if not exists creado timestamptz not null default now()');
-    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0', 'pasarela_t timestamptz', 'cir_t timestamptz', 'ref_by text', 'ref_pago boolean not null default false', 'ref_n int not null default 0', "inv text not null default '[]'", 'visto timestamptz', 'car_dia date', 'giro_dia date'])
+    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0', 'pasarela_t timestamptz', 'cir_t timestamptz', 'ref_by text', 'ref_pago boolean not null default false', 'ref_n int not null default 0', "inv text not null default '[]'", 'visto timestamptz', 'car_dia date', 'giro_dia date', "estilos text not null default '[]'"])
       await q('alter table jugadores add column if not exists ' + c);
     await q('create table if not exists clanes(id serial primary key, nombre text not null, tag text not null, lema text not null default \'\', dueno text not null references jugadores(id) on delete cascade, creado timestamptz not null default now())');
     await q('create unique index if not exists clanes_n on clanes(lower(nombre))');
@@ -164,6 +164,9 @@ function evento() { // el del admin manda; si no, hay eventos automaticos 3 vece
 }
 const CIR = { cland: { p: 15, mal: .75, n: 'Clandestina' }, clin: { p: 40, mal: .57, n: 'Clínica' }, pro: { p: 100, mal: .30, n: 'Cirujano Pro' } };
 const ACC = { lentes: { n: 'Lentes de sol', w: 40 }, plata: { n: 'Cadena de plata', w: 30 }, aro: { n: 'Aro de oro', w: 15 }, oro: { n: 'Cadena de oro', w: 9 }, marca: { n: 'Lentes de marca', w: 5 }, corona: { n: 'Corona', w: 1 } };
+const ESTILO_P = { normie_uni: 60, pretty_cap: 60, ultra_profe: 60 };
+const EVO = { normie: { ultra: 150 }, pretty: { prince: 220, rpretty: 220 }, chud: { nerd: 120 }, bully: { badboy: 250, bullyr: 250 }, adonis: { olimp: 300 } };
+async function estilos(id) { try { return JSON.parse((await q('select estilos from jugadores where id=$1', [id])).rows[0]?.estilos || '[]'); } catch { return []; } }
 const ACC_P = { lentes: 20, plata: 25, aro: 40, oro: 60, marca: 90 };
 const accRand = () => { let x = Math.random() * 100; for (const [k, v] of Object.entries(ACC)) { if ((x -= v.w) < 0) return k; } return 'lentes'; };
 async function inv(id) { try { return JSON.parse((await q('select inv from jugadores where id=$1', [id])).rows[0]?.inv || '[]'); } catch { return []; } }
@@ -349,6 +352,17 @@ const API = {
     if ((await q("select 1 from avisos where jugador=$1 and texto like $2 and creado > now() - interval '10 minutes'", [x.id, '%' + (await q('select usuario from jugadores where id=$1', [c.id])).rows[0].usuario + ' te%'])).rowCount) throw new Fail(400, 'Ya lo saludaste hace poco.');
     const yo = (await q('select usuario from jugadores where id=$1', [c.id])).rows[0].usuario; await aviso(x.id, `${e} ${yo} te saludó en Mogg City.`); return { ok: true };
   },
+  async 'POST estilo-comprar'(c) { // estilos (skins) de la tienda: solo cambian el look
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para comprar.'); limit('est' + c.id, 20, 1); const k = c.b.k, p = ESTILO_P[k]; if (!p) throw new Fail(400, 'Ese estilo no existe.');
+    const l = await estilos(c.id); if (l.includes(k)) throw new Fail(400, 'Ya tienes ese estilo.');
+    const u = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, p]); if (!u.rowCount) throw new Fail(400, `Cuesta ${p} 💎 y no te alcanza.`);
+    await q('update jugadores set estilos=$2 where id=$1', [c.id, JSON.stringify([...l, k])]); return { est: [...l, k], ...await estado(c.id) };
+  },
+  async 'POST evolucionar'(c) { // evolucion de un arquetipo: cuesta muchos diamantes
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para evolucionar.'); limit('evo' + c.id, 10, 1); const p = EVO[c.b.de]?.[c.b.a]; if (!p) throw new Fail(400, 'Esa evolución no existe.');
+    const u = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, p]); if (!u.rowCount) throw new Fail(400, `Evolucionar cuesta ${p} 💎 y no te alcanza.`);
+    return { ok: true, ...await estado(c.id) };
+  },
   async 'POST acc-comprar'(c) { // tienda de accesorios: lentes, collares y aros
     if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para comprar.'); limit('acc' + c.id, 20, 1); const p = ACC_P[c.b.k]; if (!p) throw new Fail(400, 'Ese accesorio no se vende en la tienda.');
     const u = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, p]); if (!u.rowCount) throw new Fail(400, `Cuesta ${p} 💎 y no te alcanza.`);
@@ -373,7 +387,7 @@ const API = {
   },
   async 'GET mercado'(c) {
     const l = (await q('select m.id, m.item, m.precio, j.usuario u, m.vendedor=$1 mio from mercado m join jugadores j on j.id=m.vendedor order by m.id desc limit 60', [c.id || ''])).rows;
-    return { l, inv: c.id ? await inv(c.id) : [], acc: ACC, imp: 10, precios: ACC_P };
+    return { l, inv: c.id ? await inv(c.id) : [], est: c.id ? await estilos(c.id) : [], acc: ACC, imp: 10, precios: ACC_P };
   },
   async 'POST mercado-vender'(c) {
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('mv2' + c.id, 20, 1);
