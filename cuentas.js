@@ -36,6 +36,15 @@ async function boot() {
       'xp_dia date', 'xp_torre int not null default 0', 'xp_mew int not null default 0', 'xp_foto int not null default 0', 'xp_asc timestamptz'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('alter table likes add column if not exists creado timestamptz not null default now()');
+    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0'])
+      await q('alter table jugadores add column if not exists ' + c);
+    await q('create table if not exists clanes(id serial primary key, nombre text not null, tag text not null, lema text not null default \'\', dueno text not null references jugadores(id) on delete cascade, creado timestamptz not null default now())');
+    await q('create unique index if not exists clanes_n on clanes(lower(nombre))');
+    await q('create table if not exists clan_miembros(jugador text primary key references jugadores(id) on delete cascade, clan int not null references clanes(id) on delete cascade, desde timestamptz not null default now())');
+    await q('create table if not exists clan_msgs(id serial primary key, clan int not null references clanes(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, texto text not null, creado timestamptz not null default now())');
+    await q('create index if not exists clan_msgs_c on clan_msgs(clan, id desc)');
+    await q('create table if not exists ajustes(k text primary key, v text not null)');
+    try { const x = (await q("select v from ajustes where k='cfg'")).rows[0]; if (x) CFG = { ...CFG, ...JSON.parse(x.v) }; } catch {}
     await q('create table if not exists mundial_votos(t int not null, ronda int not null, partido int not null, jugador text not null references jugadores(id) on delete cascade, voto text not null, primary key(t, ronda, partido, jugador))');
     await q('create table if not exists comentarios(id serial primary key, foto int not null references fotos(id) on delete cascade, jugador text not null references jugadores(id) on delete cascade, texto text not null, creado timestamptz not null default now())');
     await q('create index if not exists comentarios_f on comentarios(foto, id)');
@@ -131,10 +140,35 @@ async function premio(c) {
 }
 /* ---------- diamantes: moneda de la cuenta ---------- */
 // todo se suma y se descuenta aqui; el navegador solo muestra y aplica lo que el servidor aprueba
+/* ---------- ajustes que el admin cambia sin subir otra version ---------- */
+let CFG = { off: [] }; // off: arquetipos temporales que ya no salen en la ruleta
+const TEMPORALES = ['vamps'];
+/* ---------- misiones: el juego avisa que la cumplio, el servidor pone topes ---------- */
+const MIS = { d: { n: 3, g: 5, xp: 60 }, w: { n: 3, g: 20, xp: 200 } };
+const semana = () => { const d = new Date(Date.now() - 3 * 3600e3), y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return d.getUTCFullYear() + '-' + Math.ceil(((d - y) / 864e5 + y.getUTCDay() + 1) / 7); };
+const diaCL = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+/* ---------- jefes: uno por semana, premio una vez ---------- */
+const JEFE_G = 25;
+/* ---------- clanes ---------- */
+const CLAN_MAX = 20, CLAN_P = 30;
+const MALA = /(mierd|culia|culiao|conchetum|conchat|ctm|csm|pendej|porno|hitler|fuck|nigg|fagg|pedofil|violad|nazi|maric|weon|hueon|puta|puto|verga|zorra|sexo|xxx|droga|suicid|matate)/i;
+const limpiar = t => texto(t, 140).replace(/https?:\/\/\S+|www\.\S+|\S+\.(com|cl|net|org|gg|io|me|ly)\b\S*/gi, '***').replace(/(\+?\d[\d\s.-]{6,}\d)/g, '***').replace(/\S+/g, w => MALA.test(w.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? '***' : w);
+const clanN = x => texto(x, 24).replace(/[^\p{L}\p{N} _-]/gu, '').trim();
+async function miClan(id) { return (await q('select c.* from clan_miembros m join clanes c on c.id=m.clan where m.jugador=$1', [id])).rows[0] || null; }
+async function clanInfo(cid, id) {
+  const c = (await q('select c.id, c.nombre, c.tag, c.lema, c.creado, j.usuario dueno from clanes c join jugadores j on j.id=c.dueno where c.id=$1', [cid])).rows[0]; if (!c) return null;
+  const m = (await q('select j.usuario u, j.gana w, j.jefes jf, m.desde, j.id=$2 yo from clan_miembros m join jugadores j on j.id=m.jugador where m.clan=$1 order by j.gana desc, m.desde', [cid, id || ''])).rows;
+  const msgs = (await q('select k.id, k.texto t, k.creado, j.usuario u from clan_msgs k join jugadores j on j.id=k.jugador where k.clan=$1 order by k.id desc limit 60', [cid])).rows.reverse();
+  return { ...c, pts: m.reduce((a, x) => a + x.w * 10 + x.jf * 50, 0), m, msgs, max: CLAN_MAX };
+}
+async function clanTop(qs) {
+  return (await q(`select c.id, c.nombre, c.tag, c.lema, count(m.jugador)::int n, coalesce(sum(j.gana * 10 + j.jefes * 50), 0)::int pts from clanes c left join clan_miembros m on m.clan=c.id left join jugadores j on j.id=m.jugador
+    ${qs ? 'where lower(c.nombre) like $1 or lower(c.tag) like $1' : ''} group by c.id order by pts desc, c.id limit 30`, qs ? ['%' + qs.toLowerCase() + '%'] : [])).rows;
+}
 /* ---------- Mundial de arquetipos: 16 arquetipos, 1 vs 1, la gente vota quien avanza ---------- */
 const MUNDIAL = { t: 1, ini: '2026-12-30T03:00:00Z', horas: 48, octavos: [['prince', 'pretty'], ['adonis', 'olimp'], ['chud', 'normie'], ['ogro', 'ultra'], ['vampiro', 'vamps'], ['fallen', 'starboy'], ['jock', 'bully'], ['wolf', 'raw']] };
 const RONDAS = ['Octavos de final', 'Cuartos de final', 'Semifinal', 'Final'];
-async function mundial(id) {
+async function mundial(id, todo) {
   const ini = Date.parse(MUNDIAL.ini), dur = MUNDIAL.horas * 3600e3, cur = Math.floor((Date.now() - ini) / dur);
   const votos = {}; for (const x of (await q('select ronda, partido, voto, count(*)::int n from mundial_votos where t=$1 group by 1, 2, 3', [MUNDIAL.t])).rows) votos[`${x.ronda}:${x.partido}:${x.voto}`] = x.n;
   const mis = {}; if (id) for (const x of (await q('select ronda, partido, voto from mundial_votos where t=$1 and jugador=$2', [MUNDIAL.t, id])).rows) mis[`${x.ronda}:${x.partido}`] = x.voto;
@@ -142,7 +176,7 @@ async function mundial(id) {
   for (let r = 0; r < 4; r++) {
     const abierta = r === cur, cerrada = r < cur;
     const p = pares.map(([a, b], i) => {
-      const va = votos[`${r}:${i}:${a}`] || 0, vb = votos[`${r}:${i}:${b}`] || 0, yo = mis[`${r}:${i}`] || null, ver = cerrada || !!yo;
+      const va = votos[`${r}:${i}:${a}`] || 0, vb = votos[`${r}:${i}:${b}`] || 0, yo = mis[`${r}:${i}`] || null, ver = cerrada || !!yo || !!todo;
       return { a, b, va: ver ? va : null, vb: ver ? vb : null, yo, g: cerrada ? (vb > va ? b : a) : null };
     });
     rondas.push({ n: RONDAS[r], abierta, cerrada, p });
@@ -266,6 +300,84 @@ const API = {
     if (!r.rowCount) throw new Fail(400, esp ? `Un giro especial cuesta ${precio} 💎 y no te alcanza.` : `Se acabaron tus giros gratis. Cada giro cuesta ${precio} 💎 y no te alcanza.`);
     return { pago, ...await pase(c.id) };
   },
+  async 'GET misiones'(c) {
+    if (!c.id) return { cuenta: false };
+    let m = {}; try { m = JSON.parse((await q('select mis from jugadores where id=$1', [c.id])).rows[0]?.mis || '{}'); } catch {}
+    const d = diaCL(), w = semana(); return { cuenta: true, dia: d, sem: w, dl: m.d === d ? m.dl || [] : [], wl: m.w === w ? m.wl || [] : [], jefe: (await q('select jefe_sem from jugadores where id=$1', [c.id])).rows[0]?.jefe_sem === w };
+  },
+  async 'POST mision'(c) { // cobrar una mision cumplida
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para cobrar misiones.'); limit('mis' + c.id, 30, 1);
+    const per = c.b.per === 'w' ? 'w' : 'd', k = String(c.b.k || '').slice(0, 20); if (!/^[a-z0-9]+$/.test(k)) throw new Fail(400, 'Misión no válida.');
+    const row = (await q('select mis from jugadores where id=$1', [c.id])).rows[0]; let m = {}; try { m = JSON.parse(row?.mis || '{}'); } catch {}
+    const cur = per === 'd' ? diaCL() : semana(), l = m[per] === cur ? (m[per + 'l'] || []) : [];
+    if (l.includes(k)) throw new Fail(400, 'Ya cobraste esta misión.'); if (l.length >= MIS[per].n) throw new Fail(400, 'Ya cobraste todas las misiones de ' + (per === 'd' ? 'hoy.' : 'esta semana.'));
+    m[per] = cur; m[per + 'l'] = [...l, k];
+    const u = await q('update jugadores set mis=$2, gemas=gemas+$3 where id=$1 and mis=$4', [c.id, JSON.stringify(m), MIS[per].g, row.mis]); if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
+    await xp(c.id, MIS[per].xp); return { ...await estado(c.id), n: MIS[per].g, xp: MIS[per].xp };
+  },
+  async 'POST jefe'(c) { // vencer al jefe de la semana: premio una vez por semana
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para cobrar el premio del jefe.'); limit('jefe' + c.id, 10, 1);
+    const w = semana(), u = await q('update jugadores set jefe_sem=$2, jefes=jefes+1, gemas=gemas+$3 where id=$1 and (jefe_sem is null or jefe_sem <> $2)', [c.id, w, JEFE_G]);
+    if (u.rowCount) await xp(c.id, 300); return { n: u.rowCount ? JEFE_G : 0, ...await estado(c.id) };
+  },
+  async 'GET clan'(c) { const qs = clanN(new URL(c.req.url, 'http://x').searchParams.get('q') || '').slice(0, 16); const mc = c.id ? await miClan(c.id) : null;
+    return { mio: mc ? await clanInfo(mc.id, c.id) : null, top: await clanTop(qs), precio: CLAN_P, max: CLAN_MAX }; },
+  async 'POST clan-crear'(c) {
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para tener clan.'); limit('cc' + c.id, 5, 10);
+    if (await miClan(c.id)) throw new Fail(400, 'Ya estás en un clan. Sal primero.');
+    const n = clanN(c.b.nombre), t = clanN(c.b.tag).replace(/\s/g, '').toUpperCase().slice(0, 4), lema = limpiar(c.b.lema).slice(0, 80);
+    if (n.length < 3) throw new Fail(400, 'El nombre del clan lleva al menos 3 letras.'); if (t.length < 2) throw new Fail(400, 'La sigla lleva de 2 a 4 letras.');
+    if (MALA.test(n) || MALA.test(t) || rude(n)) throw new Fail(400, 'Elige otro nombre para el clan.');
+    const g = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, CLAN_P]); if (!g.rowCount) throw new Fail(400, `Crear un clan cuesta ${CLAN_P} 💎 y no te alcanza.`);
+    try { const k = (await q('insert into clanes(nombre, tag, lema, dueno) values($1,$2,$3,$4) returning id', [n, t, lema, c.id])).rows[0]; await q('insert into clan_miembros(jugador, clan) values($1,$2)', [c.id, k.id]); }
+    catch (e) { await gemas(c.id, CLAN_P); throw new Fail(400, 'Ya existe un clan con ese nombre.'); }
+    return API['GET clan'](c);
+  },
+  async 'POST clan-unirse'(c) {
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para unirte a un clan.'); limit('cu' + c.id, 10, 1);
+    if (await miClan(c.id)) throw new Fail(400, 'Ya estás en un clan. Sal primero.'); const id = +c.b.id;
+    const n = (await q('select count(*)::int n from clan_miembros where clan=$1', [id])).rows[0].n; if (!(await q('select 1 from clanes where id=$1', [id])).rowCount) throw new Fail(404, 'Ese clan ya no existe.');
+    if (n >= CLAN_MAX) throw new Fail(400, `Ese clan está lleno (${CLAN_MAX} de ${CLAN_MAX}).`);
+    await q('insert into clan_miembros(jugador, clan) values($1,$2) on conflict do nothing', [c.id, id]); return API['GET clan'](c);
+  },
+  async 'POST clan-salir'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); const mc = await miClan(c.id); if (!mc) throw new Fail(400, 'No estás en un clan.');
+    await q('delete from clan_miembros where jugador=$1', [c.id]);
+    if (mc.dueno === c.id) { const o = (await q('select jugador from clan_miembros where clan=$1 order by desde limit 1', [mc.id])).rows[0]; if (o) await q('update clanes set dueno=$2 where id=$1', [mc.id, o.jugador]); else await q('delete from clanes where id=$1', [mc.id]); }
+    return API['GET clan'](c);
+  },
+  async 'POST clan-echar'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); const mc = await miClan(c.id); if (!mc || mc.dueno !== c.id) throw new Fail(403, 'Solo el líder puede echar a alguien.');
+    const r = await q('delete from clan_miembros where clan=$1 and jugador=(select id from jugadores where clave=$2) and jugador<>$3', [mc.id, ukey(c.b.u), c.id]); if (!r.rowCount) throw new Fail(404, 'No encontré a ese miembro.');
+    return API['GET clan'](c);
+  },
+  async 'POST clan-msg'(c) {
+    if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('cm' + c.id, 12, 1); const mc = await miClan(c.id); if (!mc) throw new Fail(400, 'No estás en un clan.');
+    const t = limpiar(c.b.t); if (!t || t.replace(/\*/g, '').trim().length < 1) throw new Fail(400, 'Escribe algo primero.');
+    await q('insert into clan_msgs(clan, jugador, texto) values($1,$2,$3)', [mc.id, c.id, t]);
+    await q('delete from clan_msgs where clan=$1 and id < (select min(id) from (select id from clan_msgs where clan=$1 order by id desc limit 200) x)', [mc.id]);
+    return API['GET clan'](c);
+  },
+  async 'GET admin-stats'(c) {
+    await admin(c); const one = async (sql, a = []) => (await q(sql, a)).rows[0];
+    const j = await one(`select count(*)::int total, count(*) filter (where creado > now() - interval '1 day')::int hoy, count(*) filter (where creado > now() - interval '7 days')::int semana,
+      coalesce(sum(gemas), 0)::int gemas, count(*) filter (where pase_prem)::int premium, coalesce(sum(gana), 0)::int peleas, count(*) filter (where casillas > 5)::int casillas from jugadores`);
+    const cl = await one('select count(*)::int n from clanes'), mv = await one('select count(*)::int n, count(distinct jugador)::int j from mundial_votos where t=$1', [MUNDIAL.t]);
+    const top = (await q('select usuario u, gana w, gemas g from jugadores order by gana desc limit 10')).rows;
+    return { j, clanes: cl.n, votos: mv, top, cfg: CFG, temporales: TEMPORALES, mundial: await mundial(null, true) };
+  },
+  async 'POST admin-cfg'(c) {
+    await admin(c); const off = (Array.isArray(c.b.off) ? c.b.off : []).filter(k => TEMPORALES.includes(k)); CFG = { ...CFG, off };
+    await q("insert into ajustes(k, v) values('cfg', $1) on conflict (k) do update set v=excluded.v", [JSON.stringify(CFG)]); return { cfg: CFG };
+  },
+  async 'POST admin-gemas'(c) {
+    await admin(c); const n = Math.round(+c.b.n || 0), us = (Array.isArray(c.b.u) ? c.b.u : [c.b.u]).filter(u => typeof u === 'string').slice(0, 100);
+    if (!n || Math.abs(n) > 100000 || !us.length) throw new Fail(400, 'Elige jugadores y una cantidad de diamantes.');
+    const r = await q('update jugadores set gemas=greatest(0, gemas+$2) where clave = any($1)', [us.map(ukey), n]); return { n: r.rowCount };
+  },
+  async 'GET admin-clanes'(c) { await admin(c); const l = await clanTop(''); for (const x of l) x.msgs = (await q('select k.id, k.texto t, j.usuario u, k.creado from clan_msgs k join jugadores j on j.id=k.jugador where k.clan=$1 order by k.id desc limit 8', [x.id])).rows; return { l }; },
+  async 'POST admin-clan-borrar'(c) { await admin(c); const r = await q('delete from clanes where id=$1', [+c.b.id]); return { n: r.rowCount }; },
+  async 'POST admin-msg-borrar'(c) { await admin(c); const r = await q('delete from clan_msgs where id=$1', [+c.b.id]); return { n: r.rowCount }; },
   async 'GET mundial'(c) { return mundial(c.id); },
   async 'POST mundial-votar'(c) {
     if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para votar.'); limit('mv' + c.id, 40, 1);
@@ -393,11 +505,12 @@ const API = {
     await admin(c); const b = c.b, us = Array.isArray(b.u) ? b.u : [b.u];
     if (!us.length || us.length > 100 || us.some(u => typeof u !== 'string' || u.length > 16)) throw new Fail(400, 'Elige a quién darle el regalo.');
     const g = { nm: typeof b.nm === 'string' ? b.nm.slice(0, 30) : '*', max: (Array.isArray(b.max) ? b.max : []).filter(a => AREAS.includes(a)),
-      dinero: Math.max(0, Math.min(1e9, Math.round(+b.dinero || 0))), tipo: TIPOS.includes(b.tipo) ? b.tipo : '', descanso: !!b.descanso, msg: String(b.msg || '').slice(0, 120) };
-    if (!g.max.length && !g.dinero && !g.tipo && !g.descanso) throw new Fail(400, 'El regalo está vacío: elige algo para dar.');
+      dinero: Math.max(0, Math.min(1e9, Math.round(+b.dinero || 0))), gemas: Math.max(0, Math.min(100000, Math.round(+b.gemas || 0))), tipo: TIPOS.includes(b.tipo) ? b.tipo : '', descanso: !!b.descanso, msg: String(b.msg || '').slice(0, 120) };
+    if (!g.max.length && !g.dinero && !g.tipo && !g.descanso && !g.gemas) throw new Fail(400, 'El regalo está vacío: elige algo para dar.');
     const ids = (await q('select id from jugadores where clave = any($1)', [us.map(ukey)])).rows.map(x => x.id);
     if (!ids.length) throw new Fail(404, 'No encontré a esos jugadores.');
-    for (const id of ids) await q('insert into regalos(jugador, datos) values($1,$2)', [id, JSON.stringify(g)]);
+    if (g.gemas) await q('update jugadores set gemas=gemas+$2 where id = any($1)', [ids, g.gemas]);
+    if (g.max.length || g.dinero || g.tipo || g.descanso) for (const id of ids) await q('insert into regalos(jugador, datos) values($1,$2)', [id, JSON.stringify(g)]);
     return { n: ids.length };
   },
   async 'POST admin-cancelar'(c) { await admin(c); const u = c.b.u; if (typeof u !== 'string') throw new Fail(400, 'Falta el jugador.'); const r = await q('delete from regalos where jugador=(select id from jugadores where clave=$1)', [ukey(u)]); return { n: r.rowCount }; },
@@ -458,6 +571,7 @@ const API = {
 let rank = { at: 0, l: null };
 
 async function api(req, res, path, ip) {
+  if (path === 'config.js') { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); return res.end('window.MOGG_CFG=' + JSON.stringify(CFG) + ';'); }
   const out = (code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(JSON.stringify(o)); };
   try {
     if (!on) return out(200, { cuentas: false, l: [] }); if (!ready) return out(503, { error: 'Las cuentas están despertando. Intenta en unos segundos.' });
