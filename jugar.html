@@ -162,6 +162,19 @@ body.phonk #stage svg{filter:saturate(1.7) contrast(1.15) hue-rotate(-18deg);ani
 
 
 /* ===== 2.2 ===== */
+#ciudad{padding-bottom:12px}#ciudad header{margin-bottom:6px}#cityHint{display:none}
+#cityC{position:relative;display:flex;justify-content:center}#cityC>svg{width:auto!important;max-width:100%;max-height:calc(100dvh - 230px);min-height:340px}
+#cityBar{width:100%;max-width:720px;margin:12px auto 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+#cityPad{position:relative;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffffff40,#0000 60%),#1d6a42;border:5px solid var(--ink);box-shadow:0 5px 0 var(--ink),inset 0 0 0 6px #ffffff22;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#cityPad::before{content:'';position:absolute;inset:16px;border-radius:50%;border:3px dashed #ffffff55}
+#joyK{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd338 55%,#e0a020);border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .12s;pointer-events:none}
+#cityPad.on #joyK{transition:none}#cityPad.on{cursor:grabbing}
+#cityInfo{display:flex;flex-direction:column;gap:6px;min-width:0}#cityIn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;max-width:360px}#cityIn[hidden]{display:none}
+#cityTip{margin:0;color:#fff;font-weight:700;font-size:14px;text-shadow:0 2px 0 #0005}
+#ciudad.on~#evB{bottom:auto;top:10px}
+.coin{animation:cnb 1s ease-in-out infinite alternate}@keyframes cnb{to{transform:translateY(-5px)}}
+
+
 #bellB{position:relative;margin-left:8px}#bellN{position:absolute;top:-6px;right:-6px;background:#ff3b57;color:#fff;border:2px solid var(--ink);border-radius:999px;font:700 12px Rubik,sans-serif;font-style:normal;min-width:22px;height:22px;display:grid;place-items:center}#bellN[hidden]{display:none}
 #evB{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:800;background:linear-gradient(90deg,#ff3b57,#ff5ad1);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 16px;font:700 14px Rubik,sans-serif;box-shadow:0 4px 0 var(--ink);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;animation:evp 1.6s ease-in-out infinite alternate;cursor:pointer}#evB[hidden]{display:none}@keyframes evp{to{filter:brightness(1.15)}}
 #evB.low{bottom:86px}
@@ -318,7 +331,7 @@ body.phonk #stage svg{filter:saturate(1.7) contrast(1.15) hue-rotate(-18deg);ani
 @media(max-width:480px){#slotL{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}.slot{display:grid;grid-template-columns:108px minmax(0,1fr)}.slot .pic{height:100%;min-height:130px;border-bottom:0;border-right:4px solid var(--ink)}}
 </style>
 <main id="pase" class="screen"><header><button class="btn" id="paseBack">Volver</button><h2>Pase de batalla · Temporada 2: Look School</h2></header><div id="paseC"></div></main>
-<main id="ciudad" class="screen"><header><button class="btn" id="cityBack">Volver</button><h2>🗺️ Mogg City</h2><span id="cityHint"></span></header><div id="cityC"></div></main>
+<main id="ciudad" class="screen"><header><button class="btn" id="cityBack">Volver</button><h2>🗺️ Mogg City</h2><span id="cityHint"></span></header><div id="cityC"></div><div id="cityBar"><div id="cityPad" role="application" aria-label="Joystick para caminar. También puedes usar las flechas del teclado."><div id="joyK"></div></div><div id="cityInfo"><button class="btn hot" id="cityIn" hidden></button><p id="cityTip">Arrastra el joystick o toca la calle para caminar 🚶</p></div></div></main>
 <main id="mis" class="screen"><header><button class="btn" id="misBack">Volver</button><h2>📜 Misiones y jefes</h2></header><div id="misC"></div></main>
 <main id="clan" class="screen"><header><button class="btn" id="clanBack">Volver</button><h2>🛡️ Clanes</h2></header><div id="clanC"></div></main>
 <main id="hosp" class="screen"><header><button class="btn" id="hospBack">Volver</button><h2 id="hospT">🏥 Hospital</h2></header><div id="hospC"></div></main>
@@ -542,6 +555,7 @@ textarea{width:100%;font:13px/1.4 monospace;border:3px solid var(--ink);border-r
 <li><b>💬 Personajes de la ciudad:</b> Don Pato, Coach Brayan, Doña Juana y más te dan encargos y chismes.</li>
 <li><b>⚡ Eventos sorpresa:</b> lluvia de aura, día de pago, corte de luz y cazatalentos.</li>
 <li><b>📲 Invita a tus amigos:</b> tarjeta para tus historias con tu código. Los dos ganan diamantes.</li>
+<li><b>🚶 Camina libre por la ciudad:</b> con el joystick, el teclado o tocando la calle. Busca las monedas 🪙 escondidas.</li>
 <li><b>🪞 Espejo:</b> un análisis (muy honesto) de tu personaje. <b>🔔 Avisos</b> con todo lo que te espera.</li>
 </ul><div class="row" style="margin-top:16px"><button class="btn hot" id="newX">¡Vamos!</button></div></dialog>
 <div id="ascB" hidden aria-live="polite"></div><div id="phk" hidden>MODO MEWING 🗿</div><dialog id="putD" aria-labelledby="putT"><div id="putC"></div></dialog>
@@ -1575,16 +1589,16 @@ function cityDraw(){const nt=S?night():false,L0=LUG.find(l=>l.k==cityAt)||LUG[3]
   const trees=[[40,280],[245,280],[460,280],[665,280],[40,530],[245,530],[460,530],[665,530],[40,770],[245,770],[460,770],[665,770],[60,1020],[160,1110],[560,1020],[640,1110],[90,1180],[610,1185]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="22" fill="${nt?'#1f5a3a':'#2e8a4a'}" stroke="#15131f" stroke-width="4"/><rect x="${x-4}" y="${y+18}" width="8" height="14" fill="#5a3a22"/>`).join('');
   const tk=S?`<g transform="translate(-44,-100)"><clipPath id="tkC"><circle cx="44" cy="44" r="40"/></clipPath><circle cx="44" cy="44" r="42" fill="${TYPES[S.type].wall}"/><g clip-path="url(#tkC)">${bust(S.type,look()).replace('<svg ','<svg x="0" y="4" width="88" height="90" ')}</g><circle cx="44" cy="44" r="42" fill="none" stroke="#15131f" stroke-width="6"/><path d="M34,86L44,104L54,86Z" fill="#15131f"/></g>`:'';
   $('cityC').innerHTML=`<svg viewBox="0 0 700 1230" role="group" aria-label="Mapa de la ciudad"><rect width="700" height="1230" fill="${sky}"/>${nt?Array.from({length:30},(_,i)=>`<circle cx="${(i*97)%700}" cy="${(i*53)%120+8}" r="2" fill="#fff"/>`).join(''):`<g class="cloudM"><ellipse cx="0" cy="50" rx="60" ry="20" fill="#fff" opacity=".8"/><ellipse cx="40" cy="38" rx="40" ry="18" fill="#fff" opacity=".8"/></g>`}
-   ${grass}${roads}<rect x="332" y="930" width="36" height="240" fill="${road}"/>${zebra}${cars}${trees}${lamps}${LUG.map(l=>bldSVG(l,nt)).join('')}<g id="walkers">${walkersSVG()}</g>
-   <g id="tok" style="transform:translate(${L0.x}px,${L0.y+46}px)"><g>${tk}</g></g></svg>`;
-  set('cityHint',S?`${S.nm||TYPES[S.type].n} · ${clock()}`:'Toca un lugar')}
+   ${grass}${roads}<rect x="332" y="930" width="36" height="240" fill="${road}"/>${zebra}${cars}${trees}${lamps}${LUG.map(l=>bldSVG(l,nt)).join('')}<g id="coins">${S?coinsSVG():''}</g><g id="walkers">${walkersSVG()}</g>
+   <g id="tok" style="transform:translate(${CP.x??L0.x}px,${CP.y??(L0.y+46)}px)"><g>${tk}</g></g></svg>`;
+  set('cityHint',S?`${S.nm||TYPES[S.type].n} · ${clock()} · camina con las flechas o tocando la calle`:'Toca un lugar')}
 function cityGo(k){if(cityBusy)return;const L=LUG.find(l=>l.k==k);if(!L)return;const need=L.a||L.beach||L.run||L.hosp;if(need&&!S){toast('Primero elige o crea un personaje.');show('slots');return}
-  const t=$('tok');cityBusy=true;const same=cityAt==k;cityAt=k;if(t){t.classList.add('walk');t.style.transform=`translate(${L.x}px,${L.y+46}px)`}snd(300,200,.05,'triangle',.08);if(!same)misT('lugar');
-  setTimeout(()=>{cityBusy=false;t?.classList.remove('walk');
+  const t=$('tok');cityBusy=true;const same=cityAt==k&&Math.hypot((CP.x??L.x)-L.x,(CP.y??L.y+46)-(L.y+46))<80;cityAt=k;const dd=Math.hypot((CP.x??L.x)-L.x,(CP.y??L.y)-(L.y+46));CP.x=L.x;CP.y=L.y+46;if(t){t.style.transition=`transform ${Math.min(1.4,.35+dd/700)}s cubic-bezier(.5,0,.3,1)`;t.classList.add('walk');t.style.transform=`translate(${L.x}px,${L.y+46}px)`}snd(300,200,.05,'triangle',.08);if(!same)misT('lugar');
+  setTimeout(()=>{cityBusy=false;t?.classList.remove('walk');cityNear();
     if(L.a){go(L.a);show('game')}else if(L.run){pasarela()}else if(L.hosp){hospOpen(L.hosp)}else if(L.beach){const n=Date.now();if((S.beach||0)>n){toast(`🏖️ Ya descansaste en la playa. Vuelve en ${Math.ceil((S.beach-n)/6e4)} min.`)}else{S.beach=n+36e5;S.en=Math.min(100,S.en+25);S.money+=150;toast('🏖️ Tomaste sol y descansaste: +25 energía y +$150');save()}cityDraw()}
-    else if(L.go=='battle'){bView='home';show('battle')}else if(L.go=='mundial')$('goMundial').click();else if(L.go=='tienda')$('goTienda').click();else if(L.go=='mis')$('goMis').click();else if(L.go=='clan')$('goClan').click()},same?80:780)}
-$('cityC').onclick=e=>{const w=e.target.closest('[data-w]');if(w){vecCard(+w.dataset.w);return}if(e.target.closest('#vecX')){$('vecP')?.remove();return}const fb=e.target.closest('[data-reto]');if(fb){vecFight(+fb.dataset.reto);return}const b=e.target.closest('[data-l]');if(b)cityGo(b.dataset.l)};$('cityC').onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target.dataset?.l){e.preventDefault();cityGo(e.target.dataset.l)}};
-const openCity=()=>{vecLoad();if(!S){const i=slots[cur]?cur:slots.findIndex(Boolean);if(i>=0){cur=i;S=slots[i]}}if(S&&KEYS.includes(S.place))cityAt=S.place;show('ciudad');cityDraw()};
+    else if(L.go=='battle'){bView='home';show('battle')}else if(L.go=='mundial')$('goMundial').click();else if(L.go=='tienda')$('goTienda').click();else if(L.go=='mis')$('goMis').click();else if(L.go=='clan')$('goClan').click()},same?80:Math.min(1400,350+dd/700*1000)+40)}
+$('cityC').onclick=e=>{const w=e.target.closest('[data-w]');if(w){vecCard(+w.dataset.w);return}if(e.target.closest('#vecX')){$('vecP')?.remove();return}const fb=e.target.closest('[data-reto]');if(fb){vecFight(+fb.dataset.reto);return}const b=e.target.closest('[data-l]');if(b){cityGo(b.dataset.l);return}const sv=$('cityC').querySelector(':scope>svg');if(sv&&S&&!cityBusy){const P=sv.createSVGPoint();P.x=e.clientX;P.y=e.clientY;const q=P.matrixTransform(sv.getScreenCTM().inverse());walkTo(q.x,q.y)}};$('cityC').onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target.dataset?.l){e.preventDefault();cityGo(e.target.dataset.l)}};
+const openCity=()=>{vecLoad();if(!S){const i=slots[cur]?cur:slots.findIndex(Boolean);if(i>=0){cur=i;S=slots[i]}}if(S&&KEYS.includes(S.place))cityAt=S.place;{const L=LUG.find(l=>l.k==cityAt)||LUG[3];CP.x=L.x;CP.y=L.y+46}show('ciudad');cityDraw();setTimeout(cityNear,60)};
 $('goCity').onclick=openCity;$('cityB').onclick=openCity;$('cityBack').onclick=()=>show(S&&$('ciudad').dataset.from=='game'?'game':'menu');
 $('cityB').addEventListener('click',()=>{$('ciudad').dataset.from='game'});$('goCity').addEventListener('click',()=>{$('ciudad').dataset.from='menu'});
 
@@ -1786,6 +1800,33 @@ $('goCar').onclick=()=>{show('car');carDraw()};$('carBack').onclick=()=>show('me
 /* ===================== notificaciones: mientras no estabas ===================== */
 setTimeout(()=>{try{const s0=slots.filter(Boolean);if(!s0.length)return;const last=+localStorage.getItem('mogg-ult')||0,now=Date.now();localStorage.setItem('mogg-ult',now);if(last&&now-last>864e5){const x=s0[0],d=Math.floor((now-last)/864e5);toast(`💀 ${x.nm||TYPES[x.type].n} lleva ${d} ${d==1?'día':'días'} sin skincare. ¡Vuelve al spa!`)}}catch{}},2500);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b)b.closest('dialog')?.close()});
+
+
+/* ===================== caminar libre por la ciudad ===================== */
+var CP={x:null,y:null};let padT=0,padD=null,coins=[],coinDay='';
+const ROADY=[198,448,698,938,1178],ROADX=[130,350,570];
+function coinGen(){const k=diaCL()+(S?.type||'');if(coinDay===k&&coins.length)return;coinDay=k;let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;coins=[];for(let i=0;i<7;i++){h=(h*1103515245+12345)>>>0;const hor=h%2==0,a=ROADY[h%5],b=ROADX[(h>>3)%3];coins.push(hor?{x:40+(h>>5)%620,y:a,got:0}:{x:b,y:200+(h>>6)%720,got:0})}}
+function coinsSVG(){coinGen();const got=meta.coins?.d===diaCL()?meta.coins.l:[];return coins.map((c,i)=>got.includes(i)?'':`<g class="coin" data-coin="${i}"><circle cx="${c.x}" cy="${c.y}" r="11" fill="#ffd338" stroke="#15131f" stroke-width="3"/><text x="${c.x}" y="${c.y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#15131f">$</text></g>`).join('')}
+function tokSet(x,y,dur=0){CP.x=Math.max(20,Math.min(680,x));CP.y=Math.max(70,Math.min(1210,y));const t=$('tok');if(!t)return;t.style.transition=dur?`transform ${dur}s linear`:'none';t.style.transform=`translate(${CP.x}px,${CP.y}px)`}
+function walkTo(x,y){if(!S||cityBusy)return;const d=Math.hypot(x-(CP.x??0),y-(CP.y??0)),dur=Math.min(2.2,d/320);const t=$('tok');t?.classList.add('walk');tokSet(x,y,dur);snd(300,200,.04,'triangle',.06);
+  clearTimeout(walkTo.t);walkTo.t=setTimeout(()=>{t?.classList.remove('walk');cityNear()},dur*1000+30);
+  const steps=Math.ceil(dur*8);for(let i=1;i<=steps;i++)setTimeout(()=>coinCheck(),i*125)}
+function coinCheck(){const t=$('tok');if(!t||!S)return;const m=new DOMMatrix(getComputedStyle(t).transform),x=m.e,y=m.f;if(!meta.coins||meta.coins.d!==diaCL())meta.coins={d:diaCL(),l:[]};
+  coins.forEach((c,i)=>{if(!meta.coins.l.includes(i)&&Math.hypot(c.x-x,c.y-y)<30){meta.coins.l.push(i);const p=Math.round(30*(1+(S.asc||0))*(1+total()/60));S.money+=p;dirty=true;document.querySelector(`[data-coin="${i}"]`)?.remove();toast(`🪙 Encontraste $${fmt(p)} en la calle`);snd(988,1976,.12,'square',.07)}})}
+function cityNear(){const b=$('cityIn');if(!S||CP.x==null){b.hidden=true;return}let best=null,bd=1e9;for(const L of LUG){const d=Math.hypot(L.x-CP.x,L.y+46-CP.y);if(d<bd){bd=d;best=L}}
+  if(best&&bd<85){b.hidden=false;b.textContent=`🚪 Entrar: ${best.n}`;b.dataset.l=best.k}else b.hidden=true;$('cityTip').hidden=!b.hidden}
+function padStep(){if(!padD||!S||!$('ciudad').classList.contains('on'))return;const [dx,dy]=padD,sp=9;if(!dx&&!dy){$('tok')?.classList.remove('walk');return}tokSet((CP.x??350)+dx*sp,(CP.y??500)+dy*sp);$('tok')?.classList.add('walk');coinCheck();cityNear();if(Math.random()<.12)snd(160,110,.03,'triangle',.05)}
+function padStart(d){padD=d;clearInterval(padT);if(!S){toast('Primero elige un personaje.');return}if(CP.x==null){const L=LUG.find(l=>l.k==cityAt)||LUG[3];CP.x=L.x;CP.y=L.y+46}padStep();padT=setInterval(padStep,33)}
+function padStop(){padD=null;clearInterval(padT);$('tok')?.classList.remove('walk')}
+{const pad=$('cityPad'),knob=$('joyK');let pid=null;const upd=e=>{const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const R=r.width/2-14,m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}knob.style.transform=`translate(${dx}px,${dy}px)`;const k=Math.min(1,m/R);padD=k<.18?[0,0]:[dx/R*1.2,dy/R*1.2]};
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;pad.setPointerCapture?.(e.pointerId);pad.classList.add('on');padStart([0,0]);upd(e)});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId===pid)upd(e)});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,e=>{if(e.pointerId!==pid)return;pid=null;pad.classList.remove('on');knob.style.transform='';padStop()})}
+const KEYD={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]},keysOn=new Set();
+document.addEventListener('keydown',e=>{if(!$('ciudad').classList.contains('on')||e.target.closest('input,textarea'))return;if(KEYD[e.key]){e.preventDefault();keysOn.add(e.key);const v=[...keysOn].reduce((a,k)=>[a[0]+KEYD[k][0],a[1]+KEYD[k][1]],[0,0]);if(!padD)padStart(v);else padD=v}
+  else if((e.key=='e'||e.key=='E'||e.key=='Enter')&&!$('cityIn').hidden&&!e.target.closest('[data-l]')){e.preventDefault();$('cityIn').click()}});
+document.addEventListener('keyup',e=>{if(!KEYD[e.key])return;keysOn.delete(e.key);if(!keysOn.size)padStop();else padD=[...keysOn].reduce((a,k)=>[a[0]+KEYD[k][0],a[1]+KEYD[k][1]],[0,0])});
+$('cityIn').onclick=()=>{const k=$('cityIn').dataset.l;if(k)cityGo(k)};
 
 /* ===================== clanes ===================== */
 let CLAN=null,clanQ='',clanTimer=0;
