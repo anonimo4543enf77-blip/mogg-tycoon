@@ -36,7 +36,7 @@ async function boot() {
       'xp_dia date', 'xp_torre int not null default 0', 'xp_mew int not null default 0', 'xp_foto int not null default 0', 'xp_asc timestamptz'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('alter table likes add column if not exists creado timestamptz not null default now()');
-    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0', 'pasarela_t timestamptz', 'cir_t timestamptz', 'ref_by text', 'ref_pago boolean not null default false', 'ref_n int not null default 0', "inv text not null default '[]'", 'visto timestamptz', 'car_dia date'])
+    for (const c of ["mis text not null default '{}'", 'jefe_sem text', 'jefes int not null default 0', 'pasarela_t timestamptz', 'cir_t timestamptz', 'ref_by text', 'ref_pago boolean not null default false', 'ref_n int not null default 0', "inv text not null default '[]'", 'visto timestamptz', 'car_dia date', 'giro_dia date'])
       await q('alter table jugadores add column if not exists ' + c);
     await q('create table if not exists clanes(id serial primary key, nombre text not null, tag text not null, lema text not null default \'\', dueno text not null references jugadores(id) on delete cascade, creado timestamptz not null default now())');
     await q('create unique index if not exists clanes_n on clanes(lower(nombre))');
@@ -96,7 +96,7 @@ function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La c
 const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
 // personaje exclusivo: solo esta cuenta puede tenerlo
 const EXCL = { tipo: 'nelson', clave: 'nelsoooonx' };
-const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps', 'incel'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
 async function admin(c) {
   if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
   const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
@@ -164,6 +164,7 @@ function evento() { // el del admin manda; si no, hay eventos automaticos 3 vece
 }
 const CIR = { cland: { p: 15, mal: .75, n: 'Clandestina' }, clin: { p: 40, mal: .57, n: 'Clínica' }, pro: { p: 100, mal: .30, n: 'Cirujano Pro' } };
 const ACC = { lentes: { n: 'Lentes de sol', w: 40 }, plata: { n: 'Cadena de plata', w: 30 }, aro: { n: 'Aro de oro', w: 15 }, oro: { n: 'Cadena de oro', w: 9 }, marca: { n: 'Lentes de marca', w: 5 }, corona: { n: 'Corona', w: 1 } };
+const ACC_P = { lentes: 20, plata: 25, aro: 40, oro: 60, marca: 90 };
 const accRand = () => { let x = Math.random() * 100; for (const [k, v] of Object.entries(ACC)) { if ((x -= v.w) < 0) return k; } return 'lentes'; };
 async function inv(id) { try { return JSON.parse((await q('select inv from jugadores where id=$1', [id])).rows[0]?.inv || '[]'); } catch { return []; } }
 async function darAcc(id, k) { await q("update jugadores set inv=(coalesce(inv,'[]')::jsonb || to_jsonb($2::text))::text where id=$1", [id, k]); }
@@ -240,14 +241,14 @@ async function xp(id, n) { await q('update jugadores set pase_xp=least(pase_xp+$
 async function hoyXp(id) { await q('update jugadores set xp_dia=current_date, xp_torre=0, xp_mew=0, xp_foto=0 where id=$1 and (xp_dia is null or xp_dia < current_date)', [id]); }
 const acabo = () => Date.now() > Date.parse(PASE.fin);
 async function pase(id) {
-  let r = (await q('select pase_t, pase_tipos, pase_xp, pase_prem, pase_cob, giros, giros_esp, gemas from jugadores where id=$1', [id])).rows[0]; if (!r) throw new Fail(401, 'Entra a tu cuenta primero.');
+  let r = (await q('select pase_t, pase_tipos, pase_xp, pase_prem, pase_cob, giros, giros_esp, gemas, (giro_dia is null or giro_dia < current_date) diario from jugadores where id=$1', [id])).rows[0]; if (!r) throw new Fail(401, 'Entra a tu cuenta primero.');
   if (r.pase_t !== PASE.t) { // temporada nueva: el pase parte de cero (los giros y diamantes se mantienen)
     await q(`update jugadores set pase_t=$2, pase_xp=0, pase_prem=false, pase_cob='{"f":[],"p":[]}', pase_tipos='[]' where id=$1 and pase_t<>$2`, [id, PASE.t]);
     r = { ...r, pase_t: PASE.t, pase_xp: 0, pase_prem: false, pase_cob: '{"f":[],"p":[]}', pase_tipos: '[]' };
   }
   let cob = { f: [], p: [] }; try { cob = JSON.parse(r.pase_cob); } catch {}
   let tipos = []; try { tipos = JSON.parse(r.pase_tipos).filter(k => TIPOS.includes(k)); } catch {}
-  return { t: PASE.t, nombre: PASE.nombre, fin: PASE.fin, acabo: acabo(), tipos: acabo() ? [] : tipos, xp: r.pase_xp, nivel: Math.min(PASE.niveles, Math.floor(r.pase_xp / PASE.xpNivel)), prem: r.pase_prem, cob, giros: r.giros, giros_esp: r.giros_esp, g: r.gemas, precio: PASE.precio, xpNivel: PASE.xpNivel, giro: PASE.giro, giroEsp: PASE.giroEsp, premios: PREMIOS };
+  return { t: PASE.t, nombre: PASE.nombre, fin: PASE.fin, acabo: acabo(), tipos: acabo() ? [] : tipos, xp: r.pase_xp, nivel: Math.min(PASE.niveles, Math.floor(r.pase_xp / PASE.xpNivel)), prem: r.pase_prem, cob, giros: r.giros, giros_esp: r.giros_esp, diario: r.diario, g: r.gemas, precio: PASE.precio, xpNivel: PASE.xpNivel, giro: PASE.giro, giroEsp: PASE.giroEsp, premios: PREMIOS };
 }
 const red = c => { if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para usar Moggram.'); };
 
@@ -256,7 +257,7 @@ const API = {
   async 'POST pase-xp'(c) { // lo que el juego reporta, con topes por dia
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('xp' + c.id, 60, 1); await hoyXp(c.id); const k = c.b.k; let r;
     if (k === 'torre') r = await q('update jugadores set xp_torre=xp_torre+1 where id=$1 and xp_torre < 12 returning 40 n', [c.id]);
-    else if (k === 'mewing') r = await q('update jugadores set xp_mew=xp_mew+1 where id=$1 and xp_mew < 5 returning 25 n', [c.id]);
+    else if (k === 'repetido') r = await q('update jugadores set xp_mew=xp_mew+1 where id=$1 and xp_mew < 5 returning 20 n', [c.id]);
     else if (k === 'ascenso') r = await q("update jugadores set xp_asc=now() where id=$1 and (xp_asc is null or xp_asc < now() - interval '6 hours') returning 200 n", [c.id]);
     else throw new Fail(400, 'No válido.');
     const n = r.rows[0]?.n || 0; if (n) await xp(c.id, n); return { n, ...await pase(c.id) };
@@ -320,7 +321,8 @@ const API = {
   async 'POST girar'(c) { // cada giro de ruleta: primero los gratis, despues diamantes
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('gir' + c.id, 30, 1);
     const esp = !!c.b.esp, col = esp ? 'giros_esp' : 'giros', precio = esp ? PASE.giroEsp : PASE.giro;
-    let r = await q(`update jugadores set ${col}=${col}-1 where id=$1 and ${col} > 0`, [c.id]), pago = 'giro';
+    let r = esp ? { rowCount: 0 } : await q('update jugadores set giro_dia=current_date where id=$1 and (giro_dia is null or giro_dia < current_date)', [c.id]), pago = 'diario';
+    if (!r.rowCount) { r = await q(`update jugadores set ${col}=${col}-1 where id=$1 and ${col} > 0`, [c.id]); pago = 'giro'; }
     if (!r.rowCount) { r = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, precio]); pago = 'gemas'; }
     if (!r.rowCount) throw new Fail(400, esp ? `Un giro especial cuesta ${precio} 💎 y no te alcanza.` : `Se acabaron tus giros gratis. Cada giro cuesta ${precio} 💎 y no te alcanza.`);
     return { pago, ...await pase(c.id) };
@@ -341,6 +343,17 @@ const API = {
     await xp(c.id, MIS[per].xp); let acc = null; if (per === 'w' && Math.random() < .5) { acc = accRand(); await darAcc(c.id, acc); } return { ...await estado(c.id), n: MIS[per].g, xp: MIS[per].xp, acc };
   },
   async 'GET evento'(c) { return evento(); },
+  async 'POST saludo'(c) { // saludar a otro jugador en la ciudad
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para saludar.'); limit('sal' + c.id, 20, 10);
+    const e = ['👋', '🔥', '💀', '😎'].includes(c.b.e) ? c.b.e : '👋', x = (await q('select id from jugadores where clave=$1', [ukey(c.b.u)])).rows[0]; if (!x || x.id === c.id) throw new Fail(404, 'No encontré a ese jugador.');
+    if ((await q("select 1 from avisos where jugador=$1 and texto like $2 and creado > now() - interval '10 minutes'", [x.id, '%' + (await q('select usuario from jugadores where id=$1', [c.id])).rows[0].usuario + ' te%'])).rowCount) throw new Fail(400, 'Ya lo saludaste hace poco.');
+    const yo = (await q('select usuario from jugadores where id=$1', [c.id])).rows[0].usuario; await aviso(x.id, `${e} ${yo} te saludó en Mogg City.`); return { ok: true };
+  },
+  async 'POST acc-comprar'(c) { // tienda de accesorios: lentes, collares y aros
+    if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para comprar.'); limit('acc' + c.id, 20, 1); const p = ACC_P[c.b.k]; if (!p) throw new Fail(400, 'Ese accesorio no se vende en la tienda.');
+    const u = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, p]); if (!u.rowCount) throw new Fail(400, `Cuesta ${p} 💎 y no te alcanza.`);
+    await darAcc(c.id, c.b.k); return { inv: await inv(c.id), ...await estado(c.id) };
+  },
   async 'POST cirugia'(c) {
     if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para operarte.'); limit('cir' + c.id, 10, 1);
     const T = CIR[c.b.nivel]; if (!T) throw new Fail(400, 'Elige una cirugía.');
@@ -360,7 +373,7 @@ const API = {
   },
   async 'GET mercado'(c) {
     const l = (await q('select m.id, m.item, m.precio, j.usuario u, m.vendedor=$1 mio from mercado m join jugadores j on j.id=m.vendedor order by m.id desc limit 60', [c.id || ''])).rows;
-    return { l, inv: c.id ? await inv(c.id) : [], acc: ACC, imp: 10 };
+    return { l, inv: c.id ? await inv(c.id) : [], acc: ACC, imp: 10, precios: ACC_P };
   },
   async 'POST mercado-vender'(c) {
     if (!c.id) throw new Fail(401, 'Entra a tu cuenta primero.'); limit('mv2' + c.id, 20, 1);
