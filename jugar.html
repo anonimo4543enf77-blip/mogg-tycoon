@@ -164,6 +164,19 @@ body.phonk #stage svg{filter:saturate(1.7) contrast(1.15) hue-rotate(-18deg);ani
 
 
 /* ===== 2.4 ===== */
+.cmm{height:8px;border:2px solid var(--ink);border-radius:6px;background:#eee;overflow:hidden;margin-top:4px}.cmm i{display:block;height:100%;background:linear-gradient(90deg,#9b5cff,#ffd338)}
+#ordB,#ordHint{display:none!important}
+#wheelBox.swap #wheel{opacity:0;transition:opacity .3s}
+@media (max-width:600px){html body #slotL{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ html body #slotL .slot{display:flex!important;flex-direction:column;position:relative;border-width:3px;border-radius:14px}
+ html body #slotL .slot .pic{height:92px!important;min-height:0!important;border-right:0!important;border-bottom:3px solid var(--ink)!important}
+ html body #slotL .slot .in{padding:5px 6px 7px;gap:1px}html body #slotL .slot h3{font-size:12.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body #slotL .slot p{font-size:10.5px;line-height:1.15}html body #slotL .slot p.hx{display:none}
+ html body #slotL .slot .btn{min-height:32px;font-size:13px;margin-top:5px;padding:2px}
+ html body #slotL .slot [data-del]{position:absolute;top:4px;right:4px;width:30px!important;min-height:30px!important;margin:0!important;padding:0!important;font-size:0!important;border-radius:50%;background:#fff}
+ html body #slotL .slot [data-del]::before{content:'🗑';font-size:14px}html body #slotL .slot [data-del].danger::before{content:'✔'}
+ html body #slotL .slot.free{grid-column:1/-1;flex-direction:row!important}html body #slotL .slot.free .pic{height:auto!important;width:84px;flex:none;border-bottom:0!important;border-right:3px solid var(--ink)!important;font-size:38px}
+ html body #slotL .slot.free p{font-size:12px}html body #slotL .colH{padding:8px 10px}html body #slotL .colH b{font-size:15px}}
 .colH{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;margin:0 0 12px;grid-column:1/-1}.colH b{font:400 18px 'Bowlby One',Impact,sans-serif}.colH small{display:block;color:#5a5870;margin-top:4px}.colH .meter{height:14px;border:3px solid var(--ink);border-radius:9px;background:#eee;overflow:hidden;margin-top:6px}.colH .meter i{display:block;height:100%;background:linear-gradient(90deg,#9b5cff,#ffd338)}
 .dupB{margin-top:10px;background:#fff3c4;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;display:grid;gap:2px}
 .skG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}.skC{border:3px solid var(--ink);border-radius:16px;padding:8px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:6px}.skC .pic{height:220px;border:3px solid var(--ink);border-radius:12px;overflow:hidden}.skC .pic svg{width:100%;height:100%}.skC small{color:var(--mute);flex:1}.skC .btn{min-height:40px;font-size:14px}
@@ -578,9 +591,9 @@ textarea{width:100%;font:13px/1.4 monospace;border:3px solid var(--ink);border-r
 .code{font:700 clamp(17px,4.6vw,23px) monospace;background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:14px 8px;text-align:center;margin:14px 0;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 .rk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:10px 4px;border-top:2px solid var(--soft);align-items:center}.rk b:first-child{font:400 20px "Bowlby One",Impact,sans-serif}.rk.me{background:var(--sun);border-radius:8px}
 </style>
-<dialog id="newD" aria-labelledby="newT"><h2 id="newT">Novedades de la 2.6</h2><ul>
+<dialog id="newD" aria-labelledby="newT"><h2 id="newT">Novedades de la 2.7</h2><ul>
 <li><b>✨ Evoluciones:</b> cuando un personaje llega a su máximo, algunos pueden evolucionar: Normie ➜ Ultra Masculino, Pretty Boy ➜ Prince o Robust Pretty Boy, Chud ➜ Nerd, Bully ➜ Bad Boy o Bully Reboot y Adonis ➜ Olímpico. Cuesta muchos diamantes… y si dices que no, no hay vuelta atrás.</li>
-<li><b>🆕 8 arquetipos nuevos:</b> TikToker Maxing, Gigachad, Dark Masculino, Golden Boy, Old Money, Sigma Male, Looksmaxxer y Hardmaxxer. ¡A completar la colección!</li><li><b>📚 Colección:</b> ahora tienes un personaje por arquetipo y puedes juntarlos todos. Si te sale uno repetido, ese personaje recibe dinero y tú ganas diamantes. Ya no hay casillas: si habías comprado, te devolvimos los diamantes.</li><li><b>🎓 6 estilos de colegio nuevos:</b> Vampiro de Colegio, Chud del Club de Ajedrez, Bully del Fondo de la Sala, Adonis Presidente de Curso, Nerd de la Feria Científica e Incel del Taller de Computación.</li><li><b>🔧 Arreglo:</b> los clicks y el dinero de arriba ya no se encimen.</li><li><b>🎓 Estilos de colegio en la Tienda:</b> Normie de Uniforme, Pretty Boy Capitán de Fútbol y Ultra Masculino Profe de Ed. Física.</li>
+<li><b>🎰 Ruleta en 2 pasos:</b> primero giras para ver qué rareza te toca y después giras la ruleta solo con los arquetipos de esa rareza.</li><li><b>📚 Colección ordenada:</b> de los más comunes a los más raros, con la ruleta arriba de todo. En el celular se ve más chica para que veas todos de una.</li><li><b>💪 Más personalizados:</b> el Gigachad llega a 3 martillos más y a peso muerto de 300 kg. Otros arquetipos también tienen entrenamientos propios, y los más masculinos tienen la clavícula más ancha.</li><li><b>🆕 8 arquetipos nuevos:</b> TikToker Maxing, Gigachad, Dark Masculino, Golden Boy, Old Money, Sigma Male, Looksmaxxer y Hardmaxxer. ¡A completar la colección!</li><li><b>📚 Colección:</b> ahora tienes un personaje por arquetipo y puedes juntarlos todos. Si te sale uno repetido, ese personaje recibe dinero y tú ganas diamantes. Ya no hay casillas: si habías comprado, te devolvimos los diamantes.</li><li><b>🎓 6 estilos de colegio nuevos:</b> Vampiro de Colegio, Chud del Club de Ajedrez, Bully del Fondo de la Sala, Adonis Presidente de Curso, Nerd de la Feria Científica e Incel del Taller de Computación.</li><li><b>🔧 Arreglo:</b> los clicks y el dinero de arriba ya no se encimen.</li><li><b>🎓 Estilos de colegio en la Tienda:</b> Normie de Uniforme, Pretty Boy Capitán de Fútbol y Ultra Masculino Profe de Ed. Física.</li>
 </ul><div class="row" style="margin-top:16px"><button class="btn hot" id="newX">¡Vamos!</button></div></dialog>
 <div id="ascB" hidden aria-live="polite"></div><div id="phk" hidden>MODO MEWING 🗿</div><dialog id="putD" aria-labelledby="putT"><div id="putC"></div></dialog>
 <dialog id="gemD" aria-labelledby="gemT"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="gemT">💎 Diamantes</h2><button class="btn" id="gemX">Cerrar</button></div><div id="gemC"></div></dialog>
@@ -698,6 +711,23 @@ TYPES.hardm={n:'Hardmaxxer',rar:5,w:22,d:'Lleva el looksmaxxing al extremo: mart
   lk:{tn:['#ebc09c','#c38e68'],hc:'#2a2018',hl:'#4a3c30',ey:'#5a3a22',pt:'camiseta',cl:'#8a8f9e',c2:'#15131f',pa:'#2a2a33',hm:1,jw:1.12,fw:1.04,nl:2},
   it:{bone:BONE,skin:SKIN.slice(0,4),gym:GYM,food:FIT,alt:ALT,hair:[['mach','Rapado','buzz'],['tij','Pelo corto','corto'],['comb','Corto con textura','mod']]},
   cm:[170,185],cap:{bone:100,skin:70,gym:90,food:84,alt:84,hair:80},phys:['Sin forma','Flaco','Fibroso','Fuerte','Musculoso','Hardmaxxer']};
+{const I=TYPES,add=(k,d,x)=>{if(I[k])I[k].it[d]=[...I[k].it[d],...x]};
+ add('gigachad','bone',[['ham','Martillo pesado'],['ham','Martillo XL'],['ham','Martillo de leyenda']]);
+ add('gigachad','gym',[['rack','Peso muerto 200 kg'],['rack','Peso muerto 250 kg'],['rack','Peso muerto 300 kg']]);
+ add('hardm','bone',[['ham','Martillo pesado'],['ham','Bone smashing extremo']]);
+ add('golden','skin',[['serum','Mascarilla de oro 24k']]);
+ add('oldmoney','food',[['meal','Cena en el club de polo']]);
+ add('tiktok','skin',[['serum','Rutina viral de 10 pasos']]);
+ add('looks','skin',[['tret','Skincare de 12 pasos']]);
+ add('sigma','food',[['plate','Ayuno de 18 horas']]);
+ add('darkm','gym',[['rack','Entreno a medianoche']]);
+ add('jock','gym',[['rack','Press de banca 140 kg']]);
+ add('olimp','gym',[['rack','Levantar columnas griegas']]);
+ add('ogro','gym',[['rack','Dar vuelta llantas de camión']]);
+ add('ultra','gym',[['rack','Peso muerto 220 kg']]);
+ // clavicula ancha por genetica
+ const CV={gigachad:1.22,olimp:1.16,ultra:1.13,heroico:1.12,raw:1.12,wolf:1.12,bullyr:1.12,darkm:1.1,jock:1.1,ogro:1.1,badboy:1.08,sigma:1.08,hardm:1.08,adonis:1.07,rpretty:1.07};
+ for(const k in CV)if(I[k])I[k].lk={...I[k].lk,cv:CV[k]}}
 TYPES.incel={n:'Incel',rar:0,w:50,d:'Vive encerrado en su pieza, duerme de día y le echa la culpa de todo a su canthal tilt. Su celular rinde el doble, pero el gym le cuesta muchísimo. Con esfuerzo puede salir del pozo.',wall:'#4a4a5a',cloth:'#3a3a48',
   lk:{hc:'#2a2018',hl:'#3e3226',pt:'hoodie',cl:'#55556a',c2:'#2a2a33',pa:'#2a2a33',tn:['#ecd6c6','#cdb19d'],fw:1.03,fh:3,es:.94},
   it:{bone:BONE.slice(0,4),skin:SKIN.slice(0,4),gym:GYM.slice(0,3),food:FOOD.slice(0,4),alt:ALT,hair:[['tij','Pelo grasoso','largo'],['mach','Buzz cut','buzz'],['comb','Pelo normal','corto']]},
@@ -847,7 +877,7 @@ const DIS={
  gym:{n:'Gym',t:'Físico',s:'Entrenas aquí, pero el músculo crece cuando duermes. Cada dieta nueva da un 25% más de avance.',ic:'bell',lv:'Equipo'},
  alt:{n:'Altura',t:'Altura',s:'Estírate, salta y toma leche. También creces cuando duermes.',ic:'ruler',lv:'Método'}};
 const START={bone:6,skin:5,gym:4,food:5,alt:5,hair:5}, KEYS=['bone','skin','hair','food','gym','alt'], WT={bone:.3,skin:.2,hair:.1,food:.1,gym:.17,alt:.13};
-const POW=[1,2.5,6,14,32,72,160,350], NEED=[100,1200,8500,42000,190000,760000,2800000,9800000],NEED13=[100,1200,8000,36000,150000,550000,1900000,6500000], COST=[60,700,5000,22000,90000,330000,1200000];
+const POW=[1,2.5,6,14,32,72,160,350], NEED=[100,1200,8500,42000,190000,760000,2800000,9800000,30000000,85000000,240000000],NEED13=[100,1200,8000,36000,150000,550000,1900000,6500000], COST=[60,700,5000,22000,90000,330000,1200000,4200000,14000000,45000000];
 const UPS={pow:{n:'Técnica',d:l=>`Cada click rinde +30%. Ahora +${l*30}%`,c:l=>25*1.85**l,m:99},
  auto:{n:'Rutina automática',d:l=>`Suma ${(l*.4).toLocaleString('es',{maximumFractionDigits:1})} clicks por segundo, aunque estés en otro lugar`,c:l=>80*2.4**l,m:10},
  crit:{n:'Golpe de aura',d:l=>`${l*4}% de probabilidad de un click x5`,c:l=>120*2.3**l,m:10}};
@@ -937,7 +967,7 @@ const wings=v=>v.wg?wing(1)+wing(-1):'';
 const halo=v=>v.halo?`<g transform="rotate(-8) translate(0,-132)"><path d="M-48,0A48,12 0 0 1 10,-11.6" fill="none" stroke="#15131f" stroke-width="12" stroke-linecap="round"/><path d="M20,-10A48,12 0 0 1 48,2A48,12 0 0 1 -30,9" fill="none" stroke="#15131f" stroke-width="12" stroke-linecap="round"/><path d="M-48,0A48,12 0 0 1 10,-11.6" fill="none" stroke="#c9bfe0" stroke-width="6" stroke-linecap="round"/><path d="M20,-10A48,12 0 0 1 48,2A48,12 0 0 1 -30,9" fill="none" stroke="#c9bfe0" stroke-width="6" stroke-linecap="round"/><path d="M12,-16l4,8l-6,6" fill="none" stroke="#15131f" stroke-width="3"/></g>`:'';
 const starF=v=>v.star?`<path d="M-44,30l4,8l9,1l-7,6l2,9l-8,-5l-8,5l2,-9l-7,-6l9,-1Z" fill="#ffd338" stroke="#15131f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="72" cy="22" r="5" fill="#ffd338" stroke="#15131f" stroke-width="2.5"/>`:'';
 function torso(t,v,gym){
-  const {b,s,h,k}=v,[sk,sh]=tan(v.tn||tone(t,k),v),cl=v.pt=='nada'?sk:v.cl||TYPES[t].cloth,S=shX(b),Y=shY(b),n=L(21,38,b)+(v.nk||0)*b,be=L(88,70,b),vam=t=='vampiro';
+  const {b,s,h,k}=v,[sk,sh]=tan(v.tn||tone(t,k),v),cl=v.pt=='nada'?sk:v.cl||TYPES[t].cloth,S=shX(b)*(v.cv||1),Y=shY(b),n=L(21,38,b)+(v.nk||0)*b,be=L(88,70,b),vam=t=='vampiro';
   const P=`M${-n},262Q${-n-6},${Y-16} ${-S},${Y-6}Q${-S-14},${Y+20} ${-S+8},${Y+60}Q${-be-L(14,-6,b)},430 ${-L(82,62,b)},500H${L(82,62,b)}Q${be+L(14,-6,b)},430 ${S-8},${Y+60}Q${S+14},${Y+20} ${S},${Y-6}Q${n+6},${Y-16} ${n},262Z`;
   const tank=`M${-S*.56},${Y-12}Q${-S*.5},${Y+40} ${-S+10},${Y+64}Q${-be-L(14,-6,b)},430 ${-L(82,62,b)},500H${L(82,62,b)}Q${be+L(14,-6,b)},430 ${S-10},${Y+64}Q${S*.5},${Y+40} ${S*.56},${Y-12}L${S*.4},${Y-14}Q0,${Y+62} ${-S*.4},${Y-14}Z`;
   const lines=`<path d="M0,${Y+44}V${Y+96}M${-S*.7},${Y+78}Q${-S*.3},${Y+104} 0,${Y+92}Q${S*.3},${Y+104} ${S*.7},${Y+78}M-30,${Y+130}H30M-28,${Y+160}H28" fill="none" opacity="${C((b-.3)*1.5)}"/>`;
@@ -970,7 +1000,7 @@ const hgt=v=>L(.85,1,C((v.cm-160)/30));
 window.MOGG_FIG=(k,f=1)=>{try{return figure(k,vals(k,f))}catch(e){return ''}};const shoes=(t,v)=>{const b=v.b,w=L(70,66,b),pt=v.pt,c=t=='raw'?null:pt=='saco'||t=='prince'||t=='vampiro'||t=='vamps'?'#15131f':pt=='cuero'||t=='ogro'||t=='wolf'?'#5a3a22':pt=='toga'?'#c9a46a':v.zc||'#f4f1ea',so=c=='#f4f1ea'?'#ff3b57':'#f4f1ea';
   if(!c){const [sk]=tan(v.tn||tone(t,v.k),v);return [-1,1].map(d=>`<path d="M${d*12},748L${d*(w+2)},748Q${d*(w+22)},760 ${d*(w+16)},786H${d*8}Z" fill="${sk}"/>`).join('')}
   return [-1,1].map(d=>`<path d="M${d*6},748L${d*(w+4)},748Q${d*(w+44)},758 ${d*(w+42)},790Q${d*(w+40)},806 ${d*(w+16)},806H${d*4}Z" fill="${c}"/><path d="M${d*4},798H${d*(w+38)}" stroke="${so}" stroke-width="7"/><path d="M${d*(w-10)},768l${d*14},4" stroke="#15131f" stroke-width="3"/>${pt=='toga'?`<path d="M${d*14},760L${d*(w+6)},770" stroke="#15131f" stroke-width="4"/>`:''}`).join('')};
-const figure=(t,v,gym)=>{const z=hgt(v);return `<g transform="translate(0,${440*(1-z)}) scale(${z})">`+(v.zap?shoes(t,v):'')+wings(v)+torso(t,v,gym)+skinP(v)+accN(v)+arm(t,v,gym,-1,-shX(v.b)-16,462)+arm(t,v,gym,1,shX(v.b)+16,462)+`<g transform="translate(0,140)">${head(t,v)}</g></g>`};
+const figure=(t,v,gym)=>{const z=hgt(v);return `<g transform="translate(0,${440*(1-z)}) scale(${z})">`+(v.zap?shoes(t,v):'')+wings(v)+torso(t,v,gym)+skinP(v)+accN(v)+arm(t,v,gym,-1,-shX(v.b)*(v.cv||1)-16,462)+arm(t,v,gym,1,shX(v.b)*(v.cv||1)+16,462)+`<g transform="translate(0,140)">${head(t,v)}</g></g>`};
 const OUT={
  tiktok:[['Polerón negro'],['Polera de creador',{pt:'camiseta',cl:'#ff3b57',c2:'#15131f'}],['Chaqueta viral',{pt:'chaqueta',cl:'#2747f5',c2:'#fff'}]],
  gigachad:[['Sin polera'],['Polera ajustada',{pt:'camiseta',cl:'#15131f',c2:'#3a3a48'}],['Traje de leyenda',{pt:'saco',cl:'#15131f',c2:'#fff',pa:'#15131f'}]],
@@ -1529,8 +1559,8 @@ drawLine();bigQ.addEventListener('change',drawLine);
 let sayT,sayN=Math.random()*3|0;
 $('lineup').addEventListener('click',e=>{const c=e.target.closest('.ch');if(!c)return;const R=c.getBoundingClientRect(),m=$('menu').getBoundingClientRect(),b=$('say'),k=c.dataset.k;b.textContent=PH[k][sayN++%3];const w=b.offsetWidth/2+8;b.style.left=C(R.left+R.width/2-m.left,w,m.width-w)+'px';b.style.top=Math.max(R.top-m.top+$('menu').scrollTop-12,60)+'px';b.style.visibility='visible';snd(k=='chud'?190:330,k=='chud'?140:520,.12,'triangle',.25);clearTimeout(sayT);sayT=setTimeout(()=>b.style.visibility='hidden',2600)});
 let armDel=-1;
-let buyArm=0;function drawSlots(){const keep=S,ca=CAS(),pr=GEM.casP;$('slotL').innerHTML=colHead()+slots.map((x,i)=>{if(!x&&i!==freeI())return '';if(!x)return `<div class="slot free"><div class="pic">🎰</div><div class="in"><h3>Nuevo personaje</h3><p>Gira la ruleta para sumar un arquetipo que todavía no tengas. Si te sale uno repetido, ganas dinero y diamantes.</p><button class="btn hot" data-new="${i}" id="new-${i}">Girar ruleta</button></div></div>`;if(0&&!x&&i>=ca)return i==ca?`<div class="slot free lockS"><div class="pic">🔒</div><div class="in"><h3>Espacio ${i+1}</h3><p>${ME?.u?`Desbloquéalo con diamantes. Cada casilla nueva cuesta más.`:'Crea una cuenta para comprar más casillas con diamantes.'}</p><button class="btn ${buyArm?'danger':'hot'}" data-buy="${i}" id="buy-${i}">${!ME?.u?'Crear cuenta':buyArm?`Sí, pagar ${pr} 💎`:`Comprar por ${pr??'…'} 💎`}</button></div></div>`:`<div class="slot free lockS off"><div class="pic">🔒</div><div class="in"><h3>Espacio ${i+1}</h3><p>Se desbloquea después del Espacio ${i}.</p></div></div>`;if(!x)return `<div class="slot free"><div class="pic">${i+1}</div><div class="in"><h3>Espacio ${i+1}</h3><p>Vacío</p><button class="btn hot" data-new="${i}" id="new-${i}">Girar ruleta</button></div></div>`;
-  S=x;const pc=Math.round(KEYS.reduce((a,k)=>a+done(k),0)/6*100);return `<div class="slot"><div class="pic"><svg viewBox="-150 0 300 300" preserveAspectRatio="xMidYMin slice">${figure(x.type,look())}</svg></div><div class="in"><h3>${esc(x.nm||'Sin nombre')}</h3><p><b>${TYPES[x.type].n}</b>, ${RAR[TYPES[x.type].rar][0].toLowerCase()}</p><p>Categoría ${rank()}</p><p>${mts(cmNow())}, avance ${pc}%</p>${x.torre?`<p>Torre ganada: ${DIF[x.torre-1].n}</p>`:''}<button class="btn hot" data-play="${i}" id="go-${i}">Jugar</button><button class="btn ${armDel==i?'danger':''}" data-del="${i}" id="del-${i}">${armDel==i?'Sí, borrar':'Borrar'}</button></div></div>`}).join('');S=keep}
+let buyArm=0;function drawSlots(){const keep=S,ca=CAS(),pr=GEM.casP;$('slotL').innerHTML=(()=>{const a=slotOrd().map(i=>{const x=slots[i];if(!x&&i!==freeI())return '';if(!x)return `<div class="slot free"><div class="pic">🎰</div><div class="in"><h3>Nuevo personaje</h3><p>Gira la ruleta para sumar un arquetipo que todavía no tengas. Si te sale uno repetido, ganas dinero y diamantes.</p><button class="btn hot" data-new="${i}" id="new-${i}">Girar ruleta</button></div></div>`;if(0&&!x&&i>=ca)return i==ca?`<div class="slot free lockS"><div class="pic">🔒</div><div class="in"><h3>Espacio ${i+1}</h3><p>${ME?.u?`Desbloquéalo con diamantes. Cada casilla nueva cuesta más.`:'Crea una cuenta para comprar más casillas con diamantes.'}</p><button class="btn ${buyArm?'danger':'hot'}" data-buy="${i}" id="buy-${i}">${!ME?.u?'Crear cuenta':buyArm?`Sí, pagar ${pr} 💎`:`Comprar por ${pr??'…'} 💎`}</button></div></div>`:`<div class="slot free lockS off"><div class="pic">🔒</div><div class="in"><h3>Espacio ${i+1}</h3><p>Se desbloquea después del Espacio ${i}.</p></div></div>`;if(!x)return `<div class="slot free"><div class="pic">${i+1}</div><div class="in"><h3>Espacio ${i+1}</h3><p>Vacío</p><button class="btn hot" data-new="${i}" id="new-${i}">Girar ruleta</button></div></div>`;
+  S=x;const pc=Math.round(KEYS.reduce((a,k)=>a+done(k),0)/6*100);return `<div class="slot"><div class="pic" style="background:${RAR[TYPES[x.type].rar][1]}"><svg viewBox="-150 0 300 300" preserveAspectRatio="xMidYMin slice">${figure(x.type,look())}</svg></div><div class="in"><h3>${esc(x.nm||'Sin nombre')}</h3><p><b>${TYPES[x.type].n}</b>, ${RAR[TYPES[x.type].rar][0].toLowerCase()}</p><p class="hx">Categoría ${rank()}</p><p class="hx">${mts(cmNow())}, avance ${pc}%</p><div class="cmm" title="Avance ${pc}%"><i style="width:${pc}%"></i></div>${x.torre?`<p>Torre ganada: ${DIF[x.torre-1].n}</p>`:''}<button class="btn hot" data-play="${i}" id="go-${i}">Jugar</button><button class="btn ${armDel==i?'danger':''}" data-del="${i}" id="del-${i}">${armDel==i?'Sí, borrar':'Borrar'}</button></div></div>`});a.splice(freeI()>=0?1:0,0,colHead());return a.join('')})();S=keep}
 $('slotL').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.buy){if(!ME?.u){openAcc('crear');return}if(GEM.casP==null){toast('Ya tienes todas las casillas.');return}if(!buyArm){buyArm=1;drawSlots();$('buy-'+d.buy)?.focus();setTimeout(()=>{if(buyArm){buyArm=0;if($('slots').classList.contains('on'))drawSlots()}},5000);return}buyArm=0;b.disabled=true;
     try{const r=await api('casilla-comprar',{});Object.assign(GEM,r);gemDraw();snd(523,1047,.3,'triangle',.12);toast(`🔓 ¡Espacio ${r.cas} desbloqueado!`)}catch(er){toast(er.message)}drawSlots();return}
@@ -1556,14 +1586,15 @@ async function payGiro(esp){
   const n=guestGiros();if(n<=0){toast('Se acabaron tus 10 giros gratis. Crea una cuenta para conseguir más con diamantes y el pase de batalla.');return false}
   try{localStorage.setItem('mogg-giros',n-1)}catch{}return true}
 let paying=false;
-function toSpin(){picked=null;for(const k of KIND)$('od-'+k).classList.remove('on');$('result').innerHTML='<h3>¿Quién te tocará?</h3><p>Cada uno tiene su propio límite. Mientras más raro, más lejos llega.</p>';$('spinBack').hidden=false;set('spinBtn','Girar la ruleta');show('spin');giroInfo();if(ME?.u)paseLoad().then(giroInfo)}
+function toSpin(){picked=null;for(const k of KIND)$('od-'+k).classList.remove('on');$('result').innerHTML='<h3>¿Quién te tocará?</h3><p>Cada uno tiene su propio límite. Mientras más raro, más lejos llega.</p>';$('spinBack').hidden=false;set('spinBtn','Girar la ruleta');if(meta.pend&&typeSegs(meta.pend.r).length)wStage2();else{meta.pend=null;wBuild(rarSegs(),'1')}show('spin');giroInfo();if(ME?.u)paseLoad().then(giroInfo)}
 $('spinEsp').onclick=()=>startSpin(true);
 $('spinBtn').onclick=()=>{
   if(spinning||paying)return;
   if(picked){askName(cur,()=>{picked=null;readyN=0;show('game');toast(`Toca a ${S.nm} para empezar`);save()});return}
+  if(meta.pend){doSpin2();return}
   startSpin(false)};
-async function startSpin(esp){if(spinning||paying||picked)return;paying=true;dis('spinBtn',true);dis('spinEsp',true);const ok=await payGiro(esp);paying=false;dis('spinBtn',false);dis('spinEsp',false);giroInfo();if(ok)doSpin(esp)}
-function doSpin(esp){misT('giro');
+async function startSpin(esp){if(spinning||paying||picked)return;if(meta.pend){doSpin2();return}paying=true;dis('spinBtn',true);dis('spinEsp',true);const ok=await payGiro(esp);paying=false;dis('spinBtn',false);dis('spinEsp',false);giroInfo();if(ok)doSpin(esp)}
+function doSpinOld(esp){misT('giro');
   let a=Math.random()*360,u=0,seg=0;const pity=!esp&&(meta.pity||0)>=29;if(pity)toast('🎯 ¡Garantía activada! Este giro es Legendario o mejor.');
   if(esp||pity){const pool=KIND.filter(k=>(pity?[3,4]:[2,3,4]).includes(TYPES[k].rar)),tot=pool.reduce((x,k)=>x+TYPES[k].w,0);let w=Math.random()*tot,k=pool[0];for(const q of pool){if((w-=TYPES[q].w)<0){k=q;break}}
     const ix=SEG.map((g,i)=>g[0]==k?i:-1).filter(i=>i>=0);seg=ix[Math.random()*ix.length|0];u=SEG.slice(0,seg).reduce((x,g)=>x+g[1],0);a=u+Math.random()*SEG[seg][1]}
@@ -1573,6 +1604,30 @@ function doSpin(esp){misT('giro');
   const ms=calm?50:4300;if(!calm)for(let j=0,d=0;j<26;j++){d+=40+j*j*.48;if(d<4200)setTimeout(()=>snd(900,600,.03),d)}
   setTimeout(()=>{picked=SEG[seg][0];$('wheelBox').classList.remove('spinning');$('wheelBox').classList.add('stop');setTimeout(()=>$('wheelBox').classList.remove('stop'),900);const rep=(meta.seen||[]).includes(picked);meta.pity=(TIER[TYPES[picked].rar]??0)>=5?0:(meta.pity||0)+1;meta.hist=[{k:picked,t:Date.now()},...(meta.hist||[])].slice(0,20);spinning=false;{const own=slots.findIndex(x=>x&&x.type==picked);if(own>=0){dupe(picked,own);S=null}else S=slots[cur]=fresh(picked,meta)}dirty=true;save();dis('spinBtn',false);const T=TYPES[picked];$('result').innerHTML=`<h3>Te tocó: ${T.n}</h3><p><b style="background:${RAR[T.rar][1]};border-radius:6px;padding:1px 8px">${RAR[T.rar][0]}</b></p><p style="margin-top:6px">${T.d}</p>`;$('od-'+picked).classList.add('on');set('spinBtn','Ponerle nombre');dis('spinEsp',false);giroInfo();win();reveal(picked);if(DUP){$('result').insertAdjacentHTML('beforeend',DUP);DUP=null;picked=null;set('spinBtn','Girar otra vez');$('spinBack').hidden=false;giroInfo()}},ms)}
 const TIER={0:0,1:1,5:2,6:3,2:4,3:5,4:6,7:6,8:6};
+/* ===================== 2.7: ruleta en 2 pasos ===================== */
+const SEG0=SEG.slice(),RORD=[0,1,5,6,2,3,4,7,8];let WSEG=[];
+function rarSegs(){const m={};for(const k of KIND){const r=TYPES[k].rar;m[r]=(m[r]||0)+TYPES[k].w}const t=Object.values(m).reduce((a,b)=>a+b,0);return RORD.filter(r=>m[r]).map(r=>({k:r,w:m[r]/t*360,c:RAR[r][1],r:1}))}
+function typeSegs(r){const o=SEG0.filter(g=>TYPES[g[0]].rar==r),t=o.reduce((a,g)=>a+TYPES[g[0]].w,0);return o.map(g=>({k:g[0],w:TYPES[g[0]].w/t*360,c:g[2]}))}
+function wBuild(sg,mid){WSEG=sg;let a0=0,ix=0;const P=(r,d)=>`${(r*Math.cos((d-90)*Math.PI/180)).toFixed(2)},${(r*Math.sin((d-90)*Math.PI/180)).toFixed(2)}`,G2='stroke="#15131f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+ $('wheel').innerHTML=`<g ${G2}><circle r="196" fill="#15131f"/>${sg.map(g=>{const w=g.w,m=a0+w/2,e=a0+w,big=w>180?1:0,full=w>=359.9,pth=`M0,0L${P(186,a0)}A186,186 0 ${big} 1 ${P(186,e)}Z`;
+   let o=full?`<circle r="186" fill="${g.c}" stroke-width="3"/>`:`<path d="${pth}" fill="${g.c}" stroke-width="3"/>`;if(ix++%2&&!full)o+=`<path d="${pth}" fill="#000" opacity=".1" stroke="none"/>`;
+   let inn='';if(g.r){const t=RAR[g.k][0].toUpperCase(),fs=Math.min(22,w*1.4,118/(t.length*.68));inn=fs>=6?`<text transform="translate(0,-108) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-family="Bowlby One,Impact" font-size="${fs.toFixed(1)}" fill="#15131f" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`:''}
+   else{const z=full||w>=90?.5:w>=60?.42:w>=40?.33:w>=26?.25:w>=15?.18:0,yy=full?-70:w>=90?-92:w>=60?-100:w>=40?-112:w>=26?-126:-146;inn=z?`<circle cy="${yy}" r="${z*128}" fill="#fff" opacity=".55" stroke="none"/><g transform="translate(0,${yy+z*8}) scale(${z})">${head(g.k,vals(g.k,1))}</g>`:`<circle cy="-172" r="5" fill="#fff" stroke-width="2.5"/>`}
+   a0=e;return o+`<g transform="rotate(${m})">${inn}</g>`}).join('')}<circle r="186" fill="none" stroke-width="8"/>${Array.from({length:24},(_,i)=>{const[x,y]=P(193,i*15).split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#ffd338" stroke-width="2"/>`}).join('')}<circle r="38" fill="#ffd338" stroke-width="6"/><text y="9" text-anchor="middle" font-family="Bowlby One,Impact" font-size="26" stroke="none" fill="#15131f">${mid}</text></g>`}
+function turn(sg,ix,cb){const u=sg.slice(0,ix).reduce((x,g)=>x+g.w,0),w=sg[ix].w,mg=Math.min(3,w*.2),a=u+mg+Math.random()*(w-2*mg);
+ spinning=true;dis('spinBtn',true);dis('spinEsp',true);$('spinBack').hidden=true;rot=Math.ceil(rot/360)*360+360*5-a;$('wheel').style.transform=`rotate(${rot}deg)`;$('wheelBox').classList.add('spinning');
+ const ms=calm?50:4300;if(!calm)for(let j=0,d=0;j<26;j++){d+=40+j*j*.48;if(d<4200)setTimeout(()=>snd(900,600,.03),d)}
+ setTimeout(()=>{$('wheelBox').classList.remove('spinning');$('wheelBox').classList.add('stop');setTimeout(()=>$('wheelBox').classList.remove('stop'),900);spinning=false;cb()},ms)}
+function doSpin(esp){misT('giro');const pity=!esp&&(meta.pity||0)>=29;if(pity)toast('🎯 ¡Garantía activada! Te toca Legendario o mejor.');
+ const sg=rarSegs(),al=esp?[2,3,4]:pity?[3,4]:null,pool=sg.map((g,i)=>[g,i]).filter(([g])=>!al||al.includes(g.k));let w=Math.random()*pool.reduce((x,[g])=>x+g.w,0),ix=pool[pool.length-1][1];for(const [g,i] of pool){if((w-=g.w)<0){ix=i;break}}
+ meta.pend={r:sg[ix].k};dirty=true;save();wBuild(sg,'1');turn(sg,ix,()=>{snd(523,784,.15,'triangle',.12);setTimeout(()=>snd(659,988,.15,'triangle',.12),120);wStage2(1)})}
+function wStage2(anim){const r=meta.pend.r,R=RAR[r];$('result').innerHTML=`<h3>Rareza: <b style="background:${R[1]};border-radius:8px;padding:1px 10px">${R[0]}</b></h3><p>Ahora gira la ruleta de arquetipos de rareza ${R[0]}.</p>`;
+ const go=()=>{wBuild(typeSegs(r),'2');set('spinBtn',`Girar ruleta ${R[0]}`);dis('spinBtn',false);dis('spinEsp',true);$('spinBack').hidden=false};if(anim&&!calm){$('wheelBox').classList.add('swap');setTimeout(()=>{go();setTimeout(()=>$('wheelBox').classList.remove('swap'),30)},350)}else go()}
+function doSpin2(){if(spinning)return;const sg=typeSegs(meta.pend.r);if(!sg.length){meta.pend=null;toSpin();return}let w=Math.random()*360,ix=0;for(;ix<sg.length-1;ix++){if((w-=sg[ix].w)<0)break}
+ turn(sg,ix,()=>finSpin(sg[ix].k))}
+function finSpin(k){picked=k;meta.pend=null;$('wheelBox').classList.remove('spinning');$('wheelBox').classList.add('stop');setTimeout(()=>$('wheelBox').classList.remove('stop'),900);const rep=(meta.seen||[]).includes(picked);meta.pity=(TIER[TYPES[picked].rar]??0)>=5?0:(meta.pity||0)+1;meta.hist=[{k:picked,t:Date.now()},...(meta.hist||[])].slice(0,20);spinning=false;{const own=slots.findIndex(x=>x&&x.type==picked);if(own>=0){dupe(picked,own);S=null}else S=slots[cur]=fresh(picked,meta)}dirty=true;save();dis('spinBtn',false);const T=TYPES[picked];$('result').innerHTML=`<h3>Te tocó: ${T.n}</h3><p><b style="background:${RAR[T.rar][1]};border-radius:6px;padding:1px 8px">${RAR[T.rar][0]}</b></p><p style="margin-top:6px">${T.d}</p>`;$('od-'+picked).classList.add('on');set('spinBtn','Ponerle nombre');dis('spinEsp',false);giroInfo();win();reveal(picked);if(DUP){$('result').insertAdjacentHTML('beforeend',DUP);DUP=null;picked=null;set('spinBtn','Girar otra vez');$('spinBack').hidden=false;giroInfo()}}
+wBuild(rarSegs(),'1');
+
 function reveal(k){const T=TYPES[k],r=T.rar,ti=TIER[r]??0,col=RAR[r][1];$('rev')?.remove();
   const el=document.createElement('div');el.id='rev';el.className='t'+ti;el.style.setProperty('--c',col);el.setAttribute('role','dialog');el.setAttribute('aria-label','Te tocó '+T.n);
   const N=calm?0:[0,10,26,40,60,90,150][ti],d0=[0,0,.05,.05,.4,1.05,1.55][ti];let p='';
@@ -1933,6 +1988,7 @@ async function accBuy(k){try{const r=await api('acc-comprar',{k});INV=r.inv;Obje
 
 
 /* ===================== 2.5: coleccion ===================== */
+function slotOrd(){const f=freeI(),o=slots.map((x,i)=>i).filter(i=>slots[i]).sort((a,b)=>(TIER[TYPES[slots[a].type]?.rar]??0)-(TIER[TYPES[slots[b].type]?.rar]??0)||a-b);return f>=0?[f,...o]:o}
 function colAll(){return [...new Set([...KIND,'nerd','bullyr','goodboy',...slots.filter(Boolean).map(x=>x.type)])].filter(k=>TYPES[k])}
 function colN(){return new Set(slots.filter(Boolean).map(x=>x.type)).size}
 function colHead(){const n=colN(),t=Math.max(n,colAll().length);return `<div class="colH"><b>📚 Tu colección: ${n} de ${t}</b><div class="meter"><i style="width:${n/t*100}%"></i></div><small>Un personaje por arquetipo. Los repetidos te dan dinero${ME?.u?' y diamantes':''}.</small></div>`}
@@ -2015,8 +2071,8 @@ function tiendaDraw(){const el=$('tiendaC');if(!TND){el.innerHTML='<div class="p
 $('tiendaC').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tacc){openAcc('entrar');return}if(b.dataset.buy){PUT=null;colocar(b.dataset.buy,'tienda');PUT.p=+b.dataset.p;putDraw()}};
 $('goTienda').onclick=async()=>{if(!S){const i=slots[cur]?cur:slots.findIndex(Boolean);if(i>=0){cur=i;S=slots[i]}}show('tienda');tiendaDraw();await Promise.all([tiendaLoad(),invLoad()]);tiendaDraw()};$('tiendaBack').onclick=()=>show('menu');
 $('tpB').onclick=()=>$('goPase').click();
-$('verB').onclick=()=>$('newD').showModal();$('newX').onclick=()=>{$('newD').close();try{localStorage.setItem('mogg-visto','2.6')}catch{}};
-setTimeout(()=>{let v='';try{v=localStorage.getItem('mogg-visto')||''}catch{}if(v!='2.6'&&slots.some(Boolean)&&!document.querySelector('dialog[open]')&&$('menu').classList.contains('on'))$('newD').showModal()},1500);
+$('verB').onclick=()=>$('newD').showModal();$('newX').onclick=()=>{$('newD').close();try{localStorage.setItem('mogg-visto','2.7')}catch{}};
+setTimeout(()=>{let v='';try{v=localStorage.getItem('mogg-visto')||''}catch{}if(v!='2.7'&&slots.some(Boolean)&&!document.querySelector('dialog[open]')&&$('menu').classList.contains('on'))$('newD').showModal()},1500);
 let wk=null;const prob=k=>TYPES[k].lim&&!KIND.includes(k)?'Ya no sale en la ruleta':TYPES[k].lim?`${odds(k)} · ⏳ por tiempo limitado`:TYPES[k].excl?`Solo para @${TYPES[k].excl}`:TYPES[k].pase?`Pase de batalla T2, nivel ${TYPES[k].pase}`:`${odds(k)} de probabilidad`;
 function bestRank(k){const T=TYPES[k];return RANKS[rankI(KEYS.reduce((a,d)=>a+T.cap[d]*WT[d],0))][1]}
 let wq='',wDir=0;
