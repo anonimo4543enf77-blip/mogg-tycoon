@@ -101,7 +101,7 @@ function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La c
 const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
 // personaje exclusivo: solo esta cuenta puede tenerlo
 const EXCL = { tipo: 'nelson', clave: 'nelsoooonx' };
-const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps', 'incel', 'tiktok', 'gigachad', 'darkm', 'golden', 'oldmoney', 'sigma', 'looks', 'hardm', 'indie', 'gentle', 'alpha'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps', 'incel', 'tiktok', 'gigachad', 'darkm', 'golden', 'oldmoney', 'sigma', 'looks', 'hardm', 'indie', 'gentle', 'alpha', 'doomer'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
 async function admin(c) {
   if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
   const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
@@ -169,7 +169,7 @@ function evento() { // el del admin manda; si no, hay eventos automaticos 3 vece
 }
 const CIR = { cland: { p: 15, mal: .75, n: 'Clandestina' }, clin: { p: 40, mal: .57, n: 'Clínica' }, pro: { p: 100, mal: .30, n: 'Cirujano Pro' } };
 const ACC = { lentes: { n: 'Lentes de sol', w: 40 }, plata: { n: 'Cadena de plata', w: 30 }, aro: { n: 'Aro de oro', w: 15 }, oro: { n: 'Cadena de oro', w: 9 }, marca: { n: 'Lentes de marca', w: 5 }, corona: { n: 'Corona', w: 1 } };
-const ESTILO_P = { normie_uni: 60, pretty_cap: 60, ultra_profe: 60, vampiro_uni: 60, chud_ajedrez: 60, bully_fondo: 60, adonis_presi: 60, nerd_feria: 60, incel_compu: 60, oldm_new: 60, bully_rock: 60, prince_play: 60, ultra_mist: 60, incel_beta: 60, pretty_soft: 60 };
+const ESTILO_P = { normie_uni: 60, pretty_cap: 60, ultra_profe: 60, vampiro_uni: 60, chud_ajedrez: 60, bully_fondo: 60, adonis_presi: 60, nerd_feria: 60, incel_compu: 60, oldm_new: 60, bully_rock: 60, prince_play: 60, ultra_mist: 60, incel_beta: 60, pretty_soft: 60, normie_mog: 60, normie_bloom: 60, rpretty_asc: 60 };
 const EVO = { normie: { ultra: 150 }, pretty: { prince: 220, rpretty: 220 }, chud: { nerd: 120 }, bully: { badboy: 250, bullyr: 250 }, adonis: { olimp: 300 } };
 async function estilos(id) { try { return JSON.parse((await q('select estilos from jugadores where id=$1', [id])).rows[0]?.estilos || '[]'); } catch { return []; } }
 const ACC_P = { lentes: 20, plata: 25, aro: 40, oro: 60, marca: 90 };
@@ -232,7 +232,7 @@ async function estado(id) {
 }
 /* ---------- pase de batalla: temporada 1 ---------- */
 const PASE = { t: 2, nombre: 'Look School', fin: '2027-03-01T03:00:00Z', precio: 250, xpNivel: 100, niveles: 100, giro: 3, giroEsp: 50 };
-const REP_G = {'indie': 1, 'gentle': 4, 'alpha': 12, 'tiktok': 2, 'gigachad': 15, 'darkm': 8, 'golden': 12, 'oldmoney': 4, 'sigma': 8, 'looks': 1, 'hardm': 2, 'chud': 1, 'normie': 1, 'vampiro': 8, 'incel': 1, 'pretty': 1, 'prince': 8, 'heroico': 8, 'jock': 12, 'bully': 8, 'ogro': 1, 'wolf': 12, 'zombie': 12, 'badboy': 15, 'surf': 2, 'ultra': 2, 'adonis': 2, 'olimp': 4, 'raw': 15, 'nerd': 12, 'bullyr': 15, 'goodboy': 15, 'fallen': 15, 'vamps': 15, 'starboy': 12, 'rpretty': 8, 'nelson': 15}; // diamantes por repetido segun rareza
+const REP_G = {'doomer': 1, 'indie': 1, 'gentle': 4, 'alpha': 12, 'tiktok': 2, 'gigachad': 15, 'darkm': 8, 'golden': 12, 'oldmoney': 4, 'sigma': 8, 'looks': 1, 'hardm': 2, 'chud': 1, 'normie': 1, 'vampiro': 8, 'incel': 1, 'pretty': 1, 'prince': 8, 'heroico': 8, 'jock': 12, 'bully': 8, 'ogro': 1, 'wolf': 12, 'zombie': 12, 'badboy': 15, 'surf': 2, 'ultra': 2, 'adonis': 2, 'olimp': 4, 'raw': 15, 'nerd': 12, 'bullyr': 15, 'goodboy': 15, 'fallen': 15, 'vamps': 15, 'starboy': 12, 'rpretty': 8, 'nelson': 15}; // diamantes por repetido segun rareza
 const TIPOS_PASE = { 30: 'nerd', 60: 'bullyr', 100: 'goodboy' };
 // arquetipos que se pueden comprar con diamantes (no todos)
 const TIENDA_T = { pretty: 40, surf: 40, adonis: 60, vampiro: 120, heroico: 150, wolf: 250 };
