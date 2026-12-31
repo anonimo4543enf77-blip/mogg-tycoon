@@ -90,7 +90,7 @@ a{color:inherit}a:focus-visible,summary:focus-visible{outline:4px solid var(--re
 </style>
 <section id="arquetipos"><div class="in">
   <h2>Gira la ruleta y que sea lo que toque</h2>
-  <p class="lead">Treinta y tres arquetipos con límites distintos. Mientras más raro, más lejos llega. Tres de ellos son de temporada y se ganan en el pase de batalla.</p>
+  <p class="lead">Treinta y seis arquetipos con límites distintos. Mientras más raro, más lejos llega. Tres de ellos son de temporada y se ganan en el pase de batalla.</p>
   <div class="kinds" id="kinds"></div>
 </div></section>
 
@@ -148,35 +148,38 @@ footer{background:var(--ink);color:#d9d8e6;font-size:15px}footer .in{padding-blo
 <script>
 {
 const K=[
-['chud','Chud','Común','14,2 %','#d9dbe6','Termina en MTN, pero nadie le gana en skincare: llega hasta la tretinoína.'],
-['normie','Normie','Poco común','8,7 %','#8fd6a3','Equilibrado en todo. Llega a HTN con un buen mod cut.'],
-['pretty','Pretty Boy','Poco común','4,7 %','#8fd6a3','Pómulos, ojos azules y la piel más limpia desde el primer día.'],
-['ogro','Ogro','Raro','8,4 %','#7fb8ff','Enorme y robusto. No hace bonesmaxxing, pero termina gigante.'],
-['ultra','Ultra Masculino','Raro','7,1 %','#7fb8ff','Mandíbula enorme, barba de tres días y un gym que le teme.'],
-['surf','Surfista','Raro','7,0 %','#7fb8ff','Se broncea con sal de mar y sol, y termina rubio de pelo largo.'],
-['adonis','El Adonis','Raro','6,1 %','#7fb8ff','Rostro simétrico y atractivo universal. Bueno en todo.'],
-['olimp','El Olímpico','Muy raro','5,3 %','#5fd3c9','Hombros anchos, rizos, laurel y toga: un héroe mitológico.'],
-['bully','Bully','Épico','4,4 %','#d58cf0','El chico malo: piel casi perfecta, gym fácil y mullet con textura.'],
-['vampiro','Vampiro','Épico','2,8 %','#d58cf0','Piel perfecta y nunca se desmaya, pero solo va al gym de noche.'],
-['prince','Prince','Épico','2,3 %','#d58cf0','Parte con $1.000. Crecer y entrenar le cuesta el doble.'],
-['heroico','Heroico','Épico','1,7 %','#d58cf0','Ojos brillantes, espalda ancha y porte de protagonista.'],
-['rpretty','Robust Pretty Boy','Épico','2,5 %','#d58cf0','Cara de Pretty Boy y cuerpo de gym: lo mejor de los dos mundos.'],
-['wolf','Wolf Man','Legendario','2,6 %','#ffb52e','Ojos amarillos y colmillos. De noche rinde 50% más.'],
-['zombie','Zombie','Legendario','1,9 %','#ffb52e','Piel perfecta, Martillo XL y come literalmente lo que sea.'],
+['chud','Chud','Común','13,5 %','#d9dbe6','Termina en MTN, pero nadie le gana en skincare: llega hasta la tretinoína.'],
+['normie','Normie','Poco común','8,3 %','#8fd6a3','Equilibrado en todo. Llega a HTN con un buen mod cut.'],
+['pretty','Pretty Boy','Poco común','4,5 %','#8fd6a3','Pómulos, ojos azules y la piel más limpia desde el primer día.'],
+['ogro','Ogro','Raro','8,0 %','#7fb8ff','Enorme y robusto. No hace bonesmaxxing, pero termina gigante.'],
+['ultra','Ultra Masculino','Raro','6,8 %','#7fb8ff','Mandíbula enorme, barba de tres días y un gym que le teme.'],
+['surf','Surfista','Raro','6,6 %','#7fb8ff','Se broncea con sal de mar y sol, y termina rubio de pelo largo.'],
+['adonis','El Adonis','Raro','5,8 %','#7fb8ff','Rostro simétrico y atractivo universal. Bueno en todo.'],
+['olimp','El Olímpico','Muy raro','5,0 %','#5fd3c9','Hombros anchos, rizos, laurel y toga: un héroe mitológico.'],
+['bully','Bully','Épico','4,1 %','#d58cf0','El chico malo: piel casi perfecta, gym fácil y mullet con textura.'],
+['vampiro','Vampiro','Épico','2,7 %','#d58cf0','Piel perfecta y nunca se desmaya, pero solo va al gym de noche.'],
+['prince','Prince','Épico','2,2 %','#d58cf0','Parte con $1.000. Crecer y entrenar le cuesta el doble.'],
+['heroico','Heroico','Épico','1,6 %','#d58cf0','Ojos brillantes, espalda ancha y porte de protagonista.'],
+['rpretty','Robust Pretty Boy','Épico','2,4 %','#d58cf0','Cara de Pretty Boy y cuerpo de gym: lo mejor de los dos mundos.'],
+['wolf','Wolf Man','Legendario','2,5 %','#ffb52e','Ojos amarillos y colmillos. De noche rinde 50% más.'],
+['zombie','Zombie','Legendario','1,8 %','#ffb52e','Piel perfecta, Martillo XL y come literalmente lo que sea.'],
 ['jock','Jock','Legendario','1,0 %','#ffb52e','Llega a Chad, pero es el que más se lesiona.'],
-['starboy','Starboy','Legendario','1,3 %','#ffb52e','Vive de noche: chaqueta de cuero y una estrella en la mejilla.'],
+['starboy','Starboy','Legendario','1,2 %','#ffb52e','Vive de noche: chaqueta de cuero y una estrella en la mejilla.'],
 ['badboy','Bad Boy','Mítico','0,8 %','#ff5ad1','El único que llega a Adamlite.'],
 ['raw','Raw Man','Mítico','0,4 %','#ff5ad1','Criado en la selva: solo sol, carne cruda y 1,90 m. El más raro de todos.'],
 ['fallen','Fallen Angel','Mítico','0,5 %','#ff5ad1','Un ángel caído: alas negras, aureola rota y mirada que intimida.'],
-['incel','Incel','Común','4,2 %','#d9dbe6','Vive en su pieza y le echa la culpa al canthal tilt. ¿Lo sacarás del pozo?'],
-['tiktok','TikToker Maxing','Raro','2,0 %','#7fb8ff','Pelo revuelto, ojos dorados y una curita que es parte del look. Piel y pelo el doble de rápido.'],
+['incel','Incel','Común','4,0 %','#d9dbe6','Vive en su pieza y le echa la culpa al canthal tilt. ¿Lo sacarás del pozo?'],
+['tiktok','TikToker Maxing','Raro','1,9 %','#7fb8ff','Pelo revuelto, ojos dorados y una curita que es parte del look. Piel y pelo el doble de rápido.'],
 ['gigachad','Gigachad','Mítico','0,3 %','#ff5ad1','Mandíbula imposible y físico de estatua. Llega al máximo en estructura y gym.'],
 ['darkm','Dark Masculino','Épico','1,0 %','#d58cf0','Pelo negro, barba y cicatriz en la ceja. Entrena de noche.'],
-['golden','Golden Boy','Legendario','0,8 %','#ffb52e','Rubio dorado y cadena de oro. Parte con $2.000.'],
+['golden','Golden Boy','Legendario','0,7 %','#ffb52e','Rubio dorado y cadena de oro. Parte con $2.000.'],
 ['oldmoney','Old Money','Muy raro','1,3 %','#5fd3c9','Blazer crema y modales de club de polo. Parte con $5.000.'],
 ['sigma','Sigma Male','Épico','0,9 %','#d58cf0','Mirada fría y rutina a las 4 de la mañana. Casi no se cansa.'],
-['looks','Looksmaxxer','Poco común','3,4 %','#8fd6a3','Mewing todo el día y skincare de 12 pasos. La piel le sale el doble de rápido.'],
+['looks','Looksmaxxer','Poco común','3,2 %','#8fd6a3','Mewing todo el día y skincare de 12 pasos. La piel le sale el doble de rápido.'],
 ['hardm','Hardmaxxer','Raro','1,8 %','#7fb8ff','Martillo y curitas en la nariz. Estructura el doble de rápido, pero se lastima más.'],
+['indie','Indie Boy','Poco común','3,0 %','#8fd6a3','Ojos soñadores, pecas y pelo shag. Su pelo crece el doble de rápido.'],
+['gentle','Gentleman','Muy raro','1,3 %','#5fd3c9','Barba completa y modales impecables. Parte con $1.500.'],
+['alpha','Alpha Man','Legendario','0,6 %','#ffb52e','Mandíbula cuadrada y clavícula ancha. Gym y estructura más fáciles.'],
 ['vamps','Vampire Student','Mítico','0,5 % · tiempo limitado','#ff5ad1','Belleza pálida, mirada intensa y misteriosa. Solo por tiempo limitado.'],
 ['nerd','Nerd','Legendario','Pase T2','#ffb52e','Temporada 2: lentes, camisa abotonada y un glow up calculado.'],
 ['bullyr','Bully Reboot','Mítico','Pase T2','#ff5ad1','Temporada 2: el Bully volvió más grande y con chaqueta roja.'],
