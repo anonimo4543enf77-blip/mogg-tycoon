@@ -106,7 +106,7 @@ function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La c
 const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
 // personaje exclusivo: solo esta cuenta puede tenerlo
 const EXCL = { tipo: 'nelson', clave: 'nelsoooonx' };
-const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps', 'incel', 'tiktok', 'gigachad', 'darkm', 'golden', 'oldmoney', 'sigma', 'looks', 'hardm', 'indie', 'gentle', 'alpha', 'doomer', 'street', 'grunge', 'gymcel', 'volcel', 'dprince', 'hunter'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps', 'incel', 'tiktok', 'gigachad', 'darkm', 'golden', 'oldmoney', 'sigma', 'looks', 'hardm', 'indie', 'gentle', 'alpha', 'doomer', 'street', 'grunge', 'gymcel', 'heightcel', 'framecel', 'anglem', 'volcel', 'dprince', 'hunter'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
 async function admin(c) {
   if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
   const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
@@ -176,6 +176,13 @@ const CIR = { cland: { p: 15, mal: .75, n: 'Clandestina' }, clin: { p: 40, mal: 
 const ACC = { lentes: { n: 'Lentes de sol', w: 40 }, plata: { n: 'Cadena de plata', w: 30 }, aro: { n: 'Aro de oro', w: 15 }, oro: { n: 'Cadena de oro', w: 9 }, marca: { n: 'Lentes de marca', w: 5 }, corona: { n: 'Corona', w: 1 } };
 const ESTILO_P = { normie_uni: 60, pretty_cap: 60, ultra_profe: 60, vampiro_uni: 60, chud_ajedrez: 60, bully_fondo: 60, adonis_presi: 60, nerd_feria: 60, incel_compu: 60, oldm_new: 60, bully_rock: 60, prince_play: 60, ultra_mist: 60, incel_beta: 60, pretty_soft: 60, normie_mog: 60, normie_bloom: 60, rpretty_asc: 60, adonis_model: 60, starboy_super: 60, vampiro_sin: 60, olimp_war: 60, pretty_vik: 60 };
 const EVO = { normie: { ultra: 150 }, pretty: { prince: 220, rpretty: 220 }, chud: { nerd: 120 }, bully: { badboy: 250, bullyr: 250 }, adonis: { olimp: 300 } };
+// 3.1: la tienda muestra solo 5 estilos y cambia cada 7 horas (igual para todos)
+const ROT_MS = 7 * 3600e3;
+function rotEst(slot) {
+  let a = slot * 2654435761 >>> 0; const rnd = () => { a = a + 0x6D2B79F5 >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const l = Object.keys(ESTILO_P).sort(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  return l.slice(0, 5);
+}
 async function estilos(id) { try { return JSON.parse((await q('select estilos from jugadores where id=$1', [id])).rows[0]?.estilos || '[]'); } catch { return []; } }
 const ACC_P = { lentes: 20, plata: 25, aro: 40, oro: 60, marca: 90 };
 const accRand = () => { let x = Math.random() * 100; for (const [k, v] of Object.entries(ACC)) { if ((x -= v.w) < 0) return k; } return 'lentes'; };
@@ -237,7 +244,7 @@ async function estado(id) {
 }
 /* ---------- pase de batalla: temporada 1 ---------- */
 const PASE = { t: 2, nombre: 'Look School', fin: '2027-03-01T03:00:00Z', precio: 250, xpNivel: 100, niveles: 100, giro: 3, giroEsp: 50 };
-const REP_G = {'street': 2, 'grunge': 1, 'gymcel': 1, 'volcel': 2, 'dprince': 12, 'hunter': 2, 'doomer': 1, 'indie': 1, 'gentle': 4, 'alpha': 12, 'tiktok': 2, 'gigachad': 15, 'darkm': 8, 'golden': 12, 'oldmoney': 4, 'sigma': 8, 'looks': 1, 'hardm': 2, 'chud': 1, 'normie': 1, 'vampiro': 8, 'incel': 1, 'pretty': 1, 'prince': 8, 'heroico': 8, 'jock': 12, 'bully': 8, 'ogro': 1, 'wolf': 12, 'zombie': 12, 'badboy': 15, 'surf': 2, 'ultra': 2, 'adonis': 2, 'olimp': 4, 'raw': 15, 'nerd': 12, 'bullyr': 15, 'goodboy': 15, 'fallen': 15, 'vamps': 15, 'starboy': 12, 'rpretty': 8, 'nelson': 15}; // diamantes por repetido segun rareza
+const REP_G = {'heightcel': 1, 'framecel': 1, 'anglem': 1, 'street': 2, 'grunge': 1, 'gymcel': 1, 'volcel': 2, 'dprince': 12, 'hunter': 2, 'doomer': 1, 'indie': 1, 'gentle': 4, 'alpha': 12, 'tiktok': 2, 'gigachad': 15, 'darkm': 8, 'golden': 12, 'oldmoney': 4, 'sigma': 8, 'looks': 1, 'hardm': 2, 'chud': 1, 'normie': 1, 'vampiro': 8, 'incel': 1, 'pretty': 1, 'prince': 8, 'heroico': 8, 'jock': 12, 'bully': 8, 'ogro': 1, 'wolf': 12, 'zombie': 12, 'badboy': 15, 'surf': 2, 'ultra': 2, 'adonis': 2, 'olimp': 4, 'raw': 15, 'nerd': 12, 'bullyr': 15, 'goodboy': 15, 'fallen': 15, 'vamps': 15, 'starboy': 12, 'rpretty': 8, 'nelson': 15}; // diamantes por repetido segun rareza
 const TIPOS_PASE = { 30: 'nerd', 60: 'bullyr', 100: 'goodboy' };
 // arquetipos que se pueden comprar con diamantes (no todos)
 const TIENDA_T = { pretty: 40, surf: 40, adonis: 60, vampiro: 120, heroico: 150, wolf: 250 };
@@ -341,7 +348,7 @@ const API = {
     if (!u.rowCount) throw new Fail(409, 'Intenta de nuevo.');
     return pase(c.id);
   },
-  async 'GET tienda'(c) { return { l: Object.entries(TIENDA_T).map(([k, p]) => ({ k, p })), g: c.id ? (await pase(c.id)).g : 0 }; },
+  async 'GET tienda'(c) { const slot = Math.floor(Date.now() / ROT_MS); return { l: Object.entries(TIENDA_T).map(([k, p]) => ({ k, p })), g: c.id ? (await pase(c.id)).g : 0, est: rotEst(slot), fin: (slot + 1) * ROT_MS }; },
   async 'POST tienda-comprar'(c) {
     if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para comprar en la tienda.'); limit('tc' + c.id, 20, 1);
     const k = c.b.k, p = TIENDA_T[k]; if (!p) throw new Fail(400, 'Ese arquetipo no está en la tienda.');
@@ -384,6 +391,7 @@ const API = {
   async 'POST estilo-comprar'(c) { // estilos (skins) de la tienda: solo cambian el look
     if (!c.id) throw new Fail(401, 'Crea una cuenta o entra para comprar.'); limit('est' + c.id, 20, 1); const k = c.b.k, p = ESTILO_P[k]; if (!p) throw new Fail(400, 'Ese estilo no existe.');
     const l = await estilos(c.id); if (l.includes(k)) throw new Fail(400, 'Ya tienes ese estilo.');
+    const sl = Math.floor(Date.now() / ROT_MS); if (!rotEst(sl).includes(k) && !(Date.now() - sl * ROT_MS < 120e3 && rotEst(sl - 1).includes(k))) throw new Fail(400, 'Ese estilo ya no está en la tienda. La tienda cambia cada 7 horas.');
     const u = await q('update jugadores set gemas=gemas-$2 where id=$1 and gemas >= $2', [c.id, p]); if (!u.rowCount) throw new Fail(400, `Cuesta ${p} 💎 y no te alcanza.`);
     await q('update jugadores set estilos=$2 where id=$1', [c.id, JSON.stringify([...l, k])]); return { est: [...l, k], ...await estado(c.id) };
   },
