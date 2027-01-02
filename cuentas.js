@@ -106,7 +106,7 @@ function badPass(p, u) { if (typeof p !== 'string' || p.length < 8) return 'La c
 const ADMIN = String(process.env.ADMIN_USUARIO || '').trim().toLowerCase();
 // personaje exclusivo: solo esta cuenta puede tenerlo
 const EXCL = { tipo: 'nelson', clave: 'nelsoooonx' };
-const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps', 'incel', 'tiktok', 'gigachad', 'darkm', 'golden', 'oldmoney', 'sigma', 'looks', 'hardm', 'indie', 'gentle', 'alpha', 'doomer', 'street', 'grunge', 'gymcel', 'heightcel', 'framecel', 'anglem', 'volcel', 'dprince', 'hunter'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
+const TIPOS = ['chud', 'normie', 'pretty', 'vampiro', 'prince', 'heroico', 'jock', 'ogro', 'bully', 'wolf', 'zombie', 'badboy', 'surf', 'ultra', 'adonis', 'olimp', 'raw', 'fallen', 'starboy', 'rpretty', 'nerd', 'bullyr', 'goodboy', 'vamps', 'incel', 'tiktok', 'gigachad', 'darkm', 'golden', 'oldmoney', 'sigma', 'looks', 'hardm', 'indie', 'gentle', 'alpha', 'doomer', 'street', 'grunge', 'gymcel', 'heightcel', 'framecel', 'anglem', 'football', 'italian', 'raypeat', 'gothic', 'volcel', 'dprince', 'hunter'], AREAS = ['bone', 'skin', 'hair', 'food', 'gym', 'alt'];
 async function admin(c) {
   if (!ADMIN || !c.id) throw new Fail(404, 'No encontrado');
   const r = (await q('select clave from jugadores where id=$1', [c.id])).rows[0];
@@ -244,7 +244,7 @@ async function estado(id) {
 }
 /* ---------- pase de batalla: temporada 1 ---------- */
 const PASE = { t: 2, nombre: 'Look School', fin: '2027-03-01T03:00:00Z', precio: 250, xpNivel: 100, niveles: 100, giro: 3, giroEsp: 50 };
-const REP_G = {'heightcel': 1, 'framecel': 1, 'anglem': 1, 'street': 2, 'grunge': 1, 'gymcel': 1, 'volcel': 2, 'dprince': 12, 'hunter': 2, 'doomer': 1, 'indie': 1, 'gentle': 4, 'alpha': 12, 'tiktok': 2, 'gigachad': 15, 'darkm': 8, 'golden': 12, 'oldmoney': 4, 'sigma': 8, 'looks': 1, 'hardm': 2, 'chud': 1, 'normie': 1, 'vampiro': 8, 'incel': 1, 'pretty': 1, 'prince': 8, 'heroico': 8, 'jock': 12, 'bully': 8, 'ogro': 1, 'wolf': 12, 'zombie': 12, 'badboy': 15, 'surf': 2, 'ultra': 2, 'adonis': 2, 'olimp': 4, 'raw': 15, 'nerd': 12, 'bullyr': 15, 'goodboy': 15, 'fallen': 15, 'vamps': 15, 'starboy': 12, 'rpretty': 8, 'nelson': 15}; // diamantes por repetido segun rareza
+const REP_G = {'football': 2, 'italian': 8, 'raypeat': 4, 'gothic': 12, 'heightcel': 1, 'framecel': 1, 'anglem': 1, 'street': 2, 'grunge': 1, 'gymcel': 1, 'volcel': 2, 'dprince': 12, 'hunter': 2, 'doomer': 1, 'indie': 1, 'gentle': 4, 'alpha': 12, 'tiktok': 2, 'gigachad': 15, 'darkm': 8, 'golden': 12, 'oldmoney': 4, 'sigma': 8, 'looks': 1, 'hardm': 2, 'chud': 1, 'normie': 1, 'vampiro': 8, 'incel': 1, 'pretty': 1, 'prince': 8, 'heroico': 8, 'jock': 12, 'bully': 8, 'ogro': 1, 'wolf': 12, 'zombie': 12, 'badboy': 15, 'surf': 2, 'ultra': 2, 'adonis': 2, 'olimp': 4, 'raw': 15, 'nerd': 12, 'bullyr': 15, 'goodboy': 15, 'fallen': 15, 'vamps': 15, 'starboy': 12, 'rpretty': 8, 'nelson': 15}; // diamantes por repetido segun rareza
 const TIPOS_PASE = { 30: 'nerd', 60: 'bullyr', 100: 'goodboy' };
 // arquetipos que se pueden comprar con diamantes (no todos)
 const TIENDA_T = { pretty: 40, surf: 40, adonis: 60, vampiro: 120, heroico: 150, wolf: 250 };
